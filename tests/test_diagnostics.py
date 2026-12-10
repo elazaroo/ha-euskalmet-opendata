@@ -50,3 +50,8 @@ async def test_diagnostics(
         "daily": 4,
         "hourly": 4,
     }
+    assert result["alert_coordinator"] == {
+        "last_update_success": True,
+        "zone_id": "BIZKAIA_COAST",
+        "alerts": [],
+    }
