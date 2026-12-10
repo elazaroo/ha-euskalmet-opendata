@@ -105,6 +105,52 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "warning": {
+        "name": "Weather warning",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone",
+            "state": {
+              "sea": "Sea area",
+              "bizkaia_coast": "Bizkaia coast",
+              "gipuzkoa_coast": "Gipuzkoa coast",
+              "bizkaia_interior": "Interior of Bizkaia",
+              "gipuzkoa_interior": "Interior of Gipuzkoa",
+              "transition": "Central Araba",
+              "core": "Ebro valley"
+            }
+          },
+          "level": {
+            "name": "Level",
+            "state": {
+              "green": "Green",
+              "yellow": "Yellow",
+              "orange": "Orange",
+              "red": "Red"
+            }
+          },
+          "causes": {
+            "name": "Causes"
+          },
+          "description": {
+            "name": "Description"
+          },
+          "valid_from": {
+            "name": "Valid from"
+          },
+          "valid_until": {
+            "name": "Valid until"
+          },
+          "issued": {
+            "name": "Issued"
+          },
+          "upcoming": {
+            "name": "Upcoming"
+          }
+        }
+      }
+    },
     "sensor": {
       "temperature": {
         "name": "Temperature"

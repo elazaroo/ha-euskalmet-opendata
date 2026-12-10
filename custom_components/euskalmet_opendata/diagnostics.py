@@ -25,6 +25,7 @@ async def async_get_config_entry_diagnostics(
     data = entry.runtime_data
     coordinator = data.station_coordinator
     forecast = data.forecast_coordinator
+    alerts = data.alert_coordinator
     return {
         "entry": {
             "data": async_redact_data(entry.data, TO_REDACT),
@@ -44,5 +45,10 @@ async def async_get_config_entry_diagnostics(
             "location": asdict(forecast.location),
             "daily": len(forecast.data.daily),
             "hourly": len(forecast.data.hourly),
+        },
+        "alert_coordinator": {
+            "last_update_success": alerts.last_update_success,
+            "zone_id": alerts.zone_id,
+            "alerts": [asdict(alert) for alert in alerts.data],
         },
     }

@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .api import (
+    Alert,
     DailyForecast,
     EuskalmetAuthenticationError,
     EuskalmetClient,
@@ -159,3 +160,24 @@ class EuskalmetForecastCoordinator(EuskalmetCoordinator[ForecastData]):
         if not daily and not hourly:
             raise UpdateFailed(translation_domain=DOMAIN, translation_key="no_forecast")
         return ForecastData(daily, hourly)
+
+
+class EuskalmetAlertCoordinator(EuskalmetCoordinator[list[Alert]]):
+    """Fetch the weather warnings of a zone."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: EuskalmetConfigEntry,
+        client: EuskalmetClient,
+        zone_id: str,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(
+            hass, entry, client, f"warnings {zone_id}", FORECAST_UPDATE_INTERVAL
+        )
+        self.zone_id = zone_id
+
+    async def _async_fetch(self) -> list[Alert]:
+        """Fetch the warnings issued today."""
+        return await self.client.async_get_alerts(self.zone_id)

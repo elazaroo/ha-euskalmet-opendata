@@ -105,6 +105,52 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "warning": {
+        "name": "Abisu meteorologikoa",
+        "state_attributes": {
+          "zone": {
+            "name": "Eremua",
+            "state": {
+              "sea": "Itsas eremua",
+              "bizkaia_coast": "Bizkaiko kostaldea",
+              "gipuzkoa_coast": "Gipuzkoako kostaldea",
+              "bizkaia_interior": "Bizkaiko barnealdea",
+              "gipuzkoa_interior": "Gipuzkoako barnealdea",
+              "transition": "Araba erdialdea",
+              "core": "Ebro harana"
+            }
+          },
+          "level": {
+            "name": "Maila",
+            "state": {
+              "green": "Berdea",
+              "yellow": "Horia",
+              "orange": "Laranja",
+              "red": "Gorria"
+            }
+          },
+          "causes": {
+            "name": "Arrazoiak"
+          },
+          "description": {
+            "name": "Deskribapena"
+          },
+          "valid_from": {
+            "name": "Noiztik"
+          },
+          "valid_until": {
+            "name": "Noiz arte"
+          },
+          "issued": {
+            "name": "Argitaratua"
+          },
+          "upcoming": {
+            "name": "Hurrengoak"
+          }
+        }
+      }
+    },
     "sensor": {
       "temperature": {
         "name": "Tenperatura"

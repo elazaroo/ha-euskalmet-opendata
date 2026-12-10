@@ -105,6 +105,52 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "warning": {
+        "name": "Aviso meteorológico",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona",
+            "state": {
+              "sea": "Zona marítima",
+              "bizkaia_coast": "Litoral de Bizkaia",
+              "gipuzkoa_coast": "Litoral de Gipuzkoa",
+              "bizkaia_interior": "Interior de Bizkaia",
+              "gipuzkoa_interior": "Interior de Gipuzkoa",
+              "transition": "Araba central",
+              "core": "Valle del Ebro"
+            }
+          },
+          "level": {
+            "name": "Nivel",
+            "state": {
+              "green": "Verde",
+              "yellow": "Amarillo",
+              "orange": "Naranja",
+              "red": "Rojo"
+            }
+          },
+          "causes": {
+            "name": "Causas"
+          },
+          "description": {
+            "name": "Descripción"
+          },
+          "valid_from": {
+            "name": "Válido desde"
+          },
+          "valid_until": {
+            "name": "Válido hasta"
+          },
+          "issued": {
+            "name": "Emitido"
+          },
+          "upcoming": {
+            "name": "Próximos"
+          }
+        }
+      }
+    },
     "sensor": {
       "temperature": {
         "name": "Temperatura"
