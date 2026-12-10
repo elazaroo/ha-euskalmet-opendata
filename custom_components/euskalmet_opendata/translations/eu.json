@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Euskalmeten APIaren gakoa",
+        "description": "Eskatu Euskalmeten datu irekien APIrako sarbidea hemen: {url}. Gako pribatu bat jasoko duzu: itsatsi behean, BEGIN eta END lerroekin edo gabe.",
+        "data": {
+          "private_key": "Gako pribatua"
+        },
+        "data_description": {
+          "private_key": "Euskalmetek eman dizun RSA gako pribatua. Home Assistanten gordetzen da, eta ez da inoiz erregistroetan edo diagnostikoetan agertzen."
+        }
+      },
+      "station": {
+        "title": "Estazio meteorologikoa",
+        "description": "Estazioak zure Home Assistanten kokapenerainoko distantziaren arabera ordenatuta daude.",
+        "data": {
+          "station_id": "Estazioa"
+        }
+      },
+      "location": {
+        "title": "Iragarpena eta abisuak",
+        "description": "Aukeratu iragarpenaren herria eta abisu-eremua {station} estaziorako.",
+        "data": {
+          "location": "Iragarpenaren herria",
+          "alert_zone": "Abisu-eremua"
+        },
+        "data_description": {
+          "location": "Eguneko eta orduko iragarpenerako erabiltzen den herria.",
+          "alert_zone": "Euskalmeten eremua, zeinaren abisu meteorologikoak erakusten diren."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Euskalmeten APIaren gako berria",
+        "description": "Euskalmetek baztertu egin du {station} estazioak erabiltzen duen gakoa. Itsatsi baliozko gako pribatu bat; berri bat eska dezakezu hemen: {url}. Gako bera erabiltzen duten beste estazioak ere eguneratzen dira.",
+        "data": {
+          "private_key": "Gako pribatua"
+        },
+        "data_description": {
+          "private_key": "Euskalmetek eman dizun RSA gako pribatua. Home Assistanten gordetzen da, eta ez da inoiz erregistroetan edo diagnostikoetan agertzen."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Testua ez da baliozko RSA gako pribatu bat.",
+      "invalid_auth": "Euskalmetek baztertu egin du gakoa. Egiaztatu eman zizuten gakoa dela eta oraindik aktibo dagoela.",
+      "cannot_connect": "Ezin izan da Euskalmeten APIarekin konektatu. Saiatu berriro geroago.",
+      "no_recent_readings": "Estazio honek ez du daturik bidali azken egunean. Aukeratu beste bat.",
+      "unknown": "Ustekabeko errorea."
+    },
+    "abort": {
+      "already_configured": "Estazio hau konfiguratuta dago jada.",
+      "cannot_connect": "Ezin izan da Euskalmeten APIarekin konektatu. Saiatu berriro geroago.",
+      "invalid_auth": "Euskalmetek baztertu egin du gakoa. Egiaztatu eman zizuten gakoa dela eta oraindik aktibo dagoela.",
+      "invalid_key": "Testua ez da baliozko RSA gako pribatu bat.",
+      "no_stations": "Ez dago gehitzeko kokapen ezaguneko estazio meteorologiko gehiagorik.",
+      "reauth_successful": "Gakoa eguneratu da."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Euskalmeten aukerak",
+        "data": {
+          "scan_interval": "Eguneratze-tartea",
+          "location": "Iragarpenaren herria",
+          "alert_zone": "Abisu-eremua"
+        },
+        "data_description": {
+          "scan_interval": "Estazioaren irakurketen arteko minutuak. Euskalmetek 10 minuturo argitaratzen ditu balio berriak.",
+          "location": "Eguneko eta orduko iragarpenerako erabiltzen den herria.",
+          "alert_zone": "Euskalmeten eremua, zeinaren abisu meteorologikoak erakusten diren."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Ezin izan da Euskalmeten APIarekin konektatu. Saiatu berriro geroago."
+    }
+  },
+  "selector": {
+    "alert_zone": {
+      "options": {
+        "sea": "Itsas eremua",
+        "bizkaia_coast": "Bizkaiko kostaldea",
+        "gipuzkoa_coast": "Gipuzkoako kostaldea",
+        "bizkaia_interior": "Bizkaiko barnealdea",
+        "gipuzkoa_interior": "Gipuzkoako barnealdea",
+        "transition": "Araba erdialdea",
+        "core": "Ebro harana"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Euskalmetek baztertu egin du APIaren gakoa."
+    },
+    "cannot_connect": {
+      "message": "Ezin izan da Euskalmeten APIarekin konektatu."
+    }
+  }
+}

@@ -1,1 +1,63 @@
 """The Euskalmet (Open Data) integration."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .api import (
+    EuskalmetAuthenticationError,
+    EuskalmetClient,
+    EuskalmetError,
+    EuskalmetInvalidKeyError,
+)
+from .const import CONF_PRIVATE_KEY, DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.const import Platform
+    from homeassistant.core import HomeAssistant
+
+PLATFORMS: list[Platform] = []
+
+
+@dataclass
+class EuskalmetRuntimeData:
+    """Runtime data of a config entry."""
+
+    client: EuskalmetClient
+
+
+type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
+
+
+def create_client(hass: HomeAssistant, private_key: str) -> EuskalmetClient:
+    """Return an API client using Home Assistant's shared HTTP session."""
+    return EuskalmetClient(async_get_clientsession(hass), private_key)
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
+    """Set up a station from a config entry."""
+    try:
+        client = create_client(hass, entry.data[CONF_PRIVATE_KEY])
+        await client.async_validate()
+    except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN, translation_key="invalid_auth"
+        ) from err
+    except EuskalmetError as err:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN, translation_key="cannot_connect"
+        ) from err
+
+    entry.runtime_data = EuskalmetRuntimeData(client=client)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
+    """Unload a config entry."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

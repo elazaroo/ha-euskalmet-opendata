@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Clave de la API de Euskalmet",
+        "description": "Solicita acceso a la API de datos abiertos de Euskalmet en {url}. Recibirás una clave privada: pégala abajo, con o sin las líneas BEGIN y END.",
+        "data": {
+          "private_key": "Clave privada"
+        },
+        "data_description": {
+          "private_key": "La clave privada RSA que te dio Euskalmet. Se guarda en Home Assistant y nunca aparece en los registros ni en los diagnósticos."
+        }
+      },
+      "station": {
+        "title": "Estación meteorológica",
+        "description": "Las estaciones están ordenadas por distancia a la ubicación de tu Home Assistant.",
+        "data": {
+          "station_id": "Estación"
+        }
+      },
+      "location": {
+        "title": "Previsión y avisos",
+        "description": "Elige la localidad de previsión y la zona de avisos para {station}.",
+        "data": {
+          "location": "Localidad de previsión",
+          "alert_zone": "Zona de avisos"
+        },
+        "data_description": {
+          "location": "Localidad usada para la previsión diaria y por horas.",
+          "alert_zone": "Zona de Euskalmet cuyos avisos meteorológicos se muestran."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nueva clave de la API de Euskalmet",
+        "description": "Euskalmet ha rechazado la clave que usa {station}. Pega una clave privada válida; puedes solicitar una nueva en {url}. Las demás estaciones que usan la misma clave también se actualizan.",
+        "data": {
+          "private_key": "Clave privada"
+        },
+        "data_description": {
+          "private_key": "La clave privada RSA que te dio Euskalmet. Se guarda en Home Assistant y nunca aparece en los registros ni en los diagnósticos."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "El texto no es una clave privada RSA válida.",
+      "invalid_auth": "Euskalmet ha rechazado la clave. Comprueba que es la que te dieron y que sigue activa.",
+      "cannot_connect": "No se ha podido conectar con la API de Euskalmet. Inténtalo más tarde.",
+      "no_recent_readings": "Esta estación no ha enviado datos en el último día. Elige otra.",
+      "unknown": "Error inesperado."
+    },
+    "abort": {
+      "already_configured": "Esta estación ya está configurada.",
+      "cannot_connect": "No se ha podido conectar con la API de Euskalmet. Inténtalo más tarde.",
+      "invalid_auth": "Euskalmet ha rechazado la clave. Comprueba que es la que te dieron y que sigue activa.",
+      "invalid_key": "El texto no es una clave privada RSA válida.",
+      "no_stations": "No quedan estaciones meteorológicas con posición conocida por añadir.",
+      "reauth_successful": "La clave se ha actualizado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Euskalmet",
+        "data": {
+          "scan_interval": "Intervalo de actualización",
+          "location": "Localidad de previsión",
+          "alert_zone": "Zona de avisos"
+        },
+        "data_description": {
+          "scan_interval": "Minutos entre lecturas de la estación. Euskalmet publica valores nuevos cada 10 minutos.",
+          "location": "Localidad usada para la previsión diaria y por horas.",
+          "alert_zone": "Zona de Euskalmet cuyos avisos meteorológicos se muestran."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "No se ha podido conectar con la API de Euskalmet. Inténtalo más tarde."
+    }
+  },
+  "selector": {
+    "alert_zone": {
+      "options": {
+        "sea": "Zona marítima",
+        "bizkaia_coast": "Litoral de Bizkaia",
+        "gipuzkoa_coast": "Litoral de Gipuzkoa",
+        "bizkaia_interior": "Interior de Bizkaia",
+        "gipuzkoa_interior": "Interior de Gipuzkoa",
+        "transition": "Araba central",
+        "core": "Valle del Ebro"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Euskalmet ha rechazado la clave de la API."
+    },
+    "cannot_connect": {
+      "message": "No se ha podido conectar con la API de Euskalmet."
+    }
+  }
+}

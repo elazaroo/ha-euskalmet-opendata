@@ -34,3 +34,8 @@ def _private_key_pem() -> str:
 def private_key_pem() -> str:
     """Return a throwaway RSA private key in PEM format."""
     return _private_key_pem()
+
+
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
+    """Load the integration from custom_components in every test."""

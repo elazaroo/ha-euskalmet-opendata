@@ -86,12 +86,14 @@ def client(session: aiohttp.ClientSession, private_key_pem: str) -> EuskalmetCli
 
 
 def test_load_private_key_formats(private_key_pem: str) -> None:
-    """The key is accepted as PEM, bare base64 or with escaped newlines."""
+    """The key is accepted as PEM, bare base64, on one line or escaped."""
     body = "".join(private_key_pem.strip().splitlines()[1:-1])
     escaped = private_key_pem.replace("\n", "\\n")
+    one_line = private_key_pem.replace("\n", " ")
     expected = login_id(load_private_key(private_key_pem))
     assert login_id(load_private_key(body)) == expected
     assert login_id(load_private_key(escaped)) == expected
+    assert login_id(load_private_key(one_line)) == expected
     assert login_id(load_private_key(f"  {body[:40]}\n{body[40:]}  ")) == expected
 
 
