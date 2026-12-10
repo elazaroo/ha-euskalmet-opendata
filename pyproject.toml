@@ -1,6 +1,6 @@
 [project]
 name = "ha-euskalmet-opendata"
-version = "0.0.0"
+version = "0.1.0"
 description = "Unofficial Home Assistant integration for the Euskalmet open data API."
 readme = "README.md"
 license = "MIT"

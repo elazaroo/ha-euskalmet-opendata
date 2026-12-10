@@ -1,26 +1,156 @@
-# Euskalmet (Open Data) for Home Assistant
+# Euskalmet (Open Data) para Home Assistant
 
-Unofficial Home Assistant integration for the [Euskalmet open data API](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/):
-weather station readings, forecasts by location and weather warnings for the Basque Country.
+**Español** · [Euskara](README.eu.md) · [English](README.en.md)
 
-> **Status:** under development, not ready for use yet.
+Integración no oficial de Home Assistant para la [API de datos abiertos de Euskalmet](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/): lecturas de las estaciones meteorológicas cada 10 minutos, previsión por localidad y avisos meteorológicos de Euskadi.
 
-This project is not affiliated with, endorsed by or connected to Euskalmet or the Basque Government.
+> Este proyecto no está afiliado, respaldado ni vinculado a Euskalmet ni al Gobierno Vasco.
 
-## Development
+## Qué ofrece
 
-Probe the API before working on the integration (the output must not be committed):
+Cada estación configurada aparece como un dispositivo con:
+
+| Entidad | Descripción |
+|---|---|
+| Sensores | Una por cada medida que da la estación: temperatura, humedad, presión, irradiancia solar, precipitación de los últimos 10 minutos, velocidad, racha y dirección del viento. Las desviaciones del viento están desactivadas por defecto. |
+| Última lectura | Hora de la lectura más reciente (diagnóstico). |
+| `weather` | Estado actual según la previsión, valores medidos por la estación y previsión diaria y por horas. |
+| Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
+
+Todas las entidades llevan la atribución *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
+
+## Requisitos
+
+- Home Assistant 2026.10 o posterior.
+- Una clave de la API de Euskalmet (gratuita).
+
+## Conseguir la clave
+
+1. Abre la [página de la API de Euskalmet](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/) en Open Data Euskadi y entra en el portal de solicitud de claves que enlaza (`api.euskadi.eus/met01uiApiKeyUsersWar`).
+2. Regístrate y solicita el acceso. Recibirás una pareja de claves: la integración solo necesita la **clave privada**.
+3. Guárdala en un lugar seguro. Puedes pegarla con o sin las líneas `BEGIN`/`END`, y aunque se pierdan los saltos de línea.
+
+Home Assistant guarda la clave en su configuración y la integración nunca la escribe en los registros ni en los diagnósticos.
+
+## Instalación
+
+### Con HACS
+
+1. En HACS, abre el menú ⋮ → **Repositorios personalizados**.
+2. Añade `https://github.com/elazaroo/ha-euskalmet-opendata` con el tipo **Integración**.
+3. Busca **Euskalmet (Open Data)**, descárgala y reinicia Home Assistant.
+
+### Manual
+
+Copia la carpeta `custom_components/euskalmet_opendata` en la carpeta `custom_components` de tu configuración y reinicia Home Assistant.
+
+## Configuración
+
+**Ajustes → Dispositivos y servicios → Añadir integración → Euskalmet (Open Data)**:
+
+1. **Clave**: pega la clave privada. Al añadir más estaciones se reutiliza la ya guardada.
+2. **Estación**: las estaciones meteorológicas aparecen ordenadas por distancia a la ubicación de tu Home Assistant (nombre, municipio y distancia). Solo se aceptan estaciones con datos en el último día.
+3. **Previsión y avisos**: localidad de previsión y zona de avisos. Ambas se proponen a partir del municipio y la provincia de la estación; compruébalas.
+
+Cada estación es una entrada independiente; repite el proceso para añadir otras.
+
+**Opciones** (botón *Configurar* de la entrada): intervalo de actualización (5-60 minutos, 10 por defecto), localidad de previsión y zona de avisos.
+
+Si Euskalmet rechaza la clave, Home Assistant pedirá una nueva y la aplicará a todas las estaciones que usaban la anterior.
+
+## Entidades
+
+Los identificadores dependen del idioma de Home Assistant. Para la estación *Zorrotza* en español:
+
+- `sensor.zorrotza_temperatura`, `sensor.zorrotza_humedad`, `sensor.zorrotza_presion`, `sensor.zorrotza_velocidad_del_viento`…
+- `weather.zorrotza`
+- `binary_sensor.zorrotza_aviso_meteorologico`
+
+Un valor con más de 90 minutos o una medida que la estación deja de enviar se muestran como **no disponibles**, nunca como 0.
+
+### Atributos del aviso meteorológico
+
+| Atributo | Contenido |
+|---|---|
+| `zone` | Zona de avisos, p. ej. `bizkaia_coast` |
+| `level` | `green`, `yellow`, `orange` o `red` |
+| `causes` | Códigos de causa de Euskalmet, p. ej. `SEA_COAST_RISK_GALE` |
+| `description` | Texto del aviso, en euskera si Home Assistant está en euskera y en castellano en los demás casos |
+| `valid_from`, `valid_until` | Día al que se aplica el aviso (las horas concretas, si las hay, vienen en el texto) |
+| `issued` | Hora de emisión |
+| `upcoming` | Avisos ya emitidos para los próximos días |
+
+## Ejemplos
+
+### Tarjeta de previsión
+
+```yaml
+type: weather-forecast
+entity: weather.zorrotza
+forecast_type: hourly
+```
+
+### Tarjeta visible solo con aviso
+
+```yaml
+type: conditional
+conditions:
+  - condition: state
+    entity: binary_sensor.zorrotza_aviso_meteorologico
+    state: "on"
+card:
+  type: markdown
+  content: >-
+    **Aviso {{ state_attr('binary_sensor.zorrotza_aviso_meteorologico', 'level') }}**
+
+    {{ state_attr('binary_sensor.zorrotza_aviso_meteorologico', 'description') }}
+```
+
+### Notificación al activarse un aviso
+
+```yaml
+alias: Aviso de Euskalmet
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.zorrotza_aviso_meteorologico
+    to: "on"
+actions:
+  - action: notify.notify
+    data:
+      title: "Aviso {{ state_attr(trigger.entity_id, 'level') }}"
+      message: "{{ state_attr(trigger.entity_id, 'description') }}"
+```
+
+## Limitaciones
+
+- Euskalmet publica las lecturas con unos 10-15 minutos de retraso.
+- La precipitación es la de los últimos 10 minutos; no hay acumulado diario.
+- Algunas estaciones del listado no envían datos o no miden todas las magnitudes.
+- Euskalmet no publica una tabla completa de símbolos meteorológicos: los conocidos se traducen directamente y el resto a partir de su descripción. Un símbolo sin equivalencia clara deja el estado como desconocido.
+- Los textos de los avisos solo existen en castellano y euskera.
+- La API limita a 400 peticiones cada 2 minutos por clave. Una estación usa unas pocas peticiones cada 10 minutos; la lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
+
+## Licencia y datos
+
+- Código: [MIT](LICENSE).
+- Datos: Euskalmet - Agencia Vasca de Meteorología, a través de Open Data Euskadi, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Si los reutilizas, cita la fuente.
+
+## Desarrollo
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements_dev.txt
+python3.14 -m venv .venv && . .venv/bin/activate
+pip install -r requirements_test.txt
+pre-commit install
+pytest
+```
+
+`scripts/probe.py` consulta la API para comprobar respuestas (su salida no debe subirse al repositorio):
+
+```bash
 export EUSKALMET_TEST_LAT=43.2630 EUSKALMET_TEST_LON=-2.9350
 python scripts/probe.py --sandbox --date 2022-09-26
 ```
 
-The sandbox server answers without keys but serves old data. For the production
-server, export `EUSKALMET_PRIVATE_KEY` and drop `--sandbox`.
+El servidor *sandbox* responde sin clave pero con datos antiguos. Para producción, exporta `EUSKALMET_PRIVATE_KEY` y quita `--sandbox`.
 
-## License
-
-Code: [MIT](LICENSE). Data: Euskalmet - Agencia Vasca de Meteorología, through Open Data Euskadi.
+Los errores y propuestas van en [issues](https://github.com/elazaroo/ha-euskalmet-opendata/issues).
