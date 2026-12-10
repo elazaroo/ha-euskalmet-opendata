@@ -218,18 +218,19 @@ async def main(base_url: str, day: date) -> None:
         meteorological = [
             detail for _, detail in ranked if detail["stationType"] == "METEOROLOGICAL"
         ]
-        if not meteorological:
-            return
-        station_id = meteorological[0]["stationId"]
-        readings = await api.get(
-            f"/euskalmet/readings/aggregated/byDay/forStation/{station_id}"
-            f"/at/{day:%Y/%m/%d}"
-        )
-        if not readings:
-            return
-        print(f"Latest readings of {station_id} on {day:%Y-%m-%d} (UTC):")
-        for name, at, value in latest_values(readings):
-            print(f"  {at}  {name}: {value}")
+        # Some listed stations are inactive and have no readings.
+        for detail in meteorological[:NEAREST_COUNT]:
+            station_id = detail["stationId"]
+            readings = await api.get(
+                f"/euskalmet/readings/aggregated/byDay/forStation/{station_id}"
+                f"/at/{day:%Y/%m/%d}"
+            )
+            if values := latest_values(readings or {}):
+                print(f"Latest readings of {station_id} on {day:%Y-%m-%d} (UTC):")
+                for name, at, value in values:
+                    print(f"  {at}  {name}: {value}")
+                return
+        print("No readings found for the nearest meteorological stations.")
 
 
 if __name__ == "__main__":
