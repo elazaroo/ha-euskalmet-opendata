@@ -211,3 +211,47 @@ async def test_update_auth_failed(
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
     assert flows[0]["context"]["entry_id"] == entry.entry_id
+
+
+@pytest.mark.parametrize(
+    ("language", "entity_ids"),
+    [
+        (
+            "es",
+            [
+                "sensor.zorrotza_temperatura",
+                "sensor.zorrotza_presion",
+                "sensor.zorrotza_velocidad_del_viento",
+                "binary_sensor.zorrotza_aviso_meteorologico",
+                "weather.zorrotza",
+            ],
+        ),
+        (
+            "eu",
+            [
+                "sensor.zorrotza_tenperatura",
+                "sensor.zorrotza_presioa",
+                "sensor.zorrotza_haizearen_abiadura",
+                "binary_sensor.zorrotza_abisu_meteorologikoa",
+                "weather.zorrotza",
+            ],
+        ),
+    ],
+)
+async def test_entity_ids_follow_language(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    language: str,
+    entity_ids: list[str],
+) -> None:
+    """Entity ids come from the translated names, as the README documents."""
+    hass.config.language = language
+    freezer.move_to(NOW)
+    mock_client.async_get_latest_readings.return_value = READINGS
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    for entity_id in entity_ids:
+        assert hass.states.get(entity_id) is not None, entity_id
