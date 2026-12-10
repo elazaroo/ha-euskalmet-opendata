@@ -96,6 +96,46 @@
     },
     "cannot_connect": {
       "message": "Ezin izan da Euskalmeten APIarekin konektatu."
+    },
+    "rate_limited": {
+      "message": "Euskalmetek eskaerak moteltzeko eskatu du; geroago saiatuko da berriro."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Tenperatura"
+      },
+      "humidity": {
+        "name": "Hezetasuna"
+      },
+      "pressure": {
+        "name": "Presioa"
+      },
+      "irradiance": {
+        "name": "Eguzki-irradiantzia"
+      },
+      "precipitation": {
+        "name": "Prezipitazioa (10 min)"
+      },
+      "wind_speed": {
+        "name": "Haizearen abiadura"
+      },
+      "wind_gust": {
+        "name": "Haize-bolada"
+      },
+      "wind_direction": {
+        "name": "Haizearen norabidea"
+      },
+      "wind_speed_deviation": {
+        "name": "Haizearen abiaduraren desbideratzea"
+      },
+      "wind_direction_deviation": {
+        "name": "Haizearen norabidearen desbideratzea"
+      },
+      "last_reading": {
+        "name": "Azken irakurketa"
+      }
     }
   }
 }

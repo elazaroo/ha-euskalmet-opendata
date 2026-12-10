@@ -29,3 +29,6 @@ COASTAL_FORECAST_ZONES: Final = frozenset(
     {"coast_zone", "donostialdea", "great_bilbao"}
 )
 EBRO_FORECAST_ZONE: Final = "ebro_valley"
+MAX_BACKOFF: Final = timedelta(hours=1)
+STALE_AFTER: Final = timedelta(minutes=90)
+MANUFACTURER: Final = "Euskalmet"

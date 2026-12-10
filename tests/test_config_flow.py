@@ -4,22 +4,15 @@ from __future__ import annotations
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
-    EuskalmetClient,
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
-    Location,
-    Measurement,
-    Station,
     StationReadings,
 )
 from custom_components.euskalmet_opendata.config_flow import (
@@ -38,85 +31,20 @@ from custom_components.euskalmet_opendata.const import (
     DOMAIN,
 )
 
-from .conftest import load_fixture
+from .conftest import (
+    ENTRY_OPTIONS,
+    KEY,
+    LOCATIONS,
+    NEW_KEY,
+    make_entry,
+    make_readings,
+)
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from unittest.mock import MagicMock
 
     from homeassistant.core import HomeAssistant
-
-KEY = "test-private-key"
-NEW_KEY = "new-private-key"
-
-STATIONS = [
-    Station(
-        "C03A", "Zorrotza", "METEOROLOGICAL", "Bilbao", "Bizkaia", 43.285, -2.968, 3
-    ),
-    Station("C039", "Deusto", "METEOROLOGICAL", "Bilbao", "Bizkaia", 43.283, -2.968, 3),
-    Station("C0B0", "La Merced", "GAUGING", "Bilbao", "Bizkaia", 43.260, -2.927, 7),
-    Station("C0X1", "Unknown", "METEOROLOGICAL", None, None, None, None, None),
-    Station(
-        "C0X2", "Bilbao", "METEOROLOGICAL", "Bilbao", "Bizkaia", 43.263, -2.935, 20
-    ),
-]
-LOCATIONS = [
-    Location(entry["regionZoneId"], entry["regionZoneLocationId"])
-    for entry in load_fixture("locations_great_bilbao.json")
-] + [Location("ebro_valley", "laguardia"), Location("interior_basins", "gasteiz")]
-
-ENTRY_OPTIONS = {
-    CONF_ZONE_ID: "great_bilbao",
-    CONF_LOCATION_ID: "bilbao",
-    CONF_LOCATION_NAME: "Bilbao",
-    CONF_ALERT_ZONE: "BIZKAIA_COAST",
-    CONF_SCAN_INTERVAL: 10,
-}
-
-
-def _readings(age: timedelta) -> StationReadings:
-    time = dt_util.utcnow() - age
-    measurement = Measurement("air", "temperature", "R0BB", 8.4, time)
-    return StationReadings("C03A", {measurement.key: measurement})
-
-
-@pytest.fixture(autouse=True)
-def home(hass: HomeAssistant) -> None:
-    """Place Home Assistant in central Bilbao."""
-    hass.config.latitude = 43.2630
-    hass.config.longitude = -2.9350
-
-
-@pytest.fixture
-def mock_client() -> Generator[MagicMock]:
-    """Return a mocked API client used by the flows and the integration."""
-    client = MagicMock(spec=EuskalmetClient)
-    client.async_get_stations.return_value = STATIONS
-    client.async_get_latest_readings.return_value = _readings(timedelta(minutes=15))
-    client.async_get_all_locations.return_value = LOCATIONS
-    client.async_get_location.side_effect = lambda zone, loc: Location(
-        zone, loc, loc.capitalize() + " (official)"
-    )
-    with (
-        patch(
-            "custom_components.euskalmet_opendata.config_flow.create_client",
-            return_value=client,
-        ) as create_flow_client,
-        patch(
-            "custom_components.euskalmet_opendata.create_client", return_value=client
-        ),
-    ):
-        client.create = create_flow_client
-        yield client
-
-
-def _entry(station_id: str = "C03A", key: str = KEY) -> MockConfigEntry:
-    return MockConfigEntry(
-        domain=DOMAIN,
-        title=station_id,
-        unique_id=station_id,
-        data={CONF_PRIVATE_KEY: key, CONF_STATION_ID: station_id},
-        options=ENTRY_OPTIONS,
-    )
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 
 def _station_options(result: dict) -> list[dict[str, str]]:
@@ -223,7 +151,7 @@ async def test_reuse_configured_key(
     hass: HomeAssistant, mock_client: MagicMock
 ) -> None:
     """A second station reuses the stored key and hides configured stations."""
-    _entry().add_to_hass(hass)
+    make_entry().add_to_hass(hass)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -256,7 +184,7 @@ async def test_station_list_is_cached(
 async def test_no_stations(hass: HomeAssistant) -> None:
     """The flow aborts when every station is configured or unusable."""
     for station_id in ("C03A", "C039", "C0X2"):
-        _entry(station_id).add_to_hass(hass)
+        make_entry(station_id).add_to_hass(hass)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -301,11 +229,11 @@ async def _station_step(hass: HomeAssistant) -> str:
     ("readings", "error"),
     [
         (StationReadings("C03A", {}), "no_recent_readings"),
-        (_readings(timedelta(days=2)), "no_recent_readings"),
+        (make_readings(timedelta(days=2)), "no_recent_readings"),
         (EuskalmetConnectionError("down"), "cannot_connect"),
     ],
 )
-async def test_station_without_recent_readings(
+async def test_station_without_recentmake_readings(
     hass: HomeAssistant,
     mock_client: MagicMock,
     readings: StationReadings | Exception,
@@ -329,7 +257,7 @@ async def test_station_without_recent_readings(
 async def test_station_configured_meanwhile(hass: HomeAssistant) -> None:
     """A station added by another flow in the meantime aborts this one."""
     flow_id = await _station_step(hass)
-    _entry("C039").add_to_hass(hass)
+    make_entry("C039").add_to_hass(hass)
     result = await hass.config_entries.flow.async_configure(
         flow_id, {CONF_STATION_ID: "C039"}
     )
@@ -366,9 +294,9 @@ async def test_location_name_unavailable(
 
 async def test_reauth(hass: HomeAssistant, mock_client: MagicMock) -> None:
     """A new key replaces the old one in every entry that shared it."""
-    entry = _entry("C03A")
-    sibling = _entry("C039")
-    other = _entry("C0X2", key="another-key")
+    entry = make_entry("C03A")
+    sibling = make_entry("C039")
+    other = make_entry("C0X2", key="another-key")
     for item in (entry, sibling, other):
         item.add_to_hass(hass)
 
@@ -395,7 +323,7 @@ async def test_reauth(hass: HomeAssistant, mock_client: MagicMock) -> None:
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
-    entry = _entry()
+    entry = make_entry()
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
