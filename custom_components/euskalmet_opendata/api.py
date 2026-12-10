@@ -57,6 +57,7 @@ TOKEN_REFRESH_MARGIN: Final = timedelta(minutes=5)
 _AUDIENCE: Final = "met01.apikey"
 _JWT_VERSION: Final = "1.0.0"
 _PEM_LABEL: Final = "PRIVATE" + " KEY"  # split so secret scanners skip the template
+_PEM_ARMOR = re.compile(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", re.DOTALL)
 _RANGE_START = re.compile(r"\[(\d{2}):(\d{2})")
 _RETRY_AFTER = re.compile(r"wait (\d+) second")
 
@@ -91,12 +92,18 @@ class EuskalmetRateLimitError(EuskalmetConnectionError):
 
 
 def load_private_key(raw: str) -> RSAPrivateKey:
-    """Parse an RSA private key given as PEM or as its bare base64 body."""
-    text = raw.strip().replace("\\n", "\n")
-    if "-----BEGIN" not in text:
-        body = "".join(text.split())
-        lines = "\n".join(body[i : i + 64] for i in range(0, len(body), 64))
-        text = f"-----BEGIN {_PEM_LABEL}-----\n{lines}\n-----END {_PEM_LABEL}-----\n"
+    """Parse an RSA private key given as PEM or as its bare base64 body.
+
+    Line breaks may be missing, as happens when a PEM key is pasted into a
+    single-line field.
+    """
+    text = raw.replace("\\n", "\n").strip()
+    label = _PEM_LABEL
+    if match := _PEM_ARMOR.fullmatch(text):
+        label, text = match.group(1), match.group(2)
+    body = "".join(text.split())
+    lines = "\n".join(body[i : i + 64] for i in range(0, len(body), 64))
+    text = f"-----BEGIN {label}-----\n{lines}\n-----END {label}-----\n"
     try:
         key = serialization.load_pem_private_key(text.encode(), password=None)
     except (ValueError, TypeError) as err:
