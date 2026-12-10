@@ -3,22 +3,36 @@
 from __future__ import annotations
 
 import logging
+from abc import abstractmethod
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    TimestampDataUpdateCoordinator,
+    UpdateFailed,
+)
 
 from .api import (
+    DailyForecast,
     EuskalmetAuthenticationError,
     EuskalmetClient,
     EuskalmetError,
     EuskalmetInvalidKeyError,
     EuskalmetRateLimitError,
+    HourlyForecast,
+    Location,
     Station,
     StationReadings,
 )
-from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN, MAX_BACKOFF
+from .const import (
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    FORECAST_UPDATE_INTERVAL,
+    MAX_BACKOFF,
+)
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -28,8 +42,16 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-class EuskalmetStationCoordinator(DataUpdateCoordinator[StationReadings]):
-    """Fetch the latest readings of a station."""
+@dataclass(frozen=True, slots=True)
+class ForecastData:
+    """The daily and hourly forecast of a location."""
+
+    daily: list[DailyForecast]
+    hourly: list[HourlyForecast]
+
+
+class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
+    """Base coordinator mapping API errors and backing off on failures."""
 
     config_entry: EuskalmetConfigEntry
 
@@ -38,20 +60,23 @@ class EuskalmetStationCoordinator(DataUpdateCoordinator[StationReadings]):
         hass: HomeAssistant,
         entry: EuskalmetConfigEntry,
         client: EuskalmetClient,
-        station: Station,
+        name: str,
+        update_interval: timedelta,
     ) -> None:
         """Initialize the coordinator."""
-        minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
-            name=f"{DOMAIN} {station.station_id}",
-            update_interval=timedelta(minutes=minutes),
+            name=f"{DOMAIN} {name}",
+            update_interval=update_interval,
         )
         self.client = client
-        self.station = station
         self._failures = 0
+
+    @abstractmethod
+    async def _async_fetch(self) -> DataT:
+        """Fetch the data from the API."""
 
     def _backoff(self) -> float:
         """Return the delay before the next attempt, doubled on each failure."""
@@ -60,12 +85,10 @@ class EuskalmetStationCoordinator(DataUpdateCoordinator[StationReadings]):
         delay = interval * 2 ** (self._failures - 1)
         return min(delay, MAX_BACKOFF).total_seconds()
 
-    async def _async_update_data(self) -> StationReadings:
-        """Fetch the latest readings."""
+    async def _async_update_data(self) -> DataT:
+        """Fetch the data and translate errors for Home Assistant."""
         try:
-            readings = await self.client.async_get_latest_readings(
-                self.station.station_id
-            )
+            data = await self._async_fetch()
         except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
@@ -84,4 +107,55 @@ class EuskalmetStationCoordinator(DataUpdateCoordinator[StationReadings]):
                 retry_after=self._backoff(),
             ) from err
         self._failures = 0
-        return readings
+        return data
+
+
+class EuskalmetStationCoordinator(EuskalmetCoordinator[StationReadings]):
+    """Fetch the latest readings of a station."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: EuskalmetConfigEntry,
+        client: EuskalmetClient,
+        station: Station,
+    ) -> None:
+        """Initialize the coordinator."""
+        minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        super().__init__(
+            hass, entry, client, station.station_id, timedelta(minutes=minutes)
+        )
+        self.station = station
+
+    async def _async_fetch(self) -> StationReadings:
+        """Fetch the latest readings."""
+        return await self.client.async_get_latest_readings(self.station.station_id)
+
+
+class EuskalmetForecastCoordinator(EuskalmetCoordinator[ForecastData]):
+    """Fetch the daily and hourly forecast of a location."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: EuskalmetConfigEntry,
+        client: EuskalmetClient,
+        location: Location,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(
+            hass,
+            entry,
+            client,
+            f"forecast {location.location_id}",
+            FORECAST_UPDATE_INTERVAL,
+        )
+        self.location = location
+
+    async def _async_fetch(self) -> ForecastData:
+        """Fetch the forecast, failing when none is published."""
+        daily = await self.client.async_get_daily_forecast(self.location)
+        hourly = await self.client.async_get_hourly_forecast(self.location)
+        if not daily and not hourly:
+            raise UpdateFailed(translation_domain=DOMAIN, translation_key="no_forecast")
+        return ForecastData(daily, hourly)

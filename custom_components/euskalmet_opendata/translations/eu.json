@@ -99,6 +99,9 @@
     },
     "rate_limited": {
       "message": "Euskalmetek eskaerak moteltzeko eskatu du; geroago saiatuko da berriro."
+    },
+    "no_forecast": {
+      "message": "Euskalmetek ez du herri honetarako iragarpenik argitaratu."
     }
   },
   "entity": {

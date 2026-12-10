@@ -24,6 +24,7 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics for a config entry, without the API key."""
     data = entry.runtime_data
     coordinator = data.station_coordinator
+    forecast = data.forecast_coordinator
     return {
         "entry": {
             "data": async_redact_data(entry.data, TO_REDACT),
@@ -37,5 +38,11 @@ async def async_get_config_entry_diagnostics(
                 key: {"value": measurement.value, "time": measurement.time.isoformat()}
                 for key, measurement in coordinator.data.measurements.items()
             },
+        },
+        "forecast_coordinator": {
+            "last_update_success": forecast.last_update_success,
+            "location": asdict(forecast.location),
+            "daily": len(forecast.data.daily),
+            "hourly": len(forecast.data.hourly),
         },
     }

@@ -99,6 +99,9 @@
     },
     "rate_limited": {
       "message": "Euskalmet ha pedido reducir las peticiones; se reintentará más tarde."
+    },
+    "no_forecast": {
+      "message": "Euskalmet no ha publicado previsión para esta localidad."
     }
   },
   "entity": {
