@@ -1,0 +1,19 @@
+{
+ "oid": "euskalmet/alerts/zones/SEA/forecast/at/2022/10/19/for/20221019",
+ "numericId": 0,
+ "entityVersion": 0,
+ "at": "2022-10-19T15:03:17Z",
+ "for": "2022-10-18T22:00:00Z",
+ "zoneId": "SEA",
+ "severity": "YELLOW",
+ "nameByLanguage": {},
+ "items": [
+  {
+   "cause": "SEA_COAST_RISK_GALE",
+   "descriptionByLang": {
+    "SPANISH": "- Aviso Amarillo por riesgo marítimo-costero: Galerna desde las 18 hasta las 21 hora local.  Es posible que se produzca un giro brusco a oeste-noroeste que se irá propagando de oeste a este por todo el litoral, con rachas que podrían superar los 60 km/h. La temperatura podría descender en torno a 8-10 ºC en una hora.",
+    "BASQUE": "- Abisu Horia itsasaldeko arriskua: enbatagatik 18etatik 21etara ordu lokala.  Haizeak bat-batean eta zakar mendebal/ipar-mendebaldera egin dezake eta haizearen norabide aldaketa mendebaldetik ekialdera hedatuko da kostaldean. Haize-boladek 60 km/h-ko abiadura gaindi dezakete. Baliteke tenperatura ordubetean 8-10 ºC inguru jaistea."
+   }
+  }
+ ]
+}

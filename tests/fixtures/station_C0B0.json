@@ -1,0 +1,59 @@
+{
+ "oid": "euskalmet/stations/C0B0/20260227",
+ "numericId": 0,
+ "entityVersion": 0,
+ "stationId": "C0B0",
+ "stationType": "GAUGING",
+ "basins": [
+  {
+   "typeId": "summarizedBasin",
+   "key": "euskalmet/geo/basins/30",
+   "basinId": "30"
+  }
+ ],
+ "name": {
+  "SPANISH": "La Merced",
+  "BASQUE": "[eu] La Merced"
+ },
+ "altitude": 7,
+ "municipality": {
+  "SPANISH": "Bilbao",
+  "BASQUE": "[eu] Bilbao"
+ },
+ "province": {
+  "SPANISH": "Bizkaia",
+  "BASQUE": "Bizkaia"
+ },
+ "observations": {
+  "SPANISH": "",
+  "BASQUE": "[eu] "
+ },
+ "position": {
+  "position": {
+   "ED50": {
+    "standard": "ED50",
+    "x": 505942.0,
+    "y": 4789431.0
+   },
+   "GOOGLE": {
+    "standard": "GOOGLE",
+    "x": -2.92679,
+    "y": 43.2596
+   }
+  }
+ },
+ "installDate": "2012-07-12T22:00:00Z",
+ "snapshotDate": "2026-02-27T12:32:44Z",
+ "sensors": [
+  {
+   "at": 620,
+   "sensorKey": "euskalmet/sensors/PR02",
+   "unit": "CENTIMETERS"
+  },
+  {
+   "at": 620,
+   "sensorKey": "euskalmet/sensors/ISB0",
+   "unit": "CENTIMETERS"
+  }
+ ]
+}

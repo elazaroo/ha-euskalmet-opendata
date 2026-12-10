@@ -1,0 +1,169 @@
+{
+ "oid": "euskalmet/weather/regions/basque_country/zones/great_bilbao/locations/bilbao/forecast/trends/at/2026/12/10/for/20261210",
+ "numericId": 0,
+ "entityVersion": 0,
+ "at": "2026-12-10T06:01:52Z",
+ "for": "2026-12-10T04:40:00Z",
+ "region": {
+  "typeId": "summarizedRegion",
+  "key": "euskalmet/geo/regions/basque_country",
+  "regionId": "basque_country"
+ },
+ "regionZone": {
+  "typeId": "summarizedRegionZone",
+  "key": "euskalmet/geo/regions/basque_country/zones/great_bilbao",
+  "regionId": "basque_country",
+  "regionZoneId": "great_bilbao"
+ },
+ "regionZoneLocation": {
+  "typeId": "summarizedRegionZoneLocation",
+  "key": "euskalmet/geo/regions/basque_country/zones/great_bilbao/locations/bilbao",
+  "regionId": "basque_country",
+  "regionZoneId": "great_bilbao",
+  "regionZoneLocationId": "bilbao"
+ },
+ "trendsByDate": {
+  "set": [
+   {
+    "weather": {
+     "id": "01",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i01d.svg",
+     "nameByLang": {
+      "SPANISH": "Poco nuboso",
+      "BASQUE": "Hodei gutxi"
+     },
+     "descriptionByLang": {
+      "SPANISH": "entre 1/8 y 2/8 de cielo cubierto",
+      "BASQUE": "zeruaren 1/8etik 2/8era estalita"
+     }
+    },
+    "date": "2026-12-12T23:00:00Z",
+    "temperatureRange": {
+     "min": 7.0,
+     "max": 14.1,
+     "unit": "CELSIUS_DEGREE"
+    }
+   },
+   {
+    "weather": {
+     "id": "04",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04d.svg",
+     "nameByLang": {
+      "SPANISH": "Muy nuboso",
+      "BASQUE": "Oso hodeitsu"
+     },
+     "descriptionByLang": {
+      "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+      "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+     }
+    },
+    "date": "2026-12-09T23:00:00Z",
+    "temperatureRange": {
+     "min": 6.8,
+     "max": 10.9,
+     "unit": "CELSIUS_DEGREE"
+    }
+   },
+   {
+    "weather": {
+     "id": "00",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+     "nameByLang": {
+      "SPANISH": "Despejado",
+      "BASQUE": "Oskarbi"
+     },
+     "descriptionByLang": {
+      "SPANISH": "cielo sin nubosidad o 1/8 de cielo cubierto",
+      "BASQUE": "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+     }
+    },
+    "date": "2026-12-14T23:00:00Z",
+    "temperatureRange": {
+     "min": 5.7,
+     "max": 14.8,
+     "unit": "CELSIUS_DEGREE"
+    }
+   },
+   {
+    "weather": {
+     "id": "00",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+     "nameByLang": {
+      "SPANISH": "Despejado",
+      "BASQUE": "Oskarbi"
+     },
+     "descriptionByLang": {
+      "SPANISH": "cielo sin nubosidad o 1/8 de cielo cubierto",
+      "BASQUE": "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+     }
+    },
+    "date": "2026-12-13T23:00:00Z",
+    "temperatureRange": {
+     "min": 7.1,
+     "max": 14.4,
+     "unit": "CELSIUS_DEGREE"
+    }
+   },
+   {
+    "weather": {
+     "id": "12",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12d.svg",
+     "nameByLang": {
+      "SPANISH": "Lluvia débil",
+      "BASQUE": "Euri txikia"
+     },
+     "descriptionByLang": {
+      "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+      "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+     }
+    },
+    "date": "2026-12-10T23:00:00Z",
+    "temperatureRange": {
+     "min": 9.3,
+     "max": 12.0,
+     "unit": "CELSIUS_DEGREE"
+    }
+   },
+   {
+    "weather": {
+     "id": "12",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12d.svg",
+     "nameByLang": {
+      "SPANISH": "Lluvia débil",
+      "BASQUE": "Euri txikia"
+     },
+     "descriptionByLang": {
+      "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+      "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+     }
+    },
+    "date": "2026-12-11T23:00:00Z",
+    "temperatureRange": {
+     "min": 8.2,
+     "max": 11.9,
+     "unit": "CELSIUS_DEGREE"
+    }
+   },
+   {
+    "weather": {
+     "id": "00",
+     "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+     "nameByLang": {
+      "SPANISH": "Despejado",
+      "BASQUE": "Oskarbi"
+     },
+     "descriptionByLang": {
+      "SPANISH": "cielo sin nubosidad o 1/8 de cielo cubierto",
+      "BASQUE": "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+     }
+    },
+    "date": "2026-12-15T23:00:00Z",
+    "temperatureRange": {
+     "min": 7.2,
+     "max": 16.5,
+     "unit": "CELSIUS_DEGREE"
+    }
+   }
+  ]
+ }
+}

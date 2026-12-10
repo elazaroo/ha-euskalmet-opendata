@@ -1,0 +1,595 @@
+"""Tests for the Euskalmet API client."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from datetime import UTC, date, datetime
+from typing import TYPE_CHECKING, Any
+from unittest.mock import patch
+
+import aiohttp
+import jwt
+import pytest
+from Crypto.Hash import keccak
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+)
+
+from custom_components.euskalmet_opendata.api import (
+    PRODUCTION_URL,
+    EuskalmetAuthenticationError,
+    EuskalmetClient,
+    EuskalmetConnectionError,
+    EuskalmetInvalidKeyError,
+    EuskalmetNotFoundError,
+    EuskalmetRateLimitError,
+    Location,
+    load_private_key,
+    login_id,
+)
+
+from .conftest import load_fixture
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+BASE = f"{PRODUCTION_URL}/euskalmet"
+LATIN1 = "application/json;charset=ISO-8859-1"
+NOW = datetime(2026, 12, 10, 6, 33, tzinfo=UTC)
+BILBAO = Location("great_bilbao", "bilbao")
+FORECAST = (
+    f"{BASE}/weather/regions/basque_country/zones/great_bilbao/locations/bilbao"
+    "/forecast"
+)
+
+
+def _reply(
+    mock: AiohttpClientMocker,
+    url: str | re.Pattern[str],
+    payload: Any,
+    status: int = 200,
+) -> None:
+    """Register a latin-1 encoded JSON response, as the API sends them."""
+    body = json.dumps(payload, ensure_ascii=False).encode("latin-1")
+    mock.get(url, status=status, content=body, headers={"Content-Type": LATIN1})
+
+
+def _headers(mock: AiohttpClientMocker) -> list[dict[str, str]]:
+    """Return the headers of every request made so far."""
+    return [call[3] for call in mock.mock_calls]
+
+
+@pytest.fixture
+def mock_api() -> AiohttpClientMocker:
+    """Intercept HTTP requests."""
+    return AiohttpClientMocker()
+
+
+@pytest.fixture
+async def session(
+    mock_api: AiohttpClientMocker,
+) -> AsyncIterator[aiohttp.ClientSession]:
+    """Return an HTTP session bound to the request mocker."""
+    client_session = mock_api.create_session(asyncio.get_running_loop())
+    yield client_session
+    await client_session.close()
+
+
+@pytest.fixture
+def client(session: aiohttp.ClientSession, private_key_pem: str) -> EuskalmetClient:
+    """Return a client signed with a throwaway key."""
+    return EuskalmetClient(session, private_key_pem)
+
+
+def test_load_private_key_formats(private_key_pem: str) -> None:
+    """The key is accepted as PEM, bare base64 or with escaped newlines."""
+    body = "".join(private_key_pem.strip().splitlines()[1:-1])
+    escaped = private_key_pem.replace("\n", "\\n")
+    expected = login_id(load_private_key(private_key_pem))
+    assert login_id(load_private_key(body)) == expected
+    assert login_id(load_private_key(escaped)) == expected
+    assert login_id(load_private_key(f"  {body[:40]}\n{body[40:]}  ")) == expected
+
+
+@pytest.mark.parametrize("raw", ["", "not a key", "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A"])
+def test_load_private_key_invalid(raw: str) -> None:
+    """Text that is not a private key is rejected."""
+    with pytest.raises(EuskalmetInvalidKeyError):
+        load_private_key(raw)
+
+
+def test_load_private_key_not_rsa() -> None:
+    """Only RSA keys can sign the RS256 tokens the API expects."""
+    pem = (
+        ec.generate_private_key(ec.SECP256R1())
+        .private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+        .decode()
+    )
+    with pytest.raises(EuskalmetInvalidKeyError):
+        load_private_key(pem)
+
+
+def test_login_id_uses_keccak(private_key_pem: str) -> None:
+    """The login id is Keccak-256 (not SHA3-256) of the DER public key."""
+    empty = keccak.new(digest_bits=256).hexdigest()
+    assert empty == "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+    key = load_private_key(private_key_pem)
+    der = key.public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    assert login_id(key) == keccak.new(data=der, digest_bits=256).hexdigest()
+
+
+async def test_token_claims_and_reuse(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker, private_key_pem: str
+) -> None:
+    """Requests carry a documented RS256 JWT that is reused until it expires."""
+    _reply(mock_api, f"{BASE}/geo/regions", [])
+    await client.async_validate()
+    await client.async_validate()
+
+    tokens = [headers["Authorization"] for headers in _headers(mock_api)]
+    assert tokens[0] == tokens[1]
+    assert tokens[0].startswith("Bearer ")
+
+    key = load_private_key(private_key_pem)
+    claims = jwt.decode(
+        tokens[0].removeprefix("Bearer "),
+        key.public_key(),
+        algorithms=["RS256"],
+        audience="met01.apikey",
+    )
+    assert claims["version"] == "1.0.0"
+    assert claims["iss"] == "ha-euskalmet-opendata"
+    assert claims["loginId"] == login_id(key)
+    assert claims["exp"] - claims["iat"] == 3600
+
+
+async def test_token_is_renewed_before_expiry(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A new token is signed once the current one is close to expiring."""
+    _reply(mock_api, f"{BASE}/geo/regions", [])
+    with patch("custom_components.euskalmet_opendata.api.time.time") as now:
+        now.return_value = 1_000_000.0
+        await client.async_validate()
+        now.return_value = 1_000_000.0 + 3600 - 60
+        await client.async_validate()
+    first, second = _headers(mock_api)
+    assert first["Authorization"] != second["Authorization"]
+
+
+async def test_sandbox_without_key(
+    session: aiohttp.ClientSession, mock_api: AiohttpClientMocker
+) -> None:
+    """Without a key, no authorization header is sent."""
+    sandbox = EuskalmetClient(session, None, base_url="https://sandbox.test")
+    _reply(mock_api, "https://sandbox.test/euskalmet/geo/regions", [])
+    await sandbox.async_validate()
+    assert "Authorization" not in _headers(mock_api)[0]
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "error"),
+    [
+        (401, {"code": "NULL_JWT_BEARER"}, EuskalmetAuthenticationError),
+        (403, {"code": "NOT_EXISTING_LOGIN"}, EuskalmetAuthenticationError),
+        (404, {"code": 404}, EuskalmetNotFoundError),
+        (500, {"code": 500}, EuskalmetConnectionError),
+        (503, "Service Unavailable", EuskalmetConnectionError),
+    ],
+)
+async def test_http_errors(
+    client: EuskalmetClient,
+    mock_api: AiohttpClientMocker,
+    status: int,
+    body: Any,
+    error: type[Exception],
+) -> None:
+    """HTTP errors are mapped to client exceptions."""
+    _reply(mock_api, f"{BASE}/geo/regions", body, status=status)
+    with pytest.raises(error):
+        await client.async_validate()
+
+
+async def test_rate_limit(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """HTTP 429 exposes how long the API asked to wait."""
+    message = (
+        "Rate limit of 400 requests per 120 seconds exceeded. "
+        "Please wait 3 seconds before retrying."
+    )
+    _reply(mock_api, f"{BASE}/geo/regions", {"code": 429, "message": message}, 429)
+    with pytest.raises(EuskalmetRateLimitError) as err:
+        await client.async_validate()
+    assert err.value.retry_after == 3
+
+
+@pytest.mark.parametrize(
+    "exception", [TimeoutError(), aiohttp.ClientConnectionError("refused")]
+)
+async def test_connection_errors(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker, exception: Exception
+) -> None:
+    """Network failures raise a connection error."""
+    mock_api.get(f"{BASE}/geo/regions", exc=exception)
+    with pytest.raises(EuskalmetConnectionError):
+        await client.async_validate()
+
+
+async def test_invalid_json(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A body that is not JSON raises a connection error."""
+    mock_api.get(
+        f"{BASE}/geo/regions", content=b"<html>", headers={"Content-Type": LATIN1}
+    )
+    with pytest.raises(EuskalmetConnectionError):
+        await client.async_validate()
+
+
+async def test_station_ids_are_deduplicated(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """The list repeats stations once per snapshot."""
+    _reply(mock_api, f"{BASE}/stations", load_fixture("stations.json"))
+    assert await client.async_get_station_ids() == ["C039", "C03A", "C0B0"]
+
+
+async def test_get_stations(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Station details are parsed, and failing stations are skipped."""
+    _reply(mock_api, f"{BASE}/stations", load_fixture("stations.json"))
+    _reply(mock_api, f"{BASE}/stations/C039/current", load_fixture("station_C039.json"))
+    _reply(mock_api, f"{BASE}/stations/C03A/current", {"code": 404}, status=404)
+    _reply(mock_api, f"{BASE}/stations/C0B0/current", load_fixture("station_C0B0.json"))
+
+    stations = {
+        station.station_id: station for station in await client.async_get_stations()
+    }
+
+    assert set(stations) == {"C039", "C0B0"}
+    deusto = stations["C039"]
+    assert deusto.name == "Deusto"
+    assert deusto.municipality == "Bilbao"
+    assert deusto.province == "Bizkaia"
+    assert deusto.station_type == "METEOROLOGICAL"
+    assert deusto.latitude == pytest.approx(43.2834)
+    assert deusto.longitude == pytest.approx(-2.96791)
+    assert deusto.altitude == 3
+
+
+async def test_get_stations_auth_error(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """An authentication failure is not hidden by skipping stations."""
+    _reply(mock_api, f"{BASE}/stations", load_fixture("stations.json"))
+    for station_id in ("C039", "C03A", "C0B0"):
+        _reply(mock_api, f"{BASE}/stations/{station_id}/current", {}, status=403)
+    with pytest.raises(EuskalmetAuthenticationError):
+        await client.async_get_stations()
+
+
+async def test_readings_ignore_unmeasured_slots(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Trailing zero-filled slots are not reported as measurements."""
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10",
+        load_fixture("readings_C03A.json"),
+    )
+    readings = await client.async_get_latest_readings("C03A", NOW)
+
+    expected_time = datetime(2026, 12, 10, 6, 0, tzinfo=UTC)
+    assert readings.time == expected_time
+    values = {key: m.value for key, m in readings.measurements.items()}
+    assert values == {
+        "measuresForAir/temperature": 8.39,
+        "measuresForAir/humidity": 101.0,
+        "measuresForAtmosphere/pressure": 1030.0,
+        "measuresForSun/irradiance": 1.53,
+        "measuresForWater/precipitation": 0.0,
+        "measuresForWind/mean_speed": 3.37,
+        "measuresForWind/max_speed": 4.9,
+        "measuresForWind/mean_direction": 135.0,
+    }
+    assert all(m.time == expected_time for m in readings.measurements.values())
+    assert readings.measurements["measuresForAir/temperature"].sensor_id == "R0BB"
+
+
+async def test_readings_fall_back_to_yesterday(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Right after midnight UTC, the previous day's readings are used."""
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11",
+        {"code": 404},
+        status=404,
+    )
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10",
+        load_fixture("readings_C03A.json"),
+    )
+    readings = await client.async_get_latest_readings(
+        "C03A", datetime(2026, 12, 11, 0, 5, tzinfo=UTC)
+    )
+    assert readings.time == datetime(2026, 12, 10, 6, 0, tzinfo=UTC)
+
+
+async def test_readings_empty(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A station without readings, or with only placeholders, is empty."""
+    placeholders = json.loads(json.dumps(load_fixture("readings_C03A.json")))
+    for item in placeholders["items"]:
+        for reading in item["readings"]:
+            reading["values"] = [0.0 for _ in reading["values"]]
+    url = f"{BASE}/readings/aggregated/byDay/forStation/C039/at/2026/12/10"
+    _reply(mock_api, url, placeholders)
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/C039/at/2026/12/09",
+        {"code": 404},
+        status=404,
+    )
+    readings = await client.async_get_latest_readings("C039", NOW)
+    assert readings.measurements == {}
+    assert readings.time is None
+
+
+async def test_readings_keep_first_sensor(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """When two sensors report the same measure, the first one listed wins."""
+    data = json.loads(json.dumps(load_fixture("readings_C03A.json")))
+    temperature = next(
+        item for item in data["items"] if item["measureId"] == "temperature"
+    )
+    duplicate = json.loads(json.dumps(temperature)) | {"sensorId": "SECOND"}
+    data["items"].append(duplicate)
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10",
+        data,
+    )
+    readings = await client.async_get_readings("C03A", date(2026, 12, 10))
+    assert readings.measurements["measuresForAir/temperature"].sensor_id == "R0BB"
+
+
+async def test_locations(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Locations are listed per zone and named on request."""
+    zones = f"{BASE}/geo/regions/basque_country/zones"
+    _reply(mock_api, zones, load_fixture("zones.json"))
+    for zone in load_fixture("zones.json"):
+        payload = (
+            load_fixture("locations_great_bilbao.json")
+            if zone["regionZoneId"] == "great_bilbao"
+            else []
+        )
+        _reply(mock_api, f"{zones}/{zone['regionZoneId']}/locations", payload)
+    _reply(
+        mock_api,
+        f"{zones}/great_bilbao/locations/bilbao",
+        load_fixture("location_bilbao.json"),
+    )
+
+    locations = await client.async_get_all_locations()
+    assert [location.location_id for location in locations] == [
+        "barakaldo",
+        "bilbao",
+        "erandio",
+        "getxo",
+        "leioa",
+        "portugalete",
+        "sestao",
+    ]
+    assert locations[0].display_name == "Barakaldo"
+    named = await client.async_get_location("great_bilbao", "bilbao")
+    assert named.display_name == "Bilbao"
+    assert Location("x", "vitoria_gasteiz").display_name == "Vitoria Gasteiz"
+
+
+async def test_daily_forecast(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Daily trends are converted to local days and sorted."""
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/at/2026/12/10/for/20261210",
+        load_fixture("forecast_trends.json"),
+    )
+    days = await client.async_get_daily_forecast(BILBAO, NOW)
+
+    assert [forecast.day for forecast in days] == [
+        date(2026, 12, day) for day in range(10, 17)
+    ]
+    today = days[0]
+    assert today.symbol_id == "04"
+    assert today.description == "Muy nuboso"
+    assert today.temperature_min == 6.8
+    assert today.temperature_max == 10.9
+
+
+async def test_daily_forecast_uses_yesterday_issue(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Before today's forecast is published, yesterday's issue is used."""
+    _reply(mock_api, f"{FORECAST}/trends/at/2026/12/10/for/20261210", {}, status=404)
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/at/2026/12/09/for/20261210",
+        load_fixture("forecast_trends.json"),
+    )
+    assert len(await client.async_get_daily_forecast(BILBAO, NOW)) == 7
+
+
+async def test_daily_forecast_unavailable(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Without any published forecast, the result is empty."""
+    _reply(mock_api, re.compile(rf"{re.escape(FORECAST)}/trends/.*"), {}, status=404)
+    assert await client.async_get_daily_forecast(BILBAO, NOW) == []
+
+
+async def test_hourly_forecast(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Hourly trends start at the current UTC hour and are sorted."""
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/measures/at/2026/12/10/for/20261210",
+        load_fixture("forecast_hourly_today.json"),
+    )
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/measures/at/2026/12/10/for/20261211",
+        load_fixture("forecast_hourly_tomorrow.json"),
+    )
+    hours = await client.async_get_hourly_forecast(BILBAO, NOW)
+
+    assert len(hours) == 18 + 24
+    assert hours[0].time == datetime(2026, 12, 10, 6, 0, tzinfo=UTC)
+    assert hours[-1].time == datetime(2026, 12, 11, 23, 0, tzinfo=UTC)
+    first = hours[0]
+    assert first.temperature == 8.1
+    assert first.precipitation == 0.0
+    assert first.wind_speed == 1.8
+    assert first.wind_bearing == 213.0
+    assert first.symbol_id == "04"
+    assert first.description == "Muy nuboso"
+
+
+async def test_alerts(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
+    """Warnings of a zone are fetched for every listed day."""
+    zone = f"{BASE}/alerts/zones/SEA/forecast/at/2026/12/10"
+    keys = [
+        {"key": "euskalmet/alerts/zones/SEA/forecast/at/2026/12/10/for/20261210"},
+        {"key": "euskalmet/alerts/zones/SEA/forecast/at/2026/12/10/for/20261211"},
+    ]
+    _reply(mock_api, zone, keys)
+    _reply(mock_api, f"{zone}/for/20261210", load_fixture("alert_sea.json"))
+    _reply(mock_api, f"{zone}/for/20261211", {}, status=404)
+
+    alerts = await client.async_get_alerts("SEA", NOW)
+
+    assert len(alerts) == 1
+    alert = alerts[0]
+    assert alert.day == date(2026, 12, 10)
+    assert alert.severity == "YELLOW"
+    assert alert.is_active
+    assert alert.issued == datetime(2022, 10, 19, 15, 3, 17, tzinfo=UTC)
+    assert alert.items[0].cause == "SEA_COAST_RISK_GALE"
+    assert alert.items[0].description.startswith("- Aviso Amarillo")
+    assert alert.items[0].description_eu.startswith("- Abisu Horia")
+
+
+async def test_alerts_none(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """No warning list, or an empty one, means no warnings."""
+    zone = f"{BASE}/alerts/zones/CORE/forecast/at/2026/12/10"
+    _reply(mock_api, zone, [])
+    assert await client.async_get_alerts("CORE", NOW) == []
+    mock_api.clear_requests()
+    _reply(mock_api, zone, {}, status=404)
+    assert await client.async_get_alerts("CORE", NOW) == []
+
+
+async def test_incomplete_payloads(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Missing or malformed fields are skipped instead of failing."""
+    _reply(
+        mock_api,
+        f"{BASE}/stations/X001/current",
+        {"stationId": "X001", "name": {"SPANISH": "[eu] X"}, "municipality": {}},
+    )
+    station = await client.async_get_station("X001")
+    assert station.name == "X001"
+    assert station.municipality is None
+    assert station.latitude is None
+    assert station.longitude is None
+
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/at/2026/12/10/for/20261210",
+        {"trendsByDate": {"set": [{"weather": {}}]}},
+    )
+    assert await client.async_get_daily_forecast(BILBAO, NOW) == []
+
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/measures/at/2026/12/10/for/20261210",
+        {"trends": {"set": [{"range": "unknown", "temperature": {"value": 1}}]}},
+    )
+    _reply(
+        mock_api,
+        f"{FORECAST}/trends/measures/at/2026/12/10/for/20261211",
+        {"trends": {"set": [{"range": "LocalTime:[10:00:00:000..10:59:59:999]"}]}},
+    )
+    hours = await client.async_get_hourly_forecast(BILBAO, NOW)
+    assert len(hours) == 1
+    assert hours[0].temperature is None
+
+    _reply(
+        mock_api,
+        f"{BASE}/alerts/zones/CORE/forecast/at/2026/12/10",
+        [{"key": "other/20261210"}, {}],
+    )
+    assert await client.async_get_alerts("CORE", NOW) == []
+
+    data = {
+        "items": [
+            {
+                "measureType": "measuresForAir",
+                "measureId": "temperature",
+                "readings": [
+                    {
+                        "slots": [{"range": "LocalTime:[01:00:00:000..01:09:59:999]"}],
+                        "values": [None],
+                    }
+                ],
+            },
+            {
+                "measureType": "measuresForAir",
+                "measureId": "humidity",
+                "readings": [
+                    {
+                        "slots": [{"range": "LocalTime:[00:00:00:000..00:09:59:999]"}],
+                        "values": [80.0],
+                    }
+                ],
+            },
+        ]
+    }
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/X001/at/2026/12/10",
+        data,
+    )
+    readings = await client.async_get_readings("X001", date(2026, 12, 10))
+    assert list(readings.measurements) == ["measuresForAir/humidity"]
+
+
+async def test_auth_error_with_plain_body(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """An authentication error without a JSON body is still reported."""
+    mock_api.get(f"{BASE}/geo/regions", status=401, text="Unauthorized")
+    with pytest.raises(EuskalmetAuthenticationError, match="unknown"):
+        await client.async_validate()

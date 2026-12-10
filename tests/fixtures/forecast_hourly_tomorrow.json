@@ -1,0 +1,941 @@
+{
+ "oid": "euskalmet/weather/regions/basque_country/zones/great_bilbao/locations/bilbao/forecast/trends/measures/at/2026/12/10/for/20261211",
+ "numericId": 0,
+ "entityVersion": 0,
+ "at": "2026-12-10T06:01:53Z",
+ "for": "2026-12-11T04:40:00Z",
+ "region": {
+  "typeId": "summarizedRegion",
+  "key": "euskalmet/geo/regions/basque_country",
+  "regionId": "basque_country"
+ },
+ "regionZone": {
+  "typeId": "summarizedRegionZone",
+  "key": "euskalmet/geo/regions/basque_country/zones/great_bilbao",
+  "regionId": "basque_country",
+  "regionZoneId": "great_bilbao"
+ },
+ "regionZoneLocation": {
+  "typeId": "summarizedRegionZoneLocation",
+  "key": "euskalmet/geo/regions/basque_country/zones/great_bilbao/locations/bilbao",
+  "regionId": "basque_country",
+  "regionZoneId": "great_bilbao",
+  "regionZoneLocationId": "bilbao"
+ },
+ "trends": {
+  "set": [
+   {
+    "range": "LocalTime:[18:00:00:000..18:59:59:999]",
+    "temperature": {
+     "value": 11.4,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.3,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 302.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.5,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[08:00:00:000..08:59:59:999]",
+    "temperature": {
+     "value": 11.7,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 1.4,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 324.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.8,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12d.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[10:00:00:000..10:59:59:999]",
+    "temperature": {
+     "value": 11.6,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 318.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.9,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04d.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[23:00:00:000..23:59:59:999]",
+    "temperature": {
+     "value": 11.2,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 295.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.2,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "01",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i01n.svg",
+      "nameByLang": {
+       "SPANISH": "Poco nuboso",
+       "BASQUE": "Hodei gutxi"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 1/8 y 2/8 de cielo cubierto",
+       "BASQUE": "zeruaren 1/8etik 2/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Poco nuboso",
+     "BASQUE": "Hodei gutxi"
+    }
+   },
+   {
+    "range": "LocalTime:[02:00:00:000..02:59:59:999]",
+    "temperature": {
+     "value": 10.3,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 272.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST"
+    },
+    "windspeed": {
+     "value": 3.8,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04n.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[05:00:00:000..05:59:59:999]",
+    "temperature": {
+     "value": 11.2,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.2,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 288.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.2,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[06:00:00:000..06:59:59:999]",
+    "temperature": {
+     "value": 11.7,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.7,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 295.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 6.1,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[15:00:00:000..15:59:59:999]",
+    "temperature": {
+     "value": 12.0,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 311.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.4,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04d.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[22:00:00:000..22:59:59:999]",
+    "temperature": {
+     "value": 11.3,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 298.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.0,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04n.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[09:00:00:000..09:59:59:999]",
+    "temperature": {
+     "value": 11.5,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 319.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.9,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04d.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[12:00:00:000..12:59:59:999]",
+    "temperature": {
+     "value": 11.2,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.6,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 308.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.1,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12d.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[19:00:00:000..19:59:59:999]",
+    "temperature": {
+     "value": 11.4,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.6,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 297.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.0,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[16:00:00:000..16:59:59:999]",
+    "temperature": {
+     "value": 11.5,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.1,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 312.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.9,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[03:00:00:000..03:59:59:999]",
+    "temperature": {
+     "value": 10.9,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 279.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST"
+    },
+    "windspeed": {
+     "value": 4.3,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04n.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[20:00:00:000..20:59:59:999]",
+    "temperature": {
+     "value": 11.2,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.1,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 301.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.0,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[01:00:00:000..01:59:59:999]",
+    "temperature": {
+     "value": 9.4,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 261.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST"
+    },
+    "windspeed": {
+     "value": 3.2,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04n.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[13:00:00:000..13:59:59:999]",
+    "temperature": {
+     "value": 11.6,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.6,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 289.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.4,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12d.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[00:00:00:000..00:59:59:999]",
+    "temperature": {
+     "value": 9.3,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 258.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_SOUTH_WEST"
+    },
+    "windspeed": {
+     "value": 3.2,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04n.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[14:00:00:000..14:59:59:999]",
+    "temperature": {
+     "value": 11.6,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 1.1,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 302.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.3,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "10",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10d.svg",
+      "nameByLang": {
+       "SPANISH": "Chubascos débiles",
+       "BASQUE": "Zaparrada txikiak"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Chubascos débiles",
+     "BASQUE": "Zaparrada txikiak"
+    }
+   },
+   {
+    "range": "LocalTime:[17:00:00:000..17:59:59:999]",
+    "temperature": {
+     "value": 11.3,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.4,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 313.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 4.3,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[07:00:00:000..07:59:59:999]",
+    "temperature": {
+     "value": 11.3,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.8,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 296.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.3,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[04:00:00:000..04:59:59:999]",
+    "temperature": {
+     "value": 11.2,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.2,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 284.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.2,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "12",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12n.svg",
+      "nameByLang": {
+       "SPANISH": "Lluvia débil",
+       "BASQUE": "Euri txikia"
+      },
+      "descriptionByLang": {
+       "SPANISH": "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+       "BASQUE": "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Lluvia débil",
+     "BASQUE": "Euri txikia"
+    }
+   },
+   {
+    "range": "LocalTime:[21:00:00:000..21:59:59:999]",
+    "temperature": {
+     "value": 11.4,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 301.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "WEST_NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.0,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04n.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   },
+   {
+    "range": "LocalTime:[11:00:00:000..11:59:59:999]",
+    "temperature": {
+     "value": 11.3,
+     "unit": "CELSIUS_DEGREE"
+    },
+    "precipitation": {
+     "value": 0.0,
+     "unit": "MILIMETERS"
+    },
+    "winddirection": {
+     "value": 313.0,
+     "unit": "ANGLE_DEGREE",
+     "cardinalpoint": "NORTH_WEST"
+    },
+    "windspeed": {
+     "value": 5.0,
+     "unit": "METERS_PER_SECOND"
+    },
+    "symbolSet": {
+     "weather": {
+      "id": "04",
+      "url": "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i04d.svg",
+      "nameByLang": {
+       "SPANISH": "Muy nuboso",
+       "BASQUE": "Oso hodeitsu"
+      },
+      "descriptionByLang": {
+       "SPANISH": "entre 5/8 y 7/8 de cielo cubierto",
+       "BASQUE": "zeruaren 5/8etik 7/8era estalita"
+      }
+     }
+    },
+    "shortDescription": {
+     "SPANISH": "Muy nuboso",
+     "BASQUE": "Oso hodeitsu"
+    }
+   }
+  ]
+ }
+}
