@@ -1,0 +1,222 @@
+"""Tests for the weather entity."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import TYPE_CHECKING
+
+import pytest
+from homeassistant.components.weather import (
+    ATTR_CONDITION_CLEAR_NIGHT,
+    ATTR_CONDITION_CLOUDY,
+    ATTR_WEATHER_HUMIDITY,
+    ATTR_WEATHER_PRESSURE,
+    ATTR_WEATHER_TEMPERATURE,
+    ATTR_WEATHER_WIND_BEARING,
+    SERVICE_GET_FORECASTS,
+)
+from homeassistant.components.weather import (
+    DOMAIN as WEATHER_DOMAIN,
+)
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import ATTR_ATTRIBUTION, STATE_UNAVAILABLE
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+from custom_components.euskalmet_opendata.api import (
+    EuskalmetConnectionError,
+    StationReadings,
+)
+from custom_components.euskalmet_opendata.const import (
+    ATTRIBUTION,
+    FORECAST_UPDATE_INTERVAL,
+    STALE_AFTER,
+)
+
+from .conftest import NOW, load_fixture, make_entry
+
+if TYPE_CHECKING:
+    from unittest.mock import MagicMock
+
+    from freezegun.api import FrozenDateTimeFactory
+    from homeassistant.core import HomeAssistant
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+ENTITY_ID = "weather.zorrotza"
+READINGS = StationReadings.from_api(
+    "C03A", date(2026, 12, 10), load_fixture("readings_C03A.json")
+)
+
+
+@pytest.fixture
+async def entry(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> MockConfigEntry:
+    """Set up a station in central Bilbao at a fixed time."""
+    hass.config.latitude = 43.2630
+    hass.config.longitude = -2.9350
+    freezer.move_to(NOW)
+    mock_client.async_get_latest_readings.return_value = READINGS
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _forecast(hass: HomeAssistant, kind: str) -> list[dict]:
+    response = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        SERVICE_GET_FORECASTS,
+        {"entity_id": ENTITY_ID, "type": kind},
+        blocking=True,
+        return_response=True,
+    )
+    return response[ENTITY_ID]["forecast"]
+
+
+@pytest.mark.usefixtures("entry")
+async def test_current_weather(hass: HomeAssistant) -> None:
+    """The state comes from the forecast and the values from the station."""
+    state = hass.states.get(ENTITY_ID)
+    assert state is not None
+    # The hour starting at 06:00 UTC is "Despejado", before sunrise.
+    assert state.state == ATTR_CONDITION_CLEAR_NIGHT
+    assert state.attributes[ATTR_WEATHER_TEMPERATURE] == 8.4
+    assert state.attributes[ATTR_WEATHER_HUMIDITY] == 100
+    assert state.attributes[ATTR_WEATHER_PRESSURE] == 1030.0
+    assert state.attributes[ATTR_WEATHER_WIND_BEARING] == 135.0
+    assert state.attributes[ATTR_ATTRIBUTION] == ATTRIBUTION
+
+
+@pytest.mark.usefixtures("entry")
+async def test_daily_forecast(hass: HomeAssistant) -> None:
+    """The daily forecast starts today, in local time."""
+    forecast = await _forecast(hass, "daily")
+    assert forecast == [
+        {
+            "datetime": "2026-12-10T00:00:00+01:00",
+            "condition": "cloudy",
+            "temperature": 10.9,
+            "templow": 6.8,
+        },
+        {
+            "datetime": "2026-12-11T00:00:00+01:00",
+            "condition": "rainy",
+            "temperature": 12.3,
+            "templow": 7.1,
+        },
+        {
+            "datetime": "2026-12-12T00:00:00+01:00",
+            "condition": "lightning-rainy",
+            "temperature": None,
+        },
+    ]
+
+
+@pytest.mark.usefixtures("entry")
+async def test_hourly_forecast(hass: HomeAssistant) -> None:
+    """The hourly forecast starts at the current hour."""
+    forecast = await _forecast(hass, "hourly")
+    assert [(item["datetime"], item["condition"]) for item in forecast] == [
+        ("2026-12-10T06:00:00+00:00", "clear-night"),
+        ("2026-12-10T07:00:00+00:00", "rainy"),
+        ("2026-12-10T12:00:00+00:00", "sunny"),
+    ]
+    assert forecast[1]["precipitation"] == 0.4
+    assert forecast[1]["temperature"] == 8.5
+    assert forecast[1]["wind_bearing"] == 150
+    assert forecast[1]["wind_speed"] == 14.4
+
+
+async def test_condition_from_daily(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Without an hourly forecast for now, today's forecast is used."""
+    mock_client.async_get_hourly_forecast.return_value = []
+    hass.config.latitude = 43.2630
+    hass.config.longitude = -2.9350
+    freezer.move_to(NOW)
+    mock_client.async_get_latest_readings.return_value = READINGS
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(ENTITY_ID).state == ATTR_CONDITION_CLOUDY
+
+
+async def test_no_forecast_for_today(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Without any forecast for now, the condition is unknown."""
+    freezer.move_to(NOW + timedelta(days=10))
+    mock_client.async_get_latest_readings.return_value = READINGS
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY_ID)
+    assert state.state == "unknown"
+    assert ATTR_WEATHER_TEMPERATURE not in state.attributes
+
+
+async def test_no_forecast_published(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """Setup is retried while no forecast is published for the location."""
+    mock_client.async_get_daily_forecast.return_value = []
+    mock_client.async_get_hourly_forecast.return_value = []
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+@pytest.mark.usefixtures("entry")
+async def test_station_updates(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Station values follow their coordinator and are dropped when stale."""
+    measurements = dict(READINGS.measurements)
+    del measurements["measuresForAtmosphere/pressure"]
+    mock_client.async_get_latest_readings.return_value = StationReadings(
+        "C03A", measurements
+    )
+    freezer.tick(timedelta(minutes=10))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY_ID)
+    assert ATTR_WEATHER_PRESSURE not in state.attributes
+    assert state.attributes[ATTR_WEATHER_TEMPERATURE] == 8.4
+
+    freezer.move_to(READINGS.time + STALE_AFTER + timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY_ID)
+    assert ATTR_WEATHER_TEMPERATURE not in state.attributes
+
+
+@pytest.mark.usefixtures("entry")
+async def test_station_failure(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A failing station keeps the forecast but drops measured values."""
+    mock_client.async_get_latest_readings.side_effect = EuskalmetConnectionError("x")
+    freezer.tick(timedelta(minutes=10))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY_ID)
+    assert state.state == ATTR_CONDITION_CLEAR_NIGHT
+    assert ATTR_WEATHER_TEMPERATURE not in state.attributes
+
+
+@pytest.mark.usefixtures("entry")
+async def test_forecast_failure(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A failing forecast makes the entity unavailable."""
+    mock_client.async_get_daily_forecast.side_effect = EuskalmetConnectionError("x")
+    freezer.tick(FORECAST_UPDATE_INTERVAL)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE

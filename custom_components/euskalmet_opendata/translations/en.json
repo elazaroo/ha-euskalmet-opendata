@@ -99,6 +99,9 @@
     },
     "rate_limited": {
       "message": "Euskalmet asked to slow down requests; retrying later."
+    },
+    "no_forecast": {
+      "message": "Euskalmet has not published a forecast for this location."
     }
   },
   "entity": {

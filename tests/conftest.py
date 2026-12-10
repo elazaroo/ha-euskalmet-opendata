@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -16,7 +16,9 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.euskalmet_opendata.api import (
+    DailyForecast,
     EuskalmetClient,
+    HourlyForecast,
     Location,
     Measurement,
     Station,
@@ -96,6 +98,23 @@ ENTRY_OPTIONS = {
 }
 
 
+NOW = datetime(2026, 12, 10, 6, 33, tzinfo=UTC)
+DAILY = [
+    DailyForecast(date(2026, 12, 9), "03", "Nuboso", 5.0, 9.0),
+    DailyForecast(date(2026, 12, 10), "04", "Muy nuboso", 6.8, 10.9),
+    DailyForecast(date(2026, 12, 11), "12", "Lluvia débil", 7.1, 12.3),
+    DailyForecast(date(2026, 12, 12), "33", "Tormenta con lluvia", None, None),
+]
+HOURLY = [
+    HourlyForecast(NOW.replace(hour=5, minute=0), "04", "Muy nuboso", 8, 0, 3, 135),
+    HourlyForecast(NOW.replace(hour=6, minute=0), "00", "Despejado", 8.1, 0, 3.4, 140),
+    HourlyForecast(
+        NOW.replace(hour=7, minute=0), "12", "Lluvia débil", 8.5, 0.4, 4, 150
+    ),
+    HourlyForecast(NOW.replace(hour=12, minute=0), "00", "Despejado", 11, 0, 5, 200),
+]
+
+
 def make_readings(age: timedelta) -> StationReadings:
     """Return readings of one measure taken some time ago."""
     time = dt_util.utcnow() - age
@@ -120,6 +139,8 @@ def mock_client() -> Generator[MagicMock]:
     )
     client.async_get_latest_readings.return_value = make_readings(timedelta(minutes=15))
     client.async_get_all_locations.return_value = LOCATIONS
+    client.async_get_daily_forecast.return_value = DAILY
+    client.async_get_hourly_forecast.return_value = HOURLY
     client.async_get_location.side_effect = lambda zone, loc: Location(
         zone, loc, loc.capitalize() + " (official)"
     )

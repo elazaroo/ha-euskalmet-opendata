@@ -15,15 +15,23 @@ from .api import (
     EuskalmetClient,
     EuskalmetError,
     EuskalmetInvalidKeyError,
+    Location,
     Station,
 )
-from .const import CONF_PRIVATE_KEY, CONF_STATION_ID, DOMAIN
-from .coordinator import EuskalmetStationCoordinator
+from .const import (
+    CONF_LOCATION_ID,
+    CONF_LOCATION_NAME,
+    CONF_PRIVATE_KEY,
+    CONF_STATION_ID,
+    CONF_ZONE_ID,
+    DOMAIN,
+)
+from .coordinator import EuskalmetForecastCoordinator, EuskalmetStationCoordinator
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.WEATHER]
 
 
 @dataclass
@@ -33,6 +41,7 @@ class EuskalmetRuntimeData:
     client: EuskalmetClient
     station: Station
     station_coordinator: EuskalmetStationCoordinator
+    forecast_coordinator: EuskalmetForecastCoordinator
 
 
 type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
@@ -60,8 +69,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
     station_coordinator = EuskalmetStationCoordinator(hass, entry, client, station)
     await station_coordinator.async_config_entry_first_refresh()
 
+    location = Location(
+        entry.options[CONF_ZONE_ID],
+        entry.options[CONF_LOCATION_ID],
+        entry.options.get(CONF_LOCATION_NAME),
+    )
+    forecast_coordinator = EuskalmetForecastCoordinator(hass, entry, client, location)
+    await forecast_coordinator.async_config_entry_first_refresh()
+
     entry.runtime_data = EuskalmetRuntimeData(
-        client=client, station=station, station_coordinator=station_coordinator
+        client=client,
+        station=station,
+        station_coordinator=station_coordinator,
+        forecast_coordinator=forecast_coordinator,
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

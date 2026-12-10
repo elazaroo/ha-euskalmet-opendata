@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 import pytest
@@ -19,7 +19,7 @@ from custom_components.euskalmet_opendata.api import (
 )
 from custom_components.euskalmet_opendata.const import ATTRIBUTION, STALE_AFTER
 
-from .conftest import load_fixture, make_entry
+from .conftest import NOW, load_fixture, make_entry
 
 if TYPE_CHECKING:
     from unittest.mock import MagicMock
@@ -28,7 +28,6 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-NOW = datetime(2026, 12, 10, 6, 33, tzinfo=UTC)
 READINGS = StationReadings.from_api(
     "C03A", date(2026, 12, 10), load_fixture("readings_C03A.json")
 )
@@ -84,7 +83,11 @@ async def test_only_measured_sensors(
     entry: MockConfigEntry, entity_registry: er.EntityRegistry
 ) -> None:
     """Measures the station does not report get no sensor."""
-    entries = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    entries = [
+        item
+        for item in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+        if item.domain == "sensor"
+    ]
     assert sorted(item.unique_id for item in entries) == [
         "C03A_humidity",
         "C03A_irradiance",

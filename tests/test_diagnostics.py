@@ -40,3 +40,13 @@ async def test_diagnostics(
     assert coordinator["last_update_success"] is True
     assert coordinator["update_interval"] == "0:10:00"
     assert list(coordinator["readings"]) == ["measuresForAir/temperature"]
+    assert result["forecast_coordinator"] == {
+        "last_update_success": True,
+        "location": {
+            "zone_id": "great_bilbao",
+            "location_id": "bilbao",
+            "name": "Bilbao",
+        },
+        "daily": 4,
+        "hourly": 4,
+    }
