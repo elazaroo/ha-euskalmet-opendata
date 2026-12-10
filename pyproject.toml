@@ -1,0 +1,35 @@
+[project]
+name = "ha-euskalmet-opendata"
+version = "0.0.0"
+description = "Unofficial Home Assistant integration for the Euskalmet open data API."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "ANN401", # Dynamically typed expressions are needed for raw API payloads
+    "COM812", # Conflicts with the formatter
+    "CPY001", # License is declared once in LICENSE
+    "D203",   # Incompatible with D211
+    "D213",   # Incompatible with D212
+    "ISC001", # Conflicts with the formatter
+    "TC006",  # Quoted cast types add noise
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["INP001", "T201"]
+"tests/*" = ["S101", "PLR2004", "SLF001"]
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = false
+
+[tool.ruff.lint.pyupgrade]
+keep-runtime-typing = true
+
+[tool.ruff.lint.mccabe]
+max-complexity = 25
