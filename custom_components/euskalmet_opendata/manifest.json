@@ -1,0 +1,12 @@
+{
+  "domain": "euskalmet_opendata",
+  "name": "Euskalmet (Open Data)",
+  "codeowners": ["@elazaroo"],
+  "config_flow": true,
+  "documentation": "https://github.com/elazaroo/ha-euskalmet-opendata",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/elazaroo/ha-euskalmet-opendata/issues",
+  "requirements": ["pycryptodome>=3.20.0"],
+  "version": "0.1.0"
+}

@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Euskalmet API key",
+        "description": "Request access to the Euskalmet open data API at {url}. You will receive a private key: paste it below, with or without the BEGIN and END lines.",
+        "data": {
+          "private_key": "Private key"
+        },
+        "data_description": {
+          "private_key": "The RSA private key Euskalmet gave you. It is stored in Home Assistant and never shown in logs or diagnostics."
+        }
+      },
+      "station": {
+        "title": "Weather station",
+        "description": "Stations are sorted by distance to your Home Assistant location.",
+        "data": {
+          "station_id": "Station"
+        }
+      },
+      "location": {
+        "title": "Forecast and warnings",
+        "description": "Choose the forecast location and the warning zone for {station}.",
+        "data": {
+          "location": "Forecast location",
+          "alert_zone": "Warning zone"
+        },
+        "data_description": {
+          "location": "Town used for the daily and hourly forecast.",
+          "alert_zone": "Euskalmet zone whose weather warnings are shown."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New Euskalmet API key",
+        "description": "Euskalmet rejected the key used by {station}. Paste a valid private key; you can request a new one at {url}. Other stations that use the same key are updated too.",
+        "data": {
+          "private_key": "Private key"
+        },
+        "data_description": {
+          "private_key": "The RSA private key Euskalmet gave you. It is stored in Home Assistant and never shown in logs or diagnostics."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "The text is not a valid RSA private key.",
+      "invalid_auth": "Euskalmet rejected the key. Check that it is the key you were given and that it is still active.",
+      "cannot_connect": "Could not connect to the Euskalmet API. Try again later.",
+      "no_recent_readings": "This station has sent no readings in the last day. Choose another one.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This station is already configured.",
+      "cannot_connect": "Could not connect to the Euskalmet API. Try again later.",
+      "invalid_auth": "Euskalmet rejected the key. Check that it is the key you were given and that it is still active.",
+      "invalid_key": "The text is not a valid RSA private key.",
+      "no_stations": "There are no more weather stations with a known position to add.",
+      "reauth_successful": "The key was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Euskalmet options",
+        "data": {
+          "scan_interval": "Update interval",
+          "location": "Forecast location",
+          "alert_zone": "Warning zone"
+        },
+        "data_description": {
+          "scan_interval": "Minutes between station readings. Euskalmet publishes new values every 10 minutes.",
+          "location": "Town used for the daily and hourly forecast.",
+          "alert_zone": "Euskalmet zone whose weather warnings are shown."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Could not connect to the Euskalmet API. Try again later."
+    }
+  },
+  "selector": {
+    "alert_zone": {
+      "options": {
+        "sea": "Sea area",
+        "bizkaia_coast": "Bizkaia coast",
+        "gipuzkoa_coast": "Gipuzkoa coast",
+        "bizkaia_interior": "Interior of Bizkaia",
+        "gipuzkoa_interior": "Interior of Gipuzkoa",
+        "transition": "Central Araba",
+        "core": "Ebro valley"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Euskalmet rejected the API key."
+    },
+    "cannot_connect": {
+      "message": "Could not connect to the Euskalmet API."
+    }
+  }
+}

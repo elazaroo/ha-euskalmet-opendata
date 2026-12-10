@@ -1,0 +1,31 @@
+"""Constants for the Euskalmet (Open Data) integration."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Final
+
+DOMAIN: Final = "euskalmet_opendata"
+
+ATTRIBUTION: Final = "Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)"
+KEY_PORTAL_URL: Final = "https://api.euskadi.eus/met01uiApiKeyUsersWar/index.jsp"
+
+CONF_PRIVATE_KEY: Final = "private_key"
+CONF_STATION_ID: Final = "station_id"
+CONF_LOCATION: Final = "location"
+CONF_ZONE_ID: Final = "zone_id"
+CONF_LOCATION_ID: Final = "location_id"
+CONF_LOCATION_NAME: Final = "location_name"
+CONF_ALERT_ZONE: Final = "alert_zone"
+CONF_SCAN_INTERVAL: Final = "scan_interval"
+
+DEFAULT_SCAN_INTERVAL: Final = 10
+MIN_SCAN_INTERVAL: Final = 5
+MAX_SCAN_INTERVAL: Final = 60
+FORECAST_UPDATE_INTERVAL: Final = timedelta(minutes=30)
+STATION_CACHE_TTL: Final = timedelta(hours=12)
+
+COASTAL_FORECAST_ZONES: Final = frozenset(
+    {"coast_zone", "donostialdea", "great_bilbao"}
+)
+EBRO_FORECAST_ZONE: Final = "ebro_valley"
