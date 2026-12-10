@@ -3,54 +3,40 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.euskalmet_opendata import create_client
 from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
     EuskalmetClient,
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
 )
-from custom_components.euskalmet_opendata.const import (
-    CONF_PRIVATE_KEY,
-    CONF_STATION_ID,
-    DOMAIN,
-)
+
+from .conftest import make_entry
 
 if TYPE_CHECKING:
+    from unittest.mock import MagicMock
+
     from homeassistant.core import HomeAssistant
 
 
-@pytest.fixture
-def entry(hass: HomeAssistant) -> MockConfigEntry:
-    """Return a config entry for one station."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="C03A",
-        data={CONF_PRIVATE_KEY: "test-private-key", CONF_STATION_ID: "C03A"},
-    )
-    entry.add_to_hass(hass)
-    return entry
+async def test_create_client(hass: HomeAssistant, private_key_pem: str) -> None:
+    """The client uses Home Assistant's HTTP session and the stored key."""
+    assert isinstance(create_client(hass, private_key_pem), EuskalmetClient)
 
 
-async def test_setup_and_unload(hass: HomeAssistant, private_key_pem: str) -> None:
-    """An entry with a valid key is set up with a real client and unloaded."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="C039",
-        data={CONF_PRIVATE_KEY: private_key_pem, CONF_STATION_ID: "C039"},
-    )
+async def test_setup_and_unload(hass: HomeAssistant, mock_client: MagicMock) -> None:
+    """An entry is set up with its station and readings, then unloaded."""
+    entry = make_entry()
     entry.add_to_hass(hass)
-    with patch.object(EuskalmetClient, "async_validate") as validate:
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    validate.assert_awaited_once()
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
-    assert isinstance(entry.runtime_data.client, EuskalmetClient)
+    assert entry.runtime_data.station.name == "Zorrotza"
+    mock_client.async_get_latest_readings.assert_awaited_once_with("C03A")
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
@@ -60,29 +46,29 @@ async def test_setup_and_unload(hass: HomeAssistant, private_key_pem: str) -> No
     "error",
     [EuskalmetAuthenticationError("denied"), EuskalmetInvalidKeyError("bad")],
 )
+@pytest.mark.parametrize("method", ["async_get_station", "async_get_latest_readings"])
 async def test_setup_auth_failed(
-    hass: HomeAssistant, entry: MockConfigEntry, error: Exception
+    hass: HomeAssistant, mock_client: MagicMock, method: str, error: Exception
 ) -> None:
     """A rejected key starts a reauthentication flow."""
-    client = MagicMock(spec=EuskalmetClient)
-    client.async_validate.side_effect = error
-    with patch(
-        "custom_components.euskalmet_opendata.create_client", return_value=client
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    getattr(mock_client, method).side_effect = error
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
 
 
-async def test_setup_not_ready(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+@pytest.mark.parametrize("method", ["async_get_station", "async_get_latest_readings"])
+async def test_setup_not_ready(
+    hass: HomeAssistant, mock_client: MagicMock, method: str
+) -> None:
     """A connection error makes Home Assistant retry later."""
-    client = MagicMock(spec=EuskalmetClient)
-    client.async_validate.side_effect = EuskalmetConnectionError("down")
-    with patch(
-        "custom_components.euskalmet_opendata.create_client", return_value=client
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    getattr(mock_client, method).side_effect = EuskalmetConnectionError("down")
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY

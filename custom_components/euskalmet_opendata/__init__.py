@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -14,14 +15,15 @@ from .api import (
     EuskalmetClient,
     EuskalmetError,
     EuskalmetInvalidKeyError,
+    Station,
 )
-from .const import CONF_PRIVATE_KEY, DOMAIN
+from .const import CONF_PRIVATE_KEY, CONF_STATION_ID, DOMAIN
+from .coordinator import EuskalmetStationCoordinator
 
 if TYPE_CHECKING:
-    from homeassistant.const import Platform
     from homeassistant.core import HomeAssistant
 
-PLATFORMS: list[Platform] = []
+PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 
 @dataclass
@@ -29,6 +31,8 @@ class EuskalmetRuntimeData:
     """Runtime data of a config entry."""
 
     client: EuskalmetClient
+    station: Station
+    station_coordinator: EuskalmetStationCoordinator
 
 
 type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
@@ -43,7 +47,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
     """Set up a station from a config entry."""
     try:
         client = create_client(hass, entry.data[CONF_PRIVATE_KEY])
-        await client.async_validate()
+        station = await client.async_get_station(entry.data[CONF_STATION_ID])
     except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN, translation_key="invalid_auth"
@@ -53,7 +57,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
             translation_domain=DOMAIN, translation_key="cannot_connect"
         ) from err
 
-    entry.runtime_data = EuskalmetRuntimeData(client=client)
+    station_coordinator = EuskalmetStationCoordinator(hass, entry, client, station)
+    await station_coordinator.async_config_entry_first_refresh()
+
+    entry.runtime_data = EuskalmetRuntimeData(
+        client=client, station=station, station_coordinator=station_coordinator
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

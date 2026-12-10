@@ -96,6 +96,46 @@
     },
     "cannot_connect": {
       "message": "No se ha podido conectar con la API de Euskalmet."
+    },
+    "rate_limited": {
+      "message": "Euskalmet ha pedido reducir las peticiones; se reintentará más tarde."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Humedad"
+      },
+      "pressure": {
+        "name": "Presión"
+      },
+      "irradiance": {
+        "name": "Irradiancia solar"
+      },
+      "precipitation": {
+        "name": "Precipitación (10 min)"
+      },
+      "wind_speed": {
+        "name": "Velocidad del viento"
+      },
+      "wind_gust": {
+        "name": "Racha de viento"
+      },
+      "wind_direction": {
+        "name": "Dirección del viento"
+      },
+      "wind_speed_deviation": {
+        "name": "Desviación de la velocidad del viento"
+      },
+      "wind_direction_deviation": {
+        "name": "Desviación de la dirección del viento"
+      },
+      "last_reading": {
+        "name": "Última lectura"
+      }
     }
   }
 }
