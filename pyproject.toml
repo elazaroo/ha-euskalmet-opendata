@@ -4,10 +4,10 @@ version = "0.0.0"
 description = "Unofficial Home Assistant integration for the Euskalmet open data API."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -33,3 +33,8 @@ keep-runtime-typing = true
 
 [tool.ruff.lint.mccabe]
 max-complexity = 25
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

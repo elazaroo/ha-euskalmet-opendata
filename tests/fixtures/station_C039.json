@@ -1,0 +1,84 @@
+{
+ "oid": "euskalmet/stations/C039/20220217",
+ "numericId": 0,
+ "entityVersion": 0,
+ "stationId": "C039",
+ "stationType": "METEOROLOGICAL",
+ "basins": [
+  {
+   "typeId": "summarizedBasin",
+   "key": "euskalmet/geo/basins/11",
+   "basinId": "11"
+  },
+  {
+   "typeId": "summarizedBasin",
+   "key": "euskalmet/geo/basins/14",
+   "basinId": "14"
+  }
+ ],
+ "name": {
+  "SPANISH": "Deusto",
+  "BASQUE": "[eu] Deusto"
+ },
+ "altitude": 3,
+ "municipality": {
+  "SPANISH": "Bilbao",
+  "BASQUE": "[eu] Bilbao"
+ },
+ "province": {
+  "SPANISH": "Bizkaia",
+  "BASQUE": "Bizkaia"
+ },
+ "observations": {
+  "SPANISH": "",
+  "BASQUE": "[eu] "
+ },
+ "position": {
+  "position": {
+   "ED50": {
+    "standard": "ED50",
+    "x": 502603.36,
+    "y": 4792071.851
+   },
+   "GOOGLE": {
+    "standard": "GOOGLE",
+    "x": -2.96791,
+    "y": 43.2834
+   }
+  }
+ },
+ "installDate": "2009-06-09T22:00:00Z",
+ "snapshotDate": "2022-02-17T10:00:31Z",
+ "sensors": [
+  {
+   "at": 150,
+   "sensorKey": "euskalmet/sensors/S009",
+   "unit": "CENTIMETERS"
+  },
+  {
+   "at": 900,
+   "sensorKey": "euskalmet/sensors/K0AN",
+   "unit": "CENTIMETERS"
+  },
+  {
+   "at": 900,
+   "sensorKey": "euskalmet/sensors/Y0BH",
+   "unit": "CENTIMETERS"
+  },
+  {
+   "at": 0,
+   "sensorKey": "euskalmet/sensors/NT39",
+   "unit": "CENTIMETERS"
+  },
+  {
+   "at": 150,
+   "sensorKey": "euskalmet/sensors/G4AM",
+   "unit": "CENTIMETERS"
+  },
+  {
+   "at": 170,
+   "sensorKey": "euskalmet/sensors/R0GB",
+   "unit": "CENTIMETERS"
+  }
+ ]
+}

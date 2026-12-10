@@ -1,0 +1,3305 @@
+{
+ "oid": "euskalmet/readings/aggregated/byDay/forStation/C03A/at/2026/12/10",
+ "numericId": 0,
+ "entityVersion": 0,
+ "station": "C03A",
+ "date": "2026-12-10T11:00:00Z",
+ "items": [
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "G4E7",
+   "measureType": "measuresForWater",
+   "measureId": "precipitation",
+   "key": "G4E7/measuresForWater/precipitation",
+   "sensorPosition": {
+    "at": 150,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/G4E7/measures/measuresForWater/precipitation/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "G4E7",
+     "measureType": "measuresForWater",
+     "measure": "precipitation",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "K0AY",
+   "measureType": "measuresForSun",
+   "measureId": "irradiance",
+   "key": "K0AY/measuresForSun/irradiance",
+   "sensorPosition": {
+    "at": 260,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      1.53,
+      1.53,
+      1.52,
+      1.52,
+      1.38,
+      1.52
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      1.31,
+      0.69,
+      0.51,
+      0.52,
+      0.52,
+      0.53
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      0.53,
+      0.53,
+      0.52,
+      0.53,
+      0.54,
+      0.52
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      0.92,
+      1.31,
+      1.34,
+      1.55,
+      1.39,
+      1.67
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      1.6,
+      1.56,
+      1.21,
+      0.99,
+      1.23,
+      1.55
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      1.58,
+      1.57,
+      1.73,
+      1.73,
+      1.68,
+      1.65
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/K0AY/measures/measuresForSun/irradiance/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "K0AY",
+     "measureType": "measuresForSun",
+     "measure": "irradiance",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      1.53,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "R0BB",
+   "measureType": "measuresForAir",
+   "measureId": "temperature",
+   "key": "R0BB/measuresForAir/temperature",
+   "sensorPosition": {
+    "at": 110,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      10.02,
+      9.99,
+      9.92,
+      9.88,
+      9.76,
+      9.81
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      9.76,
+      9.7,
+      9.43,
+      9.3,
+      9.49,
+      9.45
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      9.33,
+      9.24,
+      9.08,
+      8.96,
+      8.89,
+      8.91
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      8.7,
+      8.58,
+      8.54,
+      8.56,
+      8.36,
+      8.6
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      8.69,
+      8.7,
+      8.65,
+      8.58,
+      8.48,
+      8.38
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      8.27,
+      8.25,
+      8.28,
+      8.36,
+      8.45,
+      8.51
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/temperature/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "temperature",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      8.39,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "R0BB",
+   "measureType": "measuresForAir",
+   "measureId": "humidity",
+   "key": "R0BB/measuresForAir/humidity",
+   "sensorPosition": {
+    "at": 110,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      90.6,
+      90.2,
+      89.6,
+      89.7,
+      94.6,
+      93.9
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      93.6,
+      93.8,
+      98.6,
+      99.8,
+      99.8,
+      99.5
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      99.7,
+      100.1,
+      100.5,
+      100.6,
+      100.6,
+      100.6
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      100.7,
+      100.8,
+      100.8,
+      100.8,
+      100.9,
+      101.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      100.9,
+      100.8,
+      100.8,
+      100.8,
+      100.9,
+      100.9
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      101.0,
+      101.0,
+      100.9,
+      100.9,
+      100.9,
+      100.9
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/R0BB/measures/measuresForAir/humidity/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "R0BB",
+     "measureType": "measuresForAir",
+     "measure": "humidity",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      101.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "S0AG",
+   "measureType": "measuresForAtmosphere",
+   "measureId": "pressure",
+   "key": "S0AG/measuresForAtmosphere/pressure",
+   "sensorPosition": {
+    "at": 150,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      1032.51,
+      1032.31,
+      1032.19,
+      1032.12,
+      1032.07,
+      1031.93
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      1031.81,
+      1031.59,
+      1031.45,
+      1031.29,
+      1031.09,
+      1031.04
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      1031.03,
+      1030.95,
+      1030.92,
+      1030.9,
+      1030.99,
+      1030.94
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      1031.04,
+      1030.98,
+      1030.96,
+      1030.92,
+      1030.89,
+      1030.65
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      1030.53,
+      1030.48,
+      1030.35,
+      1030.32,
+      1030.31,
+      1030.25
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      1030.19,
+      1030.26,
+      1030.24,
+      1030.25,
+      1030.25,
+      1030.07
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/S0AG/measures/measuresForAtmosphere/pressure/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "S0AG",
+     "measureType": "measuresForAtmosphere",
+     "measure": "pressure",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      1030.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "Y0B4",
+   "measureType": "measuresForWind",
+   "measureId": "mean_speed",
+   "key": "Y0B4/measuresForWind/mean_speed",
+   "sensorPosition": {
+    "at": 2200,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      1.57,
+      2.2,
+      2.23,
+      1.97,
+      1.52,
+      1.88
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      2.04,
+      2.14,
+      1.8,
+      1.7,
+      2.99,
+      2.47
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      2.67,
+      2.92,
+      2.82,
+      2.1,
+      2.28,
+      2.48
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      2.34,
+      2.64,
+      2.53,
+      2.38,
+      2.31,
+      3.3
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      2.64,
+      2.49,
+      2.23,
+      2.26,
+      3.14,
+      3.51
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      3.05,
+      2.27,
+      2.48,
+      2.28,
+      2.26,
+      3.51
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_speed/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      3.37,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "Y0B4",
+   "measureType": "measuresForWind",
+   "measureId": "mean_direction",
+   "key": "Y0B4/measuresForWind/mean_direction",
+   "sensorPosition": {
+    "at": 2200,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      128.9,
+      146.5,
+      148.9,
+      154.0,
+      141.5,
+      142.6
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      151.3,
+      154.9,
+      153.4,
+      125.7,
+      124.6,
+      114.2
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      115.2,
+      125.6,
+      116.7,
+      123.2,
+      128.8,
+      140.5
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      147.0,
+      148.3,
+      150.5,
+      145.8,
+      152.0,
+      137.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      136.5,
+      122.4,
+      125.2,
+      126.6,
+      134.3,
+      142.8
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      138.3,
+      134.0,
+      136.6,
+      128.4,
+      128.5,
+      139.0
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/mean_direction/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "mean_direction",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      135.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "typeId": "met01a.model.stations.readings.aggregate.MT01DayStationSensorReadingsAggregateItem",
+   "sensorId": "Y0B4",
+   "measureType": "measuresForWind",
+   "measureId": "max_speed",
+   "key": "Y0B4/measuresForWind/max_speed",
+   "sensorPosition": {
+    "at": 2200,
+    "unit": "CENTIMETERS"
+   },
+   "readings": [
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/00",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[00:00:00:000..00:09:59:999]",
+       "rangeDesc": "00:00 - 00:09",
+       "lowerEndPointDesc": "00:00",
+       "upperEndPointDesc": "00:09"
+      },
+      {
+       "range": "LocalTime:[00:10:00:000..00:19:59:999]",
+       "rangeDesc": "00:10 - 00:19",
+       "lowerEndPointDesc": "00:10",
+       "upperEndPointDesc": "00:19"
+      },
+      {
+       "range": "LocalTime:[00:20:00:000..00:29:59:999]",
+       "rangeDesc": "00:20 - 00:29",
+       "lowerEndPointDesc": "00:20",
+       "upperEndPointDesc": "00:29"
+      },
+      {
+       "range": "LocalTime:[00:30:00:000..00:39:59:999]",
+       "rangeDesc": "00:30 - 00:39",
+       "lowerEndPointDesc": "00:30",
+       "upperEndPointDesc": "00:39"
+      },
+      {
+       "range": "LocalTime:[00:40:00:000..00:49:59:999]",
+       "rangeDesc": "00:40 - 00:49",
+       "lowerEndPointDesc": "00:40",
+       "upperEndPointDesc": "00:49"
+      },
+      {
+       "range": "LocalTime:[00:50:00:000..00:59:59:999]",
+       "rangeDesc": "00:50 - 00:59",
+       "lowerEndPointDesc": "00:50",
+       "upperEndPointDesc": "00:59"
+      }
+     ],
+     "values": [
+      2.55,
+      2.84,
+      3.14,
+      2.74,
+      2.35,
+      3.04
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/01",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[01:00:00:000..01:09:59:999]",
+       "rangeDesc": "01:00 - 01:09",
+       "lowerEndPointDesc": "01:00",
+       "upperEndPointDesc": "01:09"
+      },
+      {
+       "range": "LocalTime:[01:10:00:000..01:19:59:999]",
+       "rangeDesc": "01:10 - 01:19",
+       "lowerEndPointDesc": "01:10",
+       "upperEndPointDesc": "01:19"
+      },
+      {
+       "range": "LocalTime:[01:20:00:000..01:29:59:999]",
+       "rangeDesc": "01:20 - 01:29",
+       "lowerEndPointDesc": "01:20",
+       "upperEndPointDesc": "01:29"
+      },
+      {
+       "range": "LocalTime:[01:30:00:000..01:39:59:999]",
+       "rangeDesc": "01:30 - 01:39",
+       "lowerEndPointDesc": "01:30",
+       "upperEndPointDesc": "01:39"
+      },
+      {
+       "range": "LocalTime:[01:40:00:000..01:49:59:999]",
+       "rangeDesc": "01:40 - 01:49",
+       "lowerEndPointDesc": "01:40",
+       "upperEndPointDesc": "01:49"
+      },
+      {
+       "range": "LocalTime:[01:50:00:000..01:59:59:999]",
+       "rangeDesc": "01:50 - 01:59",
+       "lowerEndPointDesc": "01:50",
+       "upperEndPointDesc": "01:59"
+      }
+     ],
+     "values": [
+      2.55,
+      2.74,
+      2.45,
+      3.82,
+      4.9,
+      3.63
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/02",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[02:00:00:000..02:09:59:999]",
+       "rangeDesc": "02:00 - 02:09",
+       "lowerEndPointDesc": "02:00",
+       "upperEndPointDesc": "02:09"
+      },
+      {
+       "range": "LocalTime:[02:10:00:000..02:19:59:999]",
+       "rangeDesc": "02:10 - 02:19",
+       "lowerEndPointDesc": "02:10",
+       "upperEndPointDesc": "02:19"
+      },
+      {
+       "range": "LocalTime:[02:20:00:000..02:29:59:999]",
+       "rangeDesc": "02:20 - 02:29",
+       "lowerEndPointDesc": "02:20",
+       "upperEndPointDesc": "02:29"
+      },
+      {
+       "range": "LocalTime:[02:30:00:000..02:39:59:999]",
+       "rangeDesc": "02:30 - 02:39",
+       "lowerEndPointDesc": "02:30",
+       "upperEndPointDesc": "02:39"
+      },
+      {
+       "range": "LocalTime:[02:40:00:000..02:49:59:999]",
+       "rangeDesc": "02:40 - 02:49",
+       "lowerEndPointDesc": "02:40",
+       "upperEndPointDesc": "02:49"
+      },
+      {
+       "range": "LocalTime:[02:50:00:000..02:59:59:999]",
+       "rangeDesc": "02:50 - 02:59",
+       "lowerEndPointDesc": "02:50",
+       "upperEndPointDesc": "02:59"
+      }
+     ],
+     "values": [
+      4.21,
+      4.8,
+      4.61,
+      3.82,
+      3.82,
+      3.43
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/03",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[03:00:00:000..03:09:59:999]",
+       "rangeDesc": "03:00 - 03:09",
+       "lowerEndPointDesc": "03:00",
+       "upperEndPointDesc": "03:09"
+      },
+      {
+       "range": "LocalTime:[03:10:00:000..03:19:59:999]",
+       "rangeDesc": "03:10 - 03:19",
+       "lowerEndPointDesc": "03:10",
+       "upperEndPointDesc": "03:19"
+      },
+      {
+       "range": "LocalTime:[03:20:00:000..03:29:59:999]",
+       "rangeDesc": "03:20 - 03:29",
+       "lowerEndPointDesc": "03:20",
+       "upperEndPointDesc": "03:29"
+      },
+      {
+       "range": "LocalTime:[03:30:00:000..03:39:59:999]",
+       "rangeDesc": "03:30 - 03:39",
+       "lowerEndPointDesc": "03:30",
+       "upperEndPointDesc": "03:39"
+      },
+      {
+       "range": "LocalTime:[03:40:00:000..03:49:59:999]",
+       "rangeDesc": "03:40 - 03:49",
+       "lowerEndPointDesc": "03:40",
+       "upperEndPointDesc": "03:49"
+      },
+      {
+       "range": "LocalTime:[03:50:00:000..03:59:59:999]",
+       "rangeDesc": "03:50 - 03:59",
+       "lowerEndPointDesc": "03:50",
+       "upperEndPointDesc": "03:59"
+      }
+     ],
+     "values": [
+      2.94,
+      3.82,
+      3.43,
+      3.23,
+      3.53,
+      4.41
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/04",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[04:00:00:000..04:09:59:999]",
+       "rangeDesc": "04:00 - 04:09",
+       "lowerEndPointDesc": "04:00",
+       "upperEndPointDesc": "04:09"
+      },
+      {
+       "range": "LocalTime:[04:10:00:000..04:19:59:999]",
+       "rangeDesc": "04:10 - 04:19",
+       "lowerEndPointDesc": "04:10",
+       "upperEndPointDesc": "04:19"
+      },
+      {
+       "range": "LocalTime:[04:20:00:000..04:29:59:999]",
+       "rangeDesc": "04:20 - 04:29",
+       "lowerEndPointDesc": "04:20",
+       "upperEndPointDesc": "04:29"
+      },
+      {
+       "range": "LocalTime:[04:30:00:000..04:39:59:999]",
+       "rangeDesc": "04:30 - 04:39",
+       "lowerEndPointDesc": "04:30",
+       "upperEndPointDesc": "04:39"
+      },
+      {
+       "range": "LocalTime:[04:40:00:000..04:49:59:999]",
+       "rangeDesc": "04:40 - 04:49",
+       "lowerEndPointDesc": "04:40",
+       "upperEndPointDesc": "04:49"
+      },
+      {
+       "range": "LocalTime:[04:50:00:000..04:59:59:999]",
+       "rangeDesc": "04:50 - 04:59",
+       "lowerEndPointDesc": "04:50",
+       "upperEndPointDesc": "04:59"
+      }
+     ],
+     "values": [
+      3.63,
+      4.02,
+      3.82,
+      4.51,
+      4.21,
+      4.8
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/05",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[05:00:00:000..05:09:59:999]",
+       "rangeDesc": "05:00 - 05:09",
+       "lowerEndPointDesc": "05:00",
+       "upperEndPointDesc": "05:09"
+      },
+      {
+       "range": "LocalTime:[05:10:00:000..05:19:59:999]",
+       "rangeDesc": "05:10 - 05:19",
+       "lowerEndPointDesc": "05:10",
+       "upperEndPointDesc": "05:19"
+      },
+      {
+       "range": "LocalTime:[05:20:00:000..05:29:59:999]",
+       "rangeDesc": "05:20 - 05:29",
+       "lowerEndPointDesc": "05:20",
+       "upperEndPointDesc": "05:29"
+      },
+      {
+       "range": "LocalTime:[05:30:00:000..05:39:59:999]",
+       "rangeDesc": "05:30 - 05:39",
+       "lowerEndPointDesc": "05:30",
+       "upperEndPointDesc": "05:39"
+      },
+      {
+       "range": "LocalTime:[05:40:00:000..05:49:59:999]",
+       "rangeDesc": "05:40 - 05:49",
+       "lowerEndPointDesc": "05:40",
+       "upperEndPointDesc": "05:49"
+      },
+      {
+       "range": "LocalTime:[05:50:00:000..05:59:59:999]",
+       "rangeDesc": "05:50 - 05:59",
+       "lowerEndPointDesc": "05:50",
+       "upperEndPointDesc": "05:59"
+      }
+     ],
+     "values": [
+      4.51,
+      3.43,
+      3.92,
+      3.92,
+      3.33,
+      4.41
+     ]
+    },
+    {
+     "typeId": "timeRangeMeasures",
+     "oid": "euskalmet/readings/forStation/C03A/Y0B4/measures/measuresForWind/max_speed/at/2026/12/10/06",
+     "numericId": 0,
+     "entityVersion": 0,
+     "station": "C03A",
+     "sensor": "Y0B4",
+     "measureType": "measuresForWind",
+     "measure": "max_speed",
+     "dateRange": "Date:(1796857200000..1796943599000)",
+     "slots": [
+      {
+       "range": "LocalTime:[06:00:00:000..06:09:59:999]",
+       "rangeDesc": "06:00 - 06:09",
+       "lowerEndPointDesc": "06:00",
+       "upperEndPointDesc": "06:09"
+      },
+      {
+       "range": "LocalTime:[06:10:00:000..06:19:59:999]",
+       "rangeDesc": "06:10 - 06:19",
+       "lowerEndPointDesc": "06:10",
+       "upperEndPointDesc": "06:19"
+      },
+      {
+       "range": "LocalTime:[06:20:00:000..06:29:59:999]",
+       "rangeDesc": "06:20 - 06:29",
+       "lowerEndPointDesc": "06:20",
+       "upperEndPointDesc": "06:29"
+      },
+      {
+       "range": "LocalTime:[06:30:00:000..06:39:59:999]",
+       "rangeDesc": "06:30 - 06:39",
+       "lowerEndPointDesc": "06:30",
+       "upperEndPointDesc": "06:39"
+      },
+      {
+       "range": "LocalTime:[06:40:00:000..06:49:59:999]",
+       "rangeDesc": "06:40 - 06:49",
+       "lowerEndPointDesc": "06:40",
+       "upperEndPointDesc": "06:49"
+      },
+      {
+       "range": "LocalTime:[06:50:00:000..06:59:59:999]",
+       "rangeDesc": "06:50 - 06:59",
+       "lowerEndPointDesc": "06:50",
+       "upperEndPointDesc": "06:59"
+      }
+     ],
+     "values": [
+      4.9,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ]
+}

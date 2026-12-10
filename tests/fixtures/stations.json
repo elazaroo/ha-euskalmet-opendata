@@ -1,0 +1,792 @@
+[
+ {
+  "key": "euskalmet/stations/C039/20090708",
+  "stationId": "C039",
+  "snapshotDate": "2009-07-07T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20100720",
+  "stationId": "C039",
+  "snapshotDate": "2010-07-19T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101013",
+  "stationId": "C039",
+  "snapshotDate": "2010-10-12T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101018",
+  "stationId": "C039",
+  "snapshotDate": "2010-10-17T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101029",
+  "stationId": "C039",
+  "snapshotDate": "2010-10-28T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101118",
+  "stationId": "C039",
+  "snapshotDate": "2010-11-17T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101119",
+  "stationId": "C039",
+  "snapshotDate": "2010-11-18T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101122",
+  "stationId": "C039",
+  "snapshotDate": "2010-11-21T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101129",
+  "stationId": "C039",
+  "snapshotDate": "2010-11-28T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101202",
+  "stationId": "C039",
+  "snapshotDate": "2010-12-01T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101209",
+  "stationId": "C039",
+  "snapshotDate": "2010-12-08T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101213",
+  "stationId": "C039",
+  "snapshotDate": "2010-12-12T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101217",
+  "stationId": "C039",
+  "snapshotDate": "2010-12-16T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20101222",
+  "stationId": "C039",
+  "snapshotDate": "2010-12-21T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20110105",
+  "stationId": "C039",
+  "snapshotDate": "2011-01-04T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20110302",
+  "stationId": "C039",
+  "snapshotDate": "2011-03-01T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20110303",
+  "stationId": "C039",
+  "snapshotDate": "2011-03-02T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20110309",
+  "stationId": "C039",
+  "snapshotDate": "2011-03-08T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20111007",
+  "stationId": "C039",
+  "snapshotDate": "2011-10-06T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20111017",
+  "stationId": "C039",
+  "snapshotDate": "2011-10-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20111117",
+  "stationId": "C039",
+  "snapshotDate": "2011-11-16T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20111121",
+  "stationId": "C039",
+  "snapshotDate": "2011-11-20T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20120720",
+  "stationId": "C039",
+  "snapshotDate": "2012-07-19T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20121130",
+  "stationId": "C039",
+  "snapshotDate": "2012-11-29T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130226",
+  "stationId": "C039",
+  "snapshotDate": "2013-02-25T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130320",
+  "stationId": "C039",
+  "snapshotDate": "2013-03-19T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130322",
+  "stationId": "C039",
+  "snapshotDate": "2013-03-21T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130326",
+  "stationId": "C039",
+  "snapshotDate": "2013-03-25T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130404",
+  "stationId": "C039",
+  "snapshotDate": "2013-04-03T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130415",
+  "stationId": "C039",
+  "snapshotDate": "2013-04-14T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130416",
+  "stationId": "C039",
+  "snapshotDate": "2013-04-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130417",
+  "stationId": "C039",
+  "snapshotDate": "2013-04-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130422",
+  "stationId": "C039",
+  "snapshotDate": "2013-04-21T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130426",
+  "stationId": "C039",
+  "snapshotDate": "2013-04-25T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130507",
+  "stationId": "C039",
+  "snapshotDate": "2013-05-06T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130510",
+  "stationId": "C039",
+  "snapshotDate": "2013-05-09T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130523",
+  "stationId": "C039",
+  "snapshotDate": "2013-05-22T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20130529",
+  "stationId": "C039",
+  "snapshotDate": "2013-05-28T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20140207",
+  "stationId": "C039",
+  "snapshotDate": "2014-02-06T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20140214",
+  "stationId": "C039",
+  "snapshotDate": "2014-02-13T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20140516",
+  "stationId": "C039",
+  "snapshotDate": "2014-05-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20150220",
+  "stationId": "C039",
+  "snapshotDate": "2015-02-19T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20161017",
+  "stationId": "C039",
+  "snapshotDate": "2016-10-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170217",
+  "stationId": "C039",
+  "snapshotDate": "2017-02-16T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170519",
+  "stationId": "C039",
+  "snapshotDate": "2017-05-18T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170606",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-05T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170607",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-06T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170608",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-07T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170609",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-08T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170612",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-11T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170614",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-13T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170620",
+  "stationId": "C039",
+  "snapshotDate": "2017-06-19T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20170727",
+  "stationId": "C039",
+  "snapshotDate": "2017-07-26T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20190315",
+  "stationId": "C039",
+  "snapshotDate": "2019-03-14T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200318",
+  "stationId": "C039",
+  "snapshotDate": "2020-03-17T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200323",
+  "stationId": "C039",
+  "snapshotDate": "2020-03-22T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200518",
+  "stationId": "C039",
+  "snapshotDate": "2020-05-17T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200520",
+  "stationId": "C039",
+  "snapshotDate": "2020-05-19T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200525",
+  "stationId": "C039",
+  "snapshotDate": "2020-05-24T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200602",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-01T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200608",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-07T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200609",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-08T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200610",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-09T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200612",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-11T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200616",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200617",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200619",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-18T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200622",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-21T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200625",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-24T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200701",
+  "stationId": "C039",
+  "snapshotDate": "2020-06-30T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200706",
+  "stationId": "C039",
+  "snapshotDate": "2020-07-05T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200707",
+  "stationId": "C039",
+  "snapshotDate": "2020-07-06T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200710",
+  "stationId": "C039",
+  "snapshotDate": "2020-07-09T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200714",
+  "stationId": "C039",
+  "snapshotDate": "2020-07-13T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200811",
+  "stationId": "C039",
+  "snapshotDate": "2020-08-10T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200812",
+  "stationId": "C039",
+  "snapshotDate": "2020-08-11T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200813",
+  "stationId": "C039",
+  "snapshotDate": "2020-08-12T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200817",
+  "stationId": "C039",
+  "snapshotDate": "2020-08-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200821",
+  "stationId": "C039",
+  "snapshotDate": "2020-08-20T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200901",
+  "stationId": "C039",
+  "snapshotDate": "2020-08-31T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200917",
+  "stationId": "C039",
+  "snapshotDate": "2020-09-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20200925",
+  "stationId": "C039",
+  "snapshotDate": "2020-09-24T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20201006",
+  "stationId": "C039",
+  "snapshotDate": "2020-10-05T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20201016",
+  "stationId": "C039",
+  "snapshotDate": "2020-10-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20201019",
+  "stationId": "C039",
+  "snapshotDate": "2020-10-18T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20201022",
+  "stationId": "C039",
+  "snapshotDate": "2020-10-21T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20201027",
+  "stationId": "C039",
+  "snapshotDate": "2020-10-26T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20210505",
+  "stationId": "C039",
+  "snapshotDate": "2021-05-04T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20210623",
+  "stationId": "C039",
+  "snapshotDate": "2021-06-22T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20211027",
+  "stationId": "C039",
+  "snapshotDate": "2021-10-26T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C039/20220217",
+  "stationId": "C039",
+  "snapshotDate": "2022-02-16T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20211227",
+  "stationId": "C03A",
+  "snapshotDate": "2021-12-26T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20211228",
+  "stationId": "C03A",
+  "snapshotDate": "2021-12-27T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20211229",
+  "stationId": "C03A",
+  "snapshotDate": "2021-12-28T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220218",
+  "stationId": "C03A",
+  "snapshotDate": "2022-02-17T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220404",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-03T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220405",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-04T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220406",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-05T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220407",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-06T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220408",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-07T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220409",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-08T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220410",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-09T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220411",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-10T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220412",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-11T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220413",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-12T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220414",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-13T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220415",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-14T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220416",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220417",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220418",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-17T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220419",
+  "stationId": "C03A",
+  "snapshotDate": "2022-04-18T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220622",
+  "stationId": "C03A",
+  "snapshotDate": "2022-06-21T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220916",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220917",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220918",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-17T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220919",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-18T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220920",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-19T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220921",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-20T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220922",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-21T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20220923",
+  "stationId": "C03A",
+  "snapshotDate": "2022-09-22T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221003",
+  "stationId": "C03A",
+  "snapshotDate": "2022-10-02T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221010",
+  "stationId": "C03A",
+  "snapshotDate": "2022-10-09T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221116",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-15T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221117",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-16T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221118",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-17T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221119",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-18T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221120",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-19T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221121",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-20T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221122",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-21T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221123",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-22T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221124",
+  "stationId": "C03A",
+  "snapshotDate": "2022-11-23T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221212",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-11T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221213",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-12T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221214",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-13T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221215",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-14T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221216",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-15T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221217",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-16T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221218",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-17T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221219",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-18T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221220",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-19T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221221",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-20T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221222",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-21T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221223",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-22T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221224",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-23T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20221225",
+  "stationId": "C03A",
+  "snapshotDate": "2022-12-24T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20250721",
+  "stationId": "C03A",
+  "snapshotDate": "2025-07-20T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20251021",
+  "stationId": "C03A",
+  "snapshotDate": "2025-10-20T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20251022",
+  "stationId": "C03A",
+  "snapshotDate": "2025-10-21T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C03A/20260326",
+  "stationId": "C03A",
+  "snapshotDate": "2026-03-25T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20120719",
+  "stationId": "C0B0",
+  "snapshotDate": "2012-07-18T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20140916",
+  "stationId": "C0B0",
+  "snapshotDate": "2014-09-15T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20141017",
+  "stationId": "C0B0",
+  "snapshotDate": "2014-10-16T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20181210",
+  "stationId": "C0B0",
+  "snapshotDate": "2018-12-09T23:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20210505",
+  "stationId": "C0B0",
+  "snapshotDate": "2021-05-04T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20210623",
+  "stationId": "C0B0",
+  "snapshotDate": "2021-06-22T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20211027",
+  "stationId": "C0B0",
+  "snapshotDate": "2021-10-26T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20221003",
+  "stationId": "C0B0",
+  "snapshotDate": "2022-10-02T22:00:00Z"
+ },
+ {
+  "key": "euskalmet/stations/C0B0/20260227",
+  "stationId": "C0B0",
+  "snapshotDate": "2026-02-26T23:00:00Z"
+ }
+]
