@@ -13,9 +13,12 @@ Konfiguratutako estazio bakoitza gailu bat da, honekin:
 | Entitatea | Deskribapena |
 |---|---|
 | Sentsoreak | Estazioak ematen duen neurri bakoitzeko bat: tenperatura, hezetasuna, presioa, eguzki-irradiantzia, azken 10 minutuetako prezipitazioa, haizearen abiadura, bolada eta norabidea. Haizearen desbideratzeak lehenespenez desgaituta daude. |
+| Gaurko laburpena | Prezipitazio metatua, tenperatura minimoa eta maximoa eta haize-bolada maximoa gauerditik (ordu lokala), muturreko balio bakoitzaren orduarekin. |
+| Kalkulatuak | Ihintz-puntua eta sentsazio termikoa, tenperatura, hezetasun eta haizetik abiatuta. |
 | Azken irakurketa | Irakurketa berrienaren ordua (diagnostikoa). |
 | `weather` | Uneko egoera iragarpenaren arabera, estazioak neurtutako balioak eta eguneko eta orduko iragarpena. |
 | Abisu meteorologikoa | Sentsore bitarra, piztuta gaur aukeratutako eremuan abisu horia, laranja edo gorria dagoen bitartean. |
+| Abisu-maila | Gaurko eta biharko maila: `none`, `yellow`, `orange` edo `red`. |
 
 Entitate guztiek dakarte atribuzio hau: *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
 
@@ -124,7 +127,7 @@ actions:
 ## Mugak
 
 - Euskalmetek 10-15 minutu inguruko atzerapenarekin argitaratzen ditu irakurketak.
-- Prezipitazioa azken 10 minutuetakoa da; ez dago eguneko metaturik.
+- Gaurko laburpena estazioaren irakurketekin kalkulatzen da: estazioak denbora batez daturik bidaltzen ez badu, metatua laburra gera daiteke.
 - Zerrendako estazio batzuek ez dute daturik bidaltzen edo ez dituzte magnitude guztiak neurtzen.
 - Euskalmetek ez du ikur meteorologikoen taula osorik argitaratzen: ezagunak zuzenean itzultzen dira eta gainerakoak deskribapenetik. Baliokide argirik gabeko ikur batek egoera ezezagun uzten du.
 - Abisuen testuak gaztelaniaz eta euskaraz baino ez daude.
