@@ -8,7 +8,7 @@
           "private_key": "Clave privada"
         },
         "data_description": {
-          "private_key": "La clave privada RSA que te dio Euskalmet. Se guarda en Home Assistant y nunca aparece en los registros ni en los diagnósticos."
+          "private_key": "La clave privada RSA que te dio Euskalmet. Se guarda en Home Assistant y nunca aparece en los registros ni en los diagnósticos. Si ya tienes otra estación configurada, déjala vacía para reutilizar su clave."
         }
       },
       "station": {
@@ -54,7 +54,8 @@
       "invalid_auth": "Euskalmet ha rechazado la clave. Comprueba que es la que te dieron y que sigue activa.",
       "invalid_key": "El texto no es una clave privada RSA válida.",
       "no_stations": "No quedan estaciones meteorológicas con posición conocida por añadir.",
-      "reauth_successful": "La clave se ha actualizado."
+      "reauth_successful": "La clave se ha actualizado.",
+      "reconfigure_successful": "Se ha cambiado la estación."
     }
   },
   "options": {
@@ -102,6 +103,12 @@
     },
     "no_forecast": {
       "message": "Euskalmet no ha publicado previsión para esta localidad."
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} no envía lecturas",
+      "description": "La estación {station} de Euskalmet lleva más de 12 horas sin enviar lecturas, así que sus sensores no están disponibles. Puede estar en mantenimiento o fuera de servicio. Si no vuelve, abre la entrada de la integración y elige **Reconfigurar** para cambiar a otra estación; se conservan los identificadores de las entidades y las automatizaciones. Este aviso desaparece cuando vuelven a llegar lecturas."
     }
   },
   "entity": {

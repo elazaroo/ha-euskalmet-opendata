@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
@@ -428,3 +430,54 @@ def test_suggest_alert_zone(
 ) -> None:
     """The province and forecast zone suggest a warning zone."""
     assert suggest_alert_zone(province, zone) == expected
+
+
+async def test_reconfigure(hass: HomeAssistant, mock_client: MagicMock) -> None:
+    """Moving to another station keeps the entity ids and the device."""
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    entity_registry = er.async_get(hass)
+    device_registry = dr.async_get(hass)
+    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+    assert device.identifiers == {(DOMAIN, "C03A")}
+    entity_ids = {
+        entity.entity_id
+        for entity in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    }
+    assert "weather.zorrotza" in entity_ids
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "station"
+    mock_client.create.assert_called_once_with(hass, KEY)
+    assert "C03A" not in {option["value"] for option in _station_options(result)}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_STATION_ID: "C039"}
+    )
+    assert result["step_id"] == "location"
+    assert result["description_placeholders"] == {"station": "Deusto"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_LOCATION: "great_bilbao/barakaldo", CONF_ALERT_ZONE: "bizkaia_interior"},
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.unique_id == "C039"
+    assert entry.title == "Deusto"
+    assert entry.data == {CONF_PRIVATE_KEY: KEY, CONF_STATION_ID: "C039"}
+    assert entry.options == {
+        **ENTRY_OPTIONS,
+        CONF_LOCATION_ID: "barakaldo",
+        CONF_LOCATION_NAME: "Barakaldo (official)",
+        CONF_ALERT_ZONE: "BIZKAIA_INTERIOR",
+    }
+    entities = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    assert {entity.entity_id for entity in entities} == entity_ids
+    assert all(entity.unique_id.startswith("C039_") for entity in entities)
+    moved = device_registry.async_get(device.id)
+    assert moved.identifiers == {(DOMAIN, "C039")}
+    assert moved.name == "Deusto"
+    assert entry.runtime_data.station.station_id == "C039"

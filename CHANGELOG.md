@@ -15,12 +15,16 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Warning level sensors for today and tomorrow.
 - Precipitation radar camera: Euskalmet's latest radar image drawn on a
   basemap, downloaded only while someone is looking at it.
+- Reconfigure an entry to move it to another station, keeping its entity IDs,
+  history and automations.
+- A repair issue when a station sends no readings for more than 12 hours.
 
 ### Changed
 
 - The previous day of readings is downloaded once it is complete and kept for
   the day, so the local day can be summarised from midnight.
 - Long warning attributes are no longer stored in the recorder database.
+- Readings, forecast and warnings are downloaded in parallel at startup.
 
 ## [0.1.0] - 2026-12-10
 

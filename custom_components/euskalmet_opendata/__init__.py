@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import (
@@ -31,6 +33,7 @@ from .coordinator import (
     EuskalmetAlertCoordinator,
     EuskalmetForecastCoordinator,
     EuskalmetStationCoordinator,
+    not_reporting_issue_id,
 )
 
 if TYPE_CHECKING:
@@ -78,20 +81,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
         ) from err
 
     station_coordinator = EuskalmetStationCoordinator(hass, entry, client, station)
-    await station_coordinator.async_config_entry_first_refresh()
-
     location = Location(
         entry.options[CONF_ZONE_ID],
         entry.options[CONF_LOCATION_ID],
         entry.options.get(CONF_LOCATION_NAME),
     )
     forecast_coordinator = EuskalmetForecastCoordinator(hass, entry, client, location)
-    await forecast_coordinator.async_config_entry_first_refresh()
-
     alert_coordinator = EuskalmetAlertCoordinator(
         hass, entry, client, entry.options[CONF_ALERT_ZONE]
     )
-    await alert_coordinator.async_config_entry_first_refresh()
+    await asyncio.gather(
+        station_coordinator.async_config_entry_first_refresh(),
+        forecast_coordinator.async_config_entry_first_refresh(),
+        alert_coordinator.async_config_entry_first_refresh(),
+    )
 
     entry.runtime_data = EuskalmetRuntimeData(
         client=client,
@@ -105,5 +108,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
-    """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Unload a config entry and withdraw its repair issue."""
+    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        ir.async_delete_issue(hass, DOMAIN, not_reporting_issue_id(entry.entry_id))
+    return unloaded

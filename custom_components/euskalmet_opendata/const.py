@@ -31,6 +31,7 @@ COASTAL_FORECAST_ZONES: Final = frozenset(
 EBRO_FORECAST_ZONE: Final = "ebro_valley"
 MAX_BACKOFF: Final = timedelta(hours=1)
 STALE_AFTER: Final = timedelta(minutes=90)
+NOT_REPORTING_AFTER: Final = timedelta(hours=12)
 MANUFACTURER: Final = "Euskalmet"
 
 MEASURE_TEMPERATURE: Final = "measuresForAir/temperature"

@@ -8,7 +8,7 @@
           "private_key": "Private key"
         },
         "data_description": {
-          "private_key": "The RSA private key Euskalmet gave you. It is stored in Home Assistant and never shown in logs or diagnostics."
+          "private_key": "The RSA private key Euskalmet gave you. It is stored in Home Assistant and never shown in logs or diagnostics. If another station is already configured, leave it empty to reuse its key."
         }
       },
       "station": {
@@ -54,7 +54,8 @@
       "invalid_auth": "Euskalmet rejected the key. Check that it is the key you were given and that it is still active.",
       "invalid_key": "The text is not a valid RSA private key.",
       "no_stations": "There are no more weather stations with a known position to add.",
-      "reauth_successful": "The key was updated."
+      "reauth_successful": "The key was updated.",
+      "reconfigure_successful": "The station was changed."
     }
   },
   "options": {
@@ -102,6 +103,12 @@
     },
     "no_forecast": {
       "message": "Euskalmet has not published a forecast for this location."
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} is not sending readings",
+      "description": "The Euskalmet station {station} has sent no readings for more than 12 hours, so its sensors are unavailable. It may be under maintenance or out of service. If it does not come back, open the integration entry and choose **Reconfigure** to switch to another station; entity IDs and automations are kept. This notice goes away when readings arrive again."
     }
   },
   "entity": {

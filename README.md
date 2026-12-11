@@ -52,13 +52,17 @@ Copia la carpeta `custom_components/euskalmet_opendata` en la carpeta `custom_co
 
 **Ajustes → Dispositivos y servicios → Añadir integración → Euskalmet (Open Data)**:
 
-1. **Clave**: pega la clave privada. Al añadir más estaciones se reutiliza la ya guardada.
+1. **Clave**: pega la clave privada. Al añadir más estaciones puedes dejarla vacía para reutilizar la ya guardada.
 2. **Estación**: las estaciones meteorológicas aparecen ordenadas por distancia a la ubicación de tu Home Assistant (nombre, municipio y distancia). Solo se aceptan estaciones con datos en el último día.
 3. **Previsión y avisos**: localidad de previsión y zona de avisos. Ambas se proponen a partir del municipio y la provincia de la estación; compruébalas.
 
 Cada estación es una entrada independiente; repite el proceso para añadir otras.
 
 **Opciones** (botón *Configurar* de la entrada): intervalo de actualización (5-60 minutos, 10 por defecto), localidad de previsión y zona de avisos.
+
+**Cambiar de estación** (*Reconfigurar* en el menú de la entrada): eliges otra estación y, de nuevo, localidad y zona. Se conservan los identificadores de las entidades, el historial y las automatizaciones; solo cambia el nombre del dispositivo.
+
+Si una estación pasa más de 12 horas sin enviar lecturas, aparece un aviso en **Ajustes → Reparaciones** que propone cambiarla. Desaparece solo cuando vuelven los datos.
 
 Si Euskalmet rechaza la clave, Home Assistant pedirá una nueva y la aplicará a todas las estaciones que usaban la anterior.
 

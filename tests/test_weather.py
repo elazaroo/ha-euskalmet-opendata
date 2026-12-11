@@ -224,5 +224,5 @@ async def test_forecast_failure(
     mock_client.async_get_daily_forecast.side_effect = EuskalmetConnectionError("x")
     freezer.tick(FORECAST_UPDATE_INTERVAL)
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
