@@ -235,7 +235,7 @@ async def _station_step(hass: HomeAssistant) -> str:
         (EuskalmetConnectionError("down"), "cannot_connect"),
     ],
 )
-async def test_station_without_recentmake_readings(
+async def test_station_without_recent_readings(
     hass: HomeAssistant,
     mock_client: MagicMock,
     readings: StationReadings | Exception,
@@ -253,6 +253,61 @@ async def test_station_without_recentmake_readings(
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "station"
     assert result["errors"] == {"base": error}
+
+
+def _default_station(result: dict) -> str:
+    for key in result["data_schema"].schema:
+        if key == CONF_STATION_ID:
+            return key.default()
+    raise AssertionError
+
+
+@pytest.mark.parametrize(
+    ("silent", "default"),
+    [
+        ((), "C0X2"),
+        (("C0X2",), "C039"),
+        (("C0X2", "C039", "C03A"), "C0X2"),
+    ],
+)
+async def test_default_station_is_reporting(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    silent: tuple[str, ...],
+    default: str,
+) -> None:
+    """The nearest station that is reporting is preselected."""
+    reporting = make_readings(timedelta(minutes=15))
+
+    async def readings(station_id: str) -> StationReadings:
+        if station_id in silent:
+            return StationReadings(station_id, {})
+        return reporting
+
+    mock_client.async_get_latest_readings.side_effect = readings
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PRIVATE_KEY: KEY}
+    )
+    assert _default_station(result) == default
+
+
+async def test_default_station_check_fails(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """When the check fails the nearest station is preselected."""
+    mock_client.async_get_latest_readings.side_effect = EuskalmetConnectionError("down")
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PRIVATE_KEY: KEY}
+    )
+    assert result["step_id"] == "station"
+    assert _default_station(result) == "C0X2"
+    mock_client.async_get_latest_readings.assert_called_once()
 
 
 @pytest.mark.usefixtures("mock_client")

@@ -72,6 +72,8 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 RECENT_READINGS: timedelta = timedelta(days=1)
+# Nearest stations checked for recent readings to pick the preselected one.
+DEFAULT_CANDIDATES = 3
 _STATIONS_CACHE = "stations"
 
 KEY_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -211,6 +213,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         self._stations: dict[str, Station] = {}
         self._distances: dict[str, float] = {}
         self._station: Station | None = None
+        self._default_station: str | None = None
         self._locations: list[Location] = []
 
     async def _async_validate_key(self, private_key: str) -> str | None:
@@ -291,19 +294,20 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(station.station_id)
             self._abort_if_unique_id_configured()
             try:
-                readings = await self._api.async_get_latest_readings(station.station_id)
+                reporting = await self._async_is_reporting(station.station_id)
             except EuskalmetError as err:
                 errors["base"] = _error_key(err)
             else:
-                if readings.time and dt_util.utcnow() - readings.time < RECENT_READINGS:
+                if reporting:
                     self._station = station
                     return await self.async_step_location()
                 errors["base"] = "no_recent_readings"
 
+        nearest = sorted(self._stations.values(), key=self._station_distance)
+        if self._default_station is None:
+            self._default_station = await self._async_first_reporting(nearest)
         options = []
-        for station in sorted(
-            self._stations.values(), key=lambda st: self._distances[st.station_id]
-        ):
+        for station in nearest:
             label = station.name
             if station.municipality and station.municipality != station.name:
                 label = f"{label} ({station.municipality})"
@@ -316,7 +320,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_STATION_ID, default=options[0]["value"]
+                    CONF_STATION_ID, default=self._default_station
                 ): SelectSelector(
                     SelectSelectorConfig(
                         options=options, mode=SelectSelectorMode.DROPDOWN
@@ -327,6 +331,31 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="station", data_schema=schema, errors=errors
         )
+
+    async def _async_is_reporting(self, station_id: str) -> bool:
+        """Return whether a station has sent readings recently."""
+        readings = await self._api.async_get_latest_readings(station_id)
+        return bool(
+            readings.time and dt_util.utcnow() - readings.time < RECENT_READINGS
+        )
+
+    async def _async_first_reporting(self, nearest: list[Station]) -> str:
+        """Return the nearest station that is reporting, or else the nearest.
+
+        Some stations stop sending readings for long periods, so the
+        preselected one should not be one of them.
+        """
+        for station in nearest[:DEFAULT_CANDIDATES]:
+            try:
+                if await self._async_is_reporting(station.station_id):
+                    return station.station_id
+            except EuskalmetError:
+                break
+        return nearest[0].station_id
+
+    def _station_distance(self, station: Station) -> float:
+        """Return the distance to a station already in the list."""
+        return self._distances[station.station_id]
 
     def _distance(self, station: Station) -> float | None:
         """Return the distance from Home Assistant to a station in km."""
