@@ -55,6 +55,13 @@ TIDE_LOCATIONS: Final = {
     "bilbao": ("great_bilbao", 43.3500, -3.0400),
     "pasaia": ("donostialdea", 43.3240, -1.9290),
 }
+# The only municipalities with a pollen trap: their name and position.
+POLLEN_STATIONS: Final = {
+    "020": ("Bilbao", 43.2630, -2.9350),
+    "059": ("Vitoria-Gasteiz", 42.8467, -2.6727),
+    "069": ("Donostia", 43.3183, -1.9812),
+}
+POLLEN_DAYS: Final = 30
 
 LOCAL_TZ: Final = ZoneInfo("Europe/Madrid")
 REQUEST_TIMEOUT: Final = 30
@@ -387,6 +394,15 @@ class Tide:
     height: float
 
 
+@dataclass(frozen=True, slots=True)
+class PollenCount:
+    """The pollen grains per cubic metre counted on one day, by species."""
+
+    day: date
+    total: float
+    species: dict[str, float]
+
+
 class EuskalmetClient:
     """Client for the Euskalmet open data API."""
 
@@ -437,12 +453,15 @@ class EuskalmetClient:
             self._token_expiry = expiry - TOKEN_REFRESH_MARGIN.total_seconds()
         return self._token
 
-    async def _get(self, path: str) -> Any:
-        """Perform a GET request and return the decoded JSON body."""
+    async def _get(self, path: str, service: str = "euskalmet") -> Any:
+        """Perform a GET request and return the decoded JSON body.
+
+        Only the Euskalmet service needs the key; it is not sent to others.
+        """
         headers = {"Accept": "application/json"}
-        if token := self._bearer_token():
+        if service == "euskalmet" and (token := self._bearer_token()):
             headers["Authorization"] = f"Bearer {token}"
-        url = f"{self._base_url}/euskalmet/{path.lstrip('/')}"
+        url = f"{self._base_url}/{service}/{path.lstrip('/')}"
         try:
             async with (
                 self._semaphore,
@@ -725,6 +744,43 @@ class EuskalmetClient:
                 cached = self._tides[(location_id, day)] = _parse_tides(day, data)
             tides.extend(cached)
         return sorted(tides, key=lambda tide: tide.time)
+
+    async def async_get_pollen(
+        self, municipality_id: str, now: datetime | None = None
+    ) -> PollenCount | None:
+        """Return the latest daily pollen count of a municipality.
+
+        The counts are published weekly, often more than a week late.
+        """
+        today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
+        start = today - timedelta(days=POLLEN_DAYS)
+        try:
+            data = await self._get(
+                f"measurements/municipalities/{municipality_id}"
+                f"/from/{start:%Y-%m-%d}/to/{today:%Y-%m-%d}",
+                service="pollen-quality",
+            )
+        except EuskalmetNotFoundError:
+            return None
+        counts = []
+        for entry in data if isinstance(data, list) else []:
+            try:
+                species = {
+                    item["specieName"]: float(item["pollenCount"])
+                    for item in entry.get("measurements", [])
+                }
+                counts.append(
+                    PollenCount(
+                        day=date.fromisoformat(entry["date"]),
+                        total=float(entry["measurementsTotalCount"]),
+                        species=dict(
+                            sorted(species.items(), key=lambda item: -item[1])
+                        ),
+                    )
+                )
+            except (KeyError, TypeError, ValueError):
+                continue
+        return max(counts, key=lambda count: count.day, default=None)
 
 
 def _parse_tides(day: date, data: dict[str, Any]) -> list[Tide]:
