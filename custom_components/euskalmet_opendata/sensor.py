@@ -24,6 +24,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import CALLBACK_TYPE, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
@@ -337,7 +338,7 @@ LAST_READING = SensorEntityDescription(
 
 
 async def async_setup_entry(
-    hass: HomeAssistant,  # noqa: ARG001
+    hass: HomeAssistant,
     entry: EuskalmetConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
@@ -345,20 +346,35 @@ async def async_setup_entry(
     data = entry.runtime_data
     coordinator = data.station_coordinator
     measured = coordinator.data.measurements
+    # Sensors created before are kept even if their measure is missing now,
+    # so a station that is silent at startup does not lose them.
+    registered = {
+        registry_entry.unique_id
+        for registry_entry in er.async_entries_for_config_entry(
+            er.async_get(hass), entry.entry_id
+        )
+    }
+
+    def wanted(key: str, measures: tuple[str, ...]) -> bool:
+        return (
+            all(measure in measured for measure in measures)
+            or f"{data.station.station_id}_{key}" in registered
+        )
+
     entities: list[SensorEntity] = [
         EuskalmetMeasurementSensor(coordinator, description)
         for description in SENSORS
-        if description.measure in measured
+        if wanted(description.key, (description.measure,))
     ]
     entities.extend(
         EuskalmetDerivedSensor(coordinator, description)
         for description in DERIVED_SENSORS
-        if all(measure in measured for measure in description.measures)
+        if wanted(description.key, description.measures)
     )
     entities.extend(
         EuskalmetDaySensor(coordinator, description)
         for description in DAY_SENSORS
-        if description.measure in measured
+        if wanted(description.key, (description.measure,))
     )
     entities.append(EuskalmetLastReadingSensor(coordinator, LAST_READING))
     entities.extend(
