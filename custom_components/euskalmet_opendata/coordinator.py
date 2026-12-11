@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from abc import abstractmethod
 from dataclasses import dataclass
@@ -155,8 +156,10 @@ class EuskalmetForecastCoordinator(EuskalmetCoordinator[ForecastData]):
 
     async def _async_fetch(self) -> ForecastData:
         """Fetch the forecast, failing when none is published."""
-        daily = await self.client.async_get_daily_forecast(self.location)
-        hourly = await self.client.async_get_hourly_forecast(self.location)
+        daily, hourly = await asyncio.gather(
+            self.client.async_get_daily_forecast(self.location),
+            self.client.async_get_hourly_forecast(self.location),
+        )
         if not daily and not hourly:
             raise UpdateFailed(translation_domain=DOMAIN, translation_key="no_forecast")
         return ForecastData(daily, hourly)
