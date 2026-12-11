@@ -182,8 +182,59 @@
       "wind_direction_deviation": {
         "name": "Wind direction deviation"
       },
+      "dew_point": {
+        "name": "Dew point"
+      },
+      "apparent_temperature": {
+        "name": "Apparent temperature"
+      },
+      "precipitation_today": {
+        "name": "Precipitation today"
+      },
+      "temperature_min_today": {
+        "name": "Minimum temperature today",
+        "state_attributes": {
+          "time": {
+            "name": "Time"
+          }
+        }
+      },
+      "temperature_max_today": {
+        "name": "Maximum temperature today",
+        "state_attributes": {
+          "time": {
+            "name": "Time"
+          }
+        }
+      },
+      "wind_gust_max_today": {
+        "name": "Maximum wind gust today",
+        "state_attributes": {
+          "time": {
+            "name": "Time"
+          }
+        }
+      },
       "last_reading": {
         "name": "Last reading"
+      },
+      "warning_level": {
+        "name": "Warning level",
+        "state": {
+          "none": "None",
+          "yellow": "Yellow",
+          "orange": "Orange",
+          "red": "Red"
+        }
+      },
+      "warning_level_tomorrow": {
+        "name": "Warning level tomorrow",
+        "state": {
+          "none": "None",
+          "yellow": "Yellow",
+          "orange": "Orange",
+          "red": "Red"
+        }
       }
     }
   }

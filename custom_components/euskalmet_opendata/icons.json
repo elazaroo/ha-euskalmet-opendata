@@ -1,0 +1,39 @@
+{
+  "entity": {
+    "sensor": {
+      "warning_level": {
+        "default": "mdi:alert-outline",
+        "state": {
+          "none": "mdi:shield-check-outline",
+          "yellow": "mdi:alert-outline",
+          "orange": "mdi:alert",
+          "red": "mdi:alert-octagon"
+        }
+      },
+      "warning_level_tomorrow": {
+        "default": "mdi:alert-outline",
+        "state": {
+          "none": "mdi:shield-check-outline",
+          "yellow": "mdi:alert-outline",
+          "orange": "mdi:alert",
+          "red": "mdi:alert-octagon"
+        }
+      },
+      "precipitation_today": {
+        "default": "mdi:weather-pouring"
+      },
+      "temperature_min_today": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "temperature_max_today": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "wind_gust_max_today": {
+        "default": "mdi:weather-windy"
+      },
+      "dew_point": {
+        "default": "mdi:water-thermometer"
+      }
+    }
+  }
+}

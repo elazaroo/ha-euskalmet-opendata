@@ -6,7 +6,13 @@ from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import pytest
-from homeassistant.const import ATTR_ATTRIBUTION, STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.const import (
+    ATTR_ATTRIBUTION,
+    STATE_OFF,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -154,3 +160,34 @@ async def test_update_failure(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
+
+
+@pytest.mark.parametrize(
+    ("alerts", "levels"),
+    [
+        (ALERTS, ("yellow", "orange")),
+        ([], ("none", "none")),
+        (
+            [Alert("BIZKAIA_COAST", date(2026, 12, 10), "PURPLE", None, ())],
+            (STATE_UNKNOWN, "none"),
+        ),
+    ],
+)
+async def test_warning_level_sensors(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    alerts: list[Alert],
+    levels: tuple[str, str],
+) -> None:
+    """The warning level of today and tomorrow is exposed as a sensor."""
+    freezer.move_to(NOW)
+    mock_client.async_get_alerts.return_value = alerts
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    level = hass.states.get("sensor.zorrotza_warning_level")
+    tomorrow = hass.states.get("sensor.zorrotza_warning_level_tomorrow")
+    assert (level.state, tomorrow.state) == levels
+    assert level.attributes["options"] == ["none", "yellow", "orange", "red"]

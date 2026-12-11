@@ -32,3 +32,14 @@ EBRO_FORECAST_ZONE: Final = "ebro_valley"
 MAX_BACKOFF: Final = timedelta(hours=1)
 STALE_AFTER: Final = timedelta(minutes=90)
 MANUFACTURER: Final = "Euskalmet"
+
+MEASURE_TEMPERATURE: Final = "measuresForAir/temperature"
+MEASURE_HUMIDITY: Final = "measuresForAir/humidity"
+MEASURE_PRESSURE: Final = "measuresForAtmosphere/pressure"
+MEASURE_IRRADIANCE: Final = "measuresForSun/irradiance"
+MEASURE_PRECIPITATION: Final = "measuresForWater/precipitation"
+MEASURE_WIND_SPEED: Final = "measuresForWind/mean_speed"
+MEASURE_WIND_GUST: Final = "measuresForWind/max_speed"
+MEASURE_WIND_DIRECTION: Final = "measuresForWind/mean_direction"
+MEASURE_WIND_SPEED_SIGMA: Final = "measuresForWind/speed_sigma"
+MEASURE_WIND_DIRECTION_SIGMA: Final = "measuresForWind/direction_sigma"
