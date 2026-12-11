@@ -102,6 +102,20 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
     async def _async_fetch(self) -> DataT:
         """Fetch the data from the API."""
 
+    async def _async_key_rejected(self) -> bool:
+        """Return whether the key itself is refused, not just one request.
+
+        A refused key stops the updates until it is replaced, so a single
+        refusal is checked first.
+        """
+        try:
+            await self.client.async_validate()
+        except EuskalmetAuthenticationError:
+            return True
+        except EuskalmetError:
+            return False
+        return False
+
     def _backoff(self) -> float:
         """Return the delay before the next attempt, doubled on each failure."""
         self._failures += 1
@@ -109,13 +123,33 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
         delay = interval * 2 ** (self._failures - 1)
         return min(delay, MAX_BACKOFF).total_seconds()
 
+    async def async_optional_first_refresh(self, empty: DataT) -> None:
+        """Refresh for the first time, starting with no data if that fails.
+
+        Only the station is needed to set up an entry; this data appears
+        once the API provides it.
+        """
+        await self.async_refresh()
+        if self.data is None:
+            self.data = empty
+
     async def _async_update_data(self) -> DataT:
         """Fetch the data and translate errors for Home Assistant."""
         try:
             data = await self._async_fetch()
-        except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
+        except EuskalmetInvalidKeyError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
+            ) from err
+        except EuskalmetAuthenticationError as err:
+            if await self._async_key_rejected():
+                raise ConfigEntryAuthFailed(
+                    translation_domain=DOMAIN, translation_key="invalid_auth"
+                ) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="cannot_connect",
+                retry_after=self._backoff(),
             ) from err
         except EuskalmetRateLimitError as err:
             delay = self._backoff()
@@ -226,6 +260,11 @@ class EuskalmetOnDemandCoordinator[DataT](EuskalmetCoordinator[DataT]):
     """A coordinator that fetches nothing until an enabled entity is added."""
 
     _started = False
+
+    @property
+    def started(self) -> bool:
+        """Return whether an enabled entity has asked for the data."""
+        return self._started
 
     @callback
     def async_start(self) -> None:

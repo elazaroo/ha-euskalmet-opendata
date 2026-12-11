@@ -7,6 +7,6 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/elazaroo/ha-euskalmet-opendata/issues",
-  "requirements": ["pycryptodome>=3.20.0"],
+  "requirements": [],
   "version": "0.1.0"
 }

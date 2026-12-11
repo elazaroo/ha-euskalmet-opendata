@@ -34,7 +34,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance
 
-from . import create_client
+from . import async_create_client
 from .api import (
     ALERT_ZONES,
     STATION_TYPE_METEOROLOGICAL,
@@ -72,6 +72,8 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 RECENT_READINGS: timedelta = timedelta(days=1)
+# Nearest stations checked for recent readings to pick the preselected one.
+DEFAULT_CANDIDATES = 3
 _STATIONS_CACHE = "stations"
 
 KEY_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -165,7 +167,8 @@ async def _async_get_stations(
     ):
         return cached[1]
     stations = await client.async_get_stations()
-    cache[_STATIONS_CACHE] = (dt_util.utcnow(), stations)
+    if stations:
+        cache[_STATIONS_CACHE] = (dt_util.utcnow(), stations)
     return stations
 
 
@@ -211,12 +214,13 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         self._stations: dict[str, Station] = {}
         self._distances: dict[str, float] = {}
         self._station: Station | None = None
+        self._default_station: str | None = None
         self._locations: list[Location] = []
 
     async def _async_validate_key(self, private_key: str) -> str | None:
         """Validate a key against the API and keep a client on success."""
         try:
-            client = create_client(self.hass, private_key)
+            client = await async_create_client(self.hass, private_key)
             await client.async_validate()
         except EuskalmetError as err:
             return _error_key(err)
@@ -291,19 +295,20 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(station.station_id)
             self._abort_if_unique_id_configured()
             try:
-                readings = await self._api.async_get_latest_readings(station.station_id)
+                reporting = await self._async_is_reporting(station.station_id)
             except EuskalmetError as err:
                 errors["base"] = _error_key(err)
             else:
-                if readings.time and dt_util.utcnow() - readings.time < RECENT_READINGS:
+                if reporting:
                     self._station = station
                     return await self.async_step_location()
                 errors["base"] = "no_recent_readings"
 
+        nearest = sorted(self._stations.values(), key=self._station_distance)
+        if self._default_station is None:
+            self._default_station = await self._async_first_reporting(nearest)
         options = []
-        for station in sorted(
-            self._stations.values(), key=lambda st: self._distances[st.station_id]
-        ):
+        for station in nearest:
             label = station.name
             if station.municipality and station.municipality != station.name:
                 label = f"{label} ({station.municipality})"
@@ -316,7 +321,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_STATION_ID, default=options[0]["value"]
+                    CONF_STATION_ID, default=self._default_station
                 ): SelectSelector(
                     SelectSelectorConfig(
                         options=options, mode=SelectSelectorMode.DROPDOWN
@@ -327,6 +332,31 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="station", data_schema=schema, errors=errors
         )
+
+    async def _async_is_reporting(self, station_id: str) -> bool:
+        """Return whether a station has sent readings recently."""
+        readings = await self._api.async_get_latest_readings(station_id)
+        return bool(
+            readings.time and dt_util.utcnow() - readings.time < RECENT_READINGS
+        )
+
+    async def _async_first_reporting(self, nearest: list[Station]) -> str:
+        """Return the nearest station that is reporting, or else the nearest.
+
+        Some stations stop sending readings for long periods, so the
+        preselected one should not be one of them.
+        """
+        for station in nearest[:DEFAULT_CANDIDATES]:
+            try:
+                if await self._async_is_reporting(station.station_id):
+                    return station.station_id
+            except EuskalmetError:
+                break
+        return nearest[0].station_id
+
+    def _station_distance(self, station: Station) -> float:
+        """Return the distance to a station already in the list."""
+        return self._distances[station.station_id]
 
     def _distance(self, station: Station) -> float | None:
         """Return the distance from Home Assistant to a station in km."""
@@ -409,7 +439,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         """Move an entry to another station, keeping its entities."""
         private_key = self._get_reconfigure_entry().data[CONF_PRIVATE_KEY]
         self._private_key = private_key
-        self._client = create_client(self.hass, private_key)
+        self._client = await async_create_client(self.hass, private_key)
         return await self.async_step_station()
 
     async def async_step_reauth(
@@ -465,6 +495,7 @@ class EuskalmetOptionsFlow(OptionsFlowWithReload):
 
     def __init__(self) -> None:
         """Initialize the options flow."""
+        self._client: EuskalmetClient | None = None
         self._locations: list[Location] = []
 
     async def async_step_init(
@@ -472,7 +503,12 @@ class EuskalmetOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Change the update interval, forecast location and warning zone."""
         entry: EuskalmetConfigEntry = self.config_entry
-        client = entry.runtime_data.client
+        if self._client is None:
+            # The entry may not be loaded, so it may have no client to share.
+            self._client = await async_create_client(
+                self.hass, entry.data[CONF_PRIVATE_KEY]
+            )
+        client = self._client
         if not self._locations:
             try:
                 self._locations = await client.async_get_all_locations()

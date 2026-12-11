@@ -177,10 +177,8 @@ async def test_day_summary_starts_at_local_midnight(
 @pytest.mark.usefixtures("entry")
 async def test_derived_sensors(hass: HomeAssistant) -> None:
     """Dew point and apparent temperature are computed from the readings."""
-    dew_point = hass.states.get("sensor.zorrotza_dew_point")
-    assert float(dew_point.state) == pytest.approx(8.39)
-    apparent = hass.states.get("sensor.zorrotza_apparent_temperature")
-    assert float(apparent.state) == pytest.approx(5.661, abs=0.001)
+    assert hass.states.get("sensor.zorrotza_dew_point").state == "8.39"
+    assert hass.states.get("sensor.zorrotza_apparent_temperature").state == "5.66"
 
 
 @pytest.mark.usefixtures("entry")
@@ -258,6 +256,26 @@ async def test_missing_measure_unavailable(
     assert hass.states.get("sensor.zorrotza_humidity").state == "100.0"
 
 
+async def test_sensors_kept_when_silent_at_startup(
+    hass: HomeAssistant, entry: MockConfigEntry, mock_client: MagicMock
+) -> None:
+    """Sensors created before survive a restart while their measure is missing."""
+    measurements = dict(READINGS.measurements)
+    del measurements["measuresForAir/temperature"]
+    mock_client.async_get_latest_readings.return_value = StationReadings(
+        "C03A", measurements
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.zorrotza_temperature").state == STATE_UNAVAILABLE
+    assert hass.states.get("sensor.zorrotza_dew_point").state == STATE_UNAVAILABLE
+
+    mock_client.async_get_latest_readings.return_value = READINGS
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.zorrotza_temperature").state == "8.39"
+
+
 async def test_update_failure_and_backoff(
     hass: HomeAssistant,
     entry: MockConfigEntry,
@@ -300,9 +318,9 @@ async def test_update_auth_failed(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """A key rejected during an update starts a reauthentication flow."""
-    mock_client.async_get_latest_readings.side_effect = EuskalmetAuthenticationError(
-        "denied"
-    )
+    error = EuskalmetAuthenticationError("denied")
+    mock_client.async_get_latest_readings.side_effect = error
+    mock_client.async_validate.side_effect = error
     await _tick(hass, freezer)
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]

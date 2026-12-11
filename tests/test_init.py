@@ -10,7 +10,7 @@ from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.euskalmet_opendata import create_client
+from custom_components.euskalmet_opendata import async_create_client
 from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
     EuskalmetClient,
@@ -31,7 +31,8 @@ if TYPE_CHECKING:
 
 async def test_create_client(hass: HomeAssistant, private_key_pem: str) -> None:
     """The client uses Home Assistant's HTTP session and the stored key."""
-    assert isinstance(create_client(hass, private_key_pem), EuskalmetClient)
+    client = await async_create_client(hass, private_key_pem)
+    assert isinstance(client, EuskalmetClient)
 
 
 async def test_setup_and_unload(hass: HomeAssistant, mock_client: MagicMock) -> None:
@@ -58,6 +59,7 @@ async def test_setup_auth_failed(
 ) -> None:
     """A rejected key starts a reauthentication flow."""
     getattr(mock_client, method).side_effect = error
+    mock_client.async_validate.side_effect = error
     entry = make_entry()
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
@@ -65,6 +67,42 @@ async def test_setup_auth_failed(
     assert entry.state is ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
+
+
+@pytest.mark.parametrize("check", [None, EuskalmetConnectionError("down")])
+async def test_single_refusal_keeps_key(
+    hass: HomeAssistant, mock_client: MagicMock, check: Exception | None
+) -> None:
+    """A refused request is retried unless the key itself is refused."""
+    mock_client.async_get_latest_readings.side_effect = EuskalmetAuthenticationError(
+        "denied"
+    )
+    mock_client.async_validate.side_effect = check
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert not hass.config_entries.flow.async_progress()
+    mock_client.async_validate.assert_awaited_once()
+
+
+async def test_optional_data_does_not_block_setup(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """The station loads even when the forecast and warnings fail."""
+    mock_client.async_get_daily_forecast.side_effect = EuskalmetConnectionError("down")
+    mock_client.async_get_alerts.side_effect = EuskalmetConnectionError("down")
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.zorrotza_temperature").state != "unavailable"
+    assert hass.states.get("weather.zorrotza").state == "unavailable"
+    assert hass.states.get("binary_sensor.zorrotza_weather_warning").state == (
+        "unavailable"
+    )
 
 
 @pytest.mark.parametrize("method", ["async_get_station", "async_get_latest_readings"])

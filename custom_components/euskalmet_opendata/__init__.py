@@ -38,6 +38,7 @@ from .coordinator import (
     EuskalmetForecastCoordinator,
     EuskalmetPollenCoordinator,
     EuskalmetStationCoordinator,
+    ForecastData,
     not_reporting_issue_id,
 )
 
@@ -68,9 +69,13 @@ class EuskalmetRuntimeData:
 type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
 
 
-def create_client(hass: HomeAssistant, private_key: str) -> EuskalmetClient:
-    """Return an API client using Home Assistant's shared HTTP session."""
-    return EuskalmetClient(async_get_clientsession(hass), private_key)
+async def async_create_client(hass: HomeAssistant, private_key: str) -> EuskalmetClient:
+    """Return an API client using Home Assistant's shared HTTP session.
+
+    Loading the key takes tens of milliseconds, so it is done in a thread.
+    """
+    session = async_get_clientsession(hass)
+    return await hass.async_add_executor_job(EuskalmetClient, session, private_key)
 
 
 def _nearest(station: Station, places: dict[str, tuple[str, float, float]]) -> str:
@@ -101,7 +106,7 @@ def nearest_pollen_station(station: Station) -> str:
 async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
     """Set up a station from a config entry."""
     try:
-        client = create_client(hass, entry.data[CONF_PRIVATE_KEY])
+        client = await async_create_client(hass, entry.data[CONF_PRIVATE_KEY])
         station = await client.async_get_station(entry.data[CONF_STATION_ID])
     except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
         raise ConfigEntryAuthFailed(
@@ -124,8 +129,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
     )
     await asyncio.gather(
         station_coordinator.async_config_entry_first_refresh(),
-        forecast_coordinator.async_config_entry_first_refresh(),
-        alert_coordinator.async_config_entry_first_refresh(),
+        forecast_coordinator.async_optional_first_refresh(ForecastData([], [])),
+        alert_coordinator.async_optional_first_refresh([]),
     )
 
     entry.runtime_data = EuskalmetRuntimeData(

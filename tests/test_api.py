@@ -33,6 +33,7 @@ from custom_components.euskalmet_opendata.api import (
     RadarFrame,
     SeaForecast,
     Tide,
+    keccak256,
     load_private_key,
     login_id,
 )
@@ -124,9 +125,19 @@ def test_load_private_key_not_rsa() -> None:
         load_private_key(pem)
 
 
+@pytest.mark.parametrize("size", [0, 1, 134, 135, 136, 137, 271, 272, 294, 1000])
+def test_keccak256(size: int) -> None:
+    """The built-in Keccak-256 matches a reference implementation."""
+    data = bytes(range(256)) * 4
+    assert (
+        keccak256(data[:size])
+        == keccak.new(data=data[:size], digest_bits=256).hexdigest()
+    )
+
+
 def test_login_id_uses_keccak(private_key_pem: str) -> None:
     """The login id is Keccak-256 (not SHA3-256) of the DER public key."""
-    empty = keccak.new(digest_bits=256).hexdigest()
+    empty = keccak256(b"")
     assert empty == "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
     key = load_private_key(private_key_pem)
     der = key.public_key().public_bytes(
@@ -274,6 +285,18 @@ async def test_get_stations(
     assert deusto.latitude == pytest.approx(43.2834)
     assert deusto.longitude == pytest.approx(-2.96791)
     assert deusto.altitude == 3
+
+
+async def test_get_stations_partial_failure(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A station that fails for another reason than 404 fails the list."""
+    _reply(mock_api, f"{BASE}/stations", load_fixture("stations.json"))
+    _reply(mock_api, f"{BASE}/stations/C039/current", load_fixture("station_C039.json"))
+    _reply(mock_api, f"{BASE}/stations/C03A/current", {}, status=500)
+    _reply(mock_api, f"{BASE}/stations/C0B0/current", load_fixture("station_C0B0.json"))
+    with pytest.raises(EuskalmetConnectionError):
+        await client.async_get_stations()
 
 
 async def test_get_stations_auth_error(
@@ -555,7 +578,27 @@ async def test_alerts_none(
     assert await client.async_get_alerts("CORE", NOW) == []
     mock_api.clear_requests()
     _reply(mock_api, zone, {}, status=404)
+    _reply(mock_api, f"{BASE}/alerts/zones/CORE/forecast/at/2026/12/09", {}, status=404)
     assert await client.async_get_alerts("CORE", NOW) == []
+
+
+async def test_alerts_issued_yesterday(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Until today's warnings are issued, yesterday's are used from today on."""
+    _reply(mock_api, f"{BASE}/alerts/zones/SEA/forecast/at/2026/12/10", {}, status=404)
+    zone = f"{BASE}/alerts/zones/SEA/forecast/at/2026/12/09"
+    keys = [
+        {"key": f"euskalmet/alerts/zones/SEA/forecast/at/2026/12/09/for/{day}"}
+        for day in ("20261209", "20261210", "bad")
+    ]
+    _reply(mock_api, zone, keys)
+    _reply(mock_api, f"{zone}/for/20261210", load_fixture("alert_sea.json"))
+
+    alerts = await client.async_get_alerts("SEA", NOW)
+
+    assert [alert.day for alert in alerts] == [date(2026, 12, 10)]
+    assert mock_api.call_count == 3
 
 
 async def test_incomplete_payloads(
@@ -569,6 +612,12 @@ async def test_incomplete_payloads(
     )
     station = await client.async_get_station("X001")
     assert station.name == "X001"
+    _reply(
+        mock_api,
+        f"{BASE}/stations/X002/current",
+        {"stationId": "X002", "position": None},
+    )
+    assert (await client.async_get_station("X002")).latitude is None
     assert station.municipality is None
     assert station.latitude is None
     assert station.longitude is None
@@ -768,7 +817,8 @@ async def test_tides(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> 
     ]
     assert await client.async_get_tides("pasaia", NOW) == expected
     assert await client.async_get_tides("pasaia", NOW) == expected
-    assert mock_api.call_count == 2
+    # Today's table is kept; the missing one is asked for again.
+    assert mock_api.call_count == 3
 
 
 async def test_pollen(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
@@ -814,3 +864,45 @@ async def test_pollen_missing(
     )
     assert await client.async_get_pollen("059", NOW) is None
     assert await client.async_get_pollen("069", NOW) is None
+
+
+async def test_pollen_denied(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """The pollen API takes no key, so a refusal is not a key problem."""
+    _reply(
+        mock_api,
+        f"{PRODUCTION_URL}/pollen-quality/measurements/municipalities/020"
+        "/from/2026-11-10/to/2026-12-10",
+        {},
+        status=403,
+    )
+    with pytest.raises(EuskalmetConnectionError) as err:
+        await client.async_get_pollen("020", NOW)
+    assert not isinstance(err.value, EuskalmetAuthenticationError)
+
+
+async def test_unknown_charset(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A body in an unknown charset is read as UTF-8."""
+    mock_api.get(
+        f"{BASE}/geo/regions/basque_country/zones",
+        content=b'[{"regionZoneId": "coast"}]',
+        headers={"Content-Type": "application/json;charset=x-unknown"},
+    )
+    assert await client.async_get_zones() == ["coast"]
+
+
+async def test_missing_yesterday_is_asked_again(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A day without readings is not kept, as they may still arrive."""
+    yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
+    today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
+    _reply(mock_api, yesterday, {"code": 404}, status=404)
+    _reply(mock_api, today, load_fixture("readings_C03A.json"))
+    later = datetime(2026, 12, 11, 6, 33, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", later)
+    await client.async_get_latest_readings("C03A", later)
+    assert mock_api.call_count == 4

@@ -151,11 +151,12 @@ def mock_client() -> Generator[MagicMock]:
     )
     with (
         patch(
-            "custom_components.euskalmet_opendata.config_flow.create_client",
+            "custom_components.euskalmet_opendata.config_flow.async_create_client",
             return_value=client,
         ) as create_flow_client,
         patch(
-            "custom_components.euskalmet_opendata.create_client", return_value=client
+            "custom_components.euskalmet_opendata.async_create_client",
+            return_value=client,
         ),
     ):
         client.create = create_flow_client
