@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import re
 from datetime import UTC, date, datetime
@@ -28,6 +29,7 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetNotFoundError,
     EuskalmetRateLimitError,
     Location,
+    RadarFrame,
     load_private_key,
     login_id,
 )
@@ -636,3 +638,52 @@ async def test_auth_error_with_plain_body(
     mock_api.get(f"{BASE}/geo/regions", status=401, text="Unauthorized")
     with pytest.raises(EuskalmetAuthenticationError, match="unknown"):
         await client.async_validate()
+
+
+def _radar_day(*entries: tuple[str, str | None]) -> dict:
+    return {
+        "reportType": "precipitationReport",
+        "activityAreaReportMapCollection": {
+            "set": [
+                {"range": f"LocalTime:[{start}:00:000..]", "activityMapContent": image}
+                for start, image in entries
+            ]
+        },
+    }
+
+
+async def test_radar_frame(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """The latest image with content is returned with its UTC start time."""
+    png = base64.b64encode(b"\x89PNG-latest").decode()
+    _reply(
+        mock_api,
+        f"{BASE}/radar/reports/precipitationReport/intensity/for/2026/12/10",
+        _radar_day(("06:10", png), ("05:50", "aW1n"), ("06:20", ""), ("23:50", None)),
+    )
+    frame = await client.async_get_radar_frame(NOW)
+    assert frame == RadarFrame(
+        datetime(2026, 12, 10, 6, 10, tzinfo=UTC), b"\x89PNG-latest"
+    )
+
+
+async def test_radar_frame_falls_back_to_yesterday(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Right after midnight UTC the last image of the previous day is used."""
+    base = f"{BASE}/radar/reports/precipitationReport/intensity/for"
+    _reply(mock_api, f"{base}/2026/12/11", _radar_day(("00:00", None)))
+    _reply(mock_api, f"{base}/2026/12/10", _radar_day(("23:50", "aW1n")))
+    frame = await client.async_get_radar_frame(datetime(2026, 12, 11, 0, 5, tzinfo=UTC))
+    assert frame == RadarFrame(datetime(2026, 12, 10, 23, 50, tzinfo=UTC), b"img")
+
+
+async def test_radar_frame_missing(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """No image is returned when there are none or they cannot be decoded."""
+    base = f"{BASE}/radar/reports/precipitationReport/intensity/for"
+    _reply(mock_api, f"{base}/2026/12/10", _radar_day(("06:00", "not base64!")))
+    _reply(mock_api, f"{base}/2026/12/09", {"code": 404}, status=404)
+    assert await client.async_get_radar_frame(NOW) is None

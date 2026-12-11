@@ -13,6 +13,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
   are computed from the readings already downloaded.
 - Dew point and apparent temperature sensors, also shown by the weather entity.
 - Warning level sensors for today and tomorrow.
+- Precipitation radar camera: Euskalmet's latest radar image drawn on a
+  basemap, downloaded only while someone is looking at it.
 
 ### Changed
 

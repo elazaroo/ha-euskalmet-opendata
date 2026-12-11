@@ -151,6 +151,16 @@
         }
       }
     },
+    "camera": {
+      "radar": {
+        "name": "Radar de precipitación",
+        "state_attributes": {
+          "time": {
+            "name": "Hora"
+          }
+        }
+      }
+    },
     "sensor": {
       "temperature": {
         "name": "Temperatura"
