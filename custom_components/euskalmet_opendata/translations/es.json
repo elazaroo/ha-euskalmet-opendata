@@ -8,7 +8,7 @@
           "private_key": "Clave privada"
         },
         "data_description": {
-          "private_key": "La clave privada RSA que te dio Euskalmet. Se guarda en Home Assistant y nunca aparece en los registros ni en los diagnósticos."
+          "private_key": "La clave privada RSA que te dio Euskalmet. Se guarda en Home Assistant y nunca aparece en los registros ni en los diagnósticos. Si ya tienes otra estación configurada, déjala vacía para reutilizar su clave."
         }
       },
       "station": {
@@ -54,7 +54,8 @@
       "invalid_auth": "Euskalmet ha rechazado la clave. Comprueba que es la que te dieron y que sigue activa.",
       "invalid_key": "El texto no es una clave privada RSA válida.",
       "no_stations": "No quedan estaciones meteorológicas con posición conocida por añadir.",
-      "reauth_successful": "La clave se ha actualizado."
+      "reauth_successful": "La clave se ha actualizado.",
+      "reconfigure_successful": "Se ha cambiado la estación."
     }
   },
   "options": {

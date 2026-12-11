@@ -8,7 +8,7 @@
           "private_key": "Gako pribatua"
         },
         "data_description": {
-          "private_key": "Euskalmetek eman dizun RSA gako pribatua. Home Assistanten gordetzen da, eta ez da inoiz erregistroetan edo diagnostikoetan agertzen."
+          "private_key": "Euskalmetek eman dizun RSA gako pribatua. Home Assistanten gordetzen da, eta ez da inoiz erregistroetan edo diagnostikoetan agertzen. Beste estazio bat konfiguratuta badago, utzi hutsik haren gakoa berrerabiltzeko."
         }
       },
       "station": {
@@ -54,7 +54,8 @@
       "invalid_auth": "Euskalmetek baztertu egin du gakoa. Egiaztatu eman zizuten gakoa dela eta oraindik aktibo dagoela.",
       "invalid_key": "Testua ez da baliozko RSA gako pribatu bat.",
       "no_stations": "Ez dago gehitzeko kokapen ezaguneko estazio meteorologiko gehiagorik.",
-      "reauth_successful": "Gakoa eguneratu da."
+      "reauth_successful": "Gakoa eguneratu da.",
+      "reconfigure_successful": "Estazioa aldatu da."
     }
   },
   "options": {

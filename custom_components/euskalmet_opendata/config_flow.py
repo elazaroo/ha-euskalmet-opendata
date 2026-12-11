@@ -10,12 +10,15 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
@@ -164,6 +167,27 @@ async def _async_get_stations(
     stations = await client.async_get_stations()
     cache[_STATIONS_CACHE] = (dt_util.utcnow(), stations)
     return stations
+
+
+async def _async_move_station(
+    hass: HomeAssistant, entry: ConfigEntry, old_id: str, new_id: str
+) -> None:
+    """Point the device and entities of an entry at another station.
+
+    Entity ids, history and automations are kept.
+    """
+
+    @callback
+    def _migrate(entity: er.RegistryEntry) -> dict[str, Any]:
+        return {"new_unique_id": new_id + entity.unique_id.removeprefix(old_id)}
+
+    await er.async_migrate_entries(hass, entry.entry_id, _migrate)
+    device_registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+        if (DOMAIN, old_id) in device.identifiers:
+            device_registry.async_update_device(
+                device.id, new_identifiers={(DOMAIN, new_id)}
+            )
 
 
 def _error_key(err: EuskalmetError) -> str:
@@ -333,6 +357,19 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
             location = await _async_location_options(
                 self._api, user_input[CONF_LOCATION]
             )
+            alert_zone = user_input[CONF_ALERT_ZONE].upper()
+            if self.source == SOURCE_RECONFIGURE:
+                entry = self._get_reconfigure_entry()
+                await _async_move_station(
+                    self.hass, entry, entry.data[CONF_STATION_ID], station.station_id
+                )
+                return self.async_update_reload_and_abort(
+                    entry,
+                    unique_id=station.station_id,
+                    title=station.name,
+                    data_updates={CONF_STATION_ID: station.station_id},
+                    options={**entry.options, **location, CONF_ALERT_ZONE: alert_zone},
+                )
             return self.async_create_entry(
                 title=station.name,
                 data={
@@ -341,7 +378,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
                 },
                 options={
                     **location,
-                    CONF_ALERT_ZONE: user_input[CONF_ALERT_ZONE].upper(),
+                    CONF_ALERT_ZONE: alert_zone,
                     CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL,
                 },
             )
@@ -364,6 +401,16 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
             description_placeholders={"station": station.name},
         )
+
+    async def async_step_reconfigure(
+        self,
+        user_input: dict[str, Any] | None = None,  # noqa: ARG002
+    ) -> ConfigFlowResult:
+        """Move an entry to another station, keeping its entities."""
+        private_key = self._get_reconfigure_entry().data[CONF_PRIVATE_KEY]
+        self._private_key = private_key
+        self._client = create_client(self.hass, private_key)
+        return await self.async_step_station()
 
     async def async_step_reauth(
         self,

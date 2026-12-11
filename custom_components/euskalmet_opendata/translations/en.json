@@ -8,7 +8,7 @@
           "private_key": "Private key"
         },
         "data_description": {
-          "private_key": "The RSA private key Euskalmet gave you. It is stored in Home Assistant and never shown in logs or diagnostics."
+          "private_key": "The RSA private key Euskalmet gave you. It is stored in Home Assistant and never shown in logs or diagnostics. If another station is already configured, leave it empty to reuse its key."
         }
       },
       "station": {
@@ -54,7 +54,8 @@
       "invalid_auth": "Euskalmet rejected the key. Check that it is the key you were given and that it is still active.",
       "invalid_key": "The text is not a valid RSA private key.",
       "no_stations": "There are no more weather stations with a known position to add.",
-      "reauth_successful": "The key was updated."
+      "reauth_successful": "The key was updated.",
+      "reconfigure_successful": "The station was changed."
     }
   },
   "options": {
