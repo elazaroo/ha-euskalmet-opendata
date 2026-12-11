@@ -381,13 +381,10 @@ class Location:
 
     zone_id: str
     location_id: str
-    name: str | None = None
 
     @property
     def display_name(self) -> str:
-        """Return the official name, or one derived from the identifier."""
-        if self.name:
-            return self.name
+        """Return a name derived from the identifier."""
         return " ".join(
             part.capitalize() for part in re.split(r"[_ ]", self.location_id)
         )
@@ -680,22 +677,15 @@ class EuskalmetClient:
         return [entry["regionZoneId"] for entry in data]
 
     async def async_get_locations(self, zone_id: str) -> list[Location]:
-        """Return the forecast locations of a zone, without official names."""
+        """Return the forecast locations of a zone."""
         data = await self._get(f"geo/regions/{REGION_ID}/zones/{zone_id}/locations")
         return [Location(zone_id, entry["regionZoneLocationId"]) for entry in data]
 
     async def async_get_all_locations(self) -> list[Location]:
-        """Return the forecast locations of every zone, without official names."""
+        """Return the forecast locations of every zone."""
         zones = await self.async_get_zones()
         per_zone = await asyncio.gather(*(self.async_get_locations(z) for z in zones))
         return [location for locations in per_zone for location in locations]
-
-    async def async_get_location(self, zone_id: str, location_id: str) -> Location:
-        """Return a forecast location with its official name."""
-        data = await self._get(
-            f"geo/regions/{REGION_ID}/zones/{zone_id}/locations/{location_id}"
-        )
-        return Location(zone_id, location_id, _by_lang(data.get("nameByLang")))
 
     def _forecast_path(self, location: Location, kind: str, issued: date) -> str:
         return (

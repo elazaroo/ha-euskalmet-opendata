@@ -27,7 +27,6 @@ from .api import (
 from .const import (
     CONF_ALERT_ZONE,
     CONF_LOCATION_ID,
-    CONF_LOCATION_NAME,
     CONF_PRIVATE_KEY,
     CONF_STATION_ID,
     CONF_ZONE_ID,
@@ -135,11 +134,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
         ) from err
 
     station_coordinator = EuskalmetStationCoordinator(hass, entry, client, station)
-    location = Location(
-        entry.options[CONF_ZONE_ID],
-        entry.options[CONF_LOCATION_ID],
-        entry.options.get(CONF_LOCATION_NAME),
-    )
+    location = Location(entry.options[CONF_ZONE_ID], entry.options[CONF_LOCATION_ID])
     forecast_coordinator = EuskalmetForecastCoordinator(hass, entry, client, location)
     alert_coordinator = EuskalmetAlertCoordinator(
         hass, entry, client, entry.options[CONF_ALERT_ZONE]

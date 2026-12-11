@@ -443,7 +443,7 @@ async def test_readings_keep_first_sensor(
 async def test_locations(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
-    """Locations are listed per zone and named on request."""
+    """Locations are listed per zone and named after their identifier."""
     zones = f"{BASE}/geo/regions/basque_country/zones"
     _reply(mock_api, zones, load_fixture("zones.json"))
     for zone in load_fixture("zones.json"):
@@ -453,11 +453,6 @@ async def test_locations(
             else []
         )
         _reply(mock_api, f"{zones}/{zone['regionZoneId']}/locations", payload)
-    _reply(
-        mock_api,
-        f"{zones}/great_bilbao/locations/bilbao",
-        load_fixture("location_bilbao.json"),
-    )
 
     locations = await client.async_get_all_locations()
     assert [location.location_id for location in locations] == [
@@ -470,8 +465,6 @@ async def test_locations(
         "sestao",
     ]
     assert locations[0].display_name == "Barakaldo"
-    named = await client.async_get_location("great_bilbao", "bilbao")
-    assert named.display_name == "Bilbao"
     assert Location("x", "vitoria_gasteiz").display_name == "Vitoria Gasteiz"
 
 

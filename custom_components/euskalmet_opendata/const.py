@@ -18,7 +18,6 @@ CONF_STATION_ID: Final = "station_id"
 CONF_LOCATION: Final = "location"
 CONF_ZONE_ID: Final = "zone_id"
 CONF_LOCATION_ID: Final = "location_id"
-CONF_LOCATION_NAME: Final = "location_name"
 CONF_ALERT_ZONE: Final = "alert_zone"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 
