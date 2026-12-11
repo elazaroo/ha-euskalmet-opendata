@@ -35,7 +35,6 @@ dist/
 
 # Logs and local output
 *.log
-probe-output*
 
 # Editors and OS
 .idea/

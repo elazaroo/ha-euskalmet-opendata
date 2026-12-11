@@ -170,13 +170,4 @@ pre-commit install
 pytest
 ```
 
-`scripts/probe.py` scriptak APIa kontsultatzen du erantzunak egiaztatzeko (bere irteera ez da biltegira igo behar):
-
-```bash
-export EUSKALMET_TEST_LAT=43.2630 EUSKALMET_TEST_LON=-2.9350
-python scripts/probe.py --sandbox --date 2022-09-26
-```
-
-*Sandbox* zerbitzariak gakorik gabe erantzuten du, baina datu zaharrekin. Ekoizpenerako, esportatu `EUSKALMET_PRIVATE_KEY` eta kendu `--sandbox`.
-
 Akatsak eta proposamenak [issue-etan](https://github.com/elazaroo/ha-euskalmet-opendata/issues) jakinarazi.

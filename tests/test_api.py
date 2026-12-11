@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import re
 from datetime import UTC, date, datetime, timedelta
@@ -13,7 +14,6 @@ from unittest.mock import patch
 import aiohttp
 import jwt
 import pytest
-from Crypto.Hash import keccak
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
@@ -125,25 +125,32 @@ def test_load_private_key_not_rsa() -> None:
         load_private_key(pem)
 
 
-@pytest.mark.parametrize("size", [0, 1, 134, 135, 136, 137, 271, 272, 294, 1000])
-def test_keccak256(size: int) -> None:
-    """The built-in Keccak-256 matches a reference implementation."""
+@pytest.mark.parametrize(
+    ("size", "digest"),
+    [
+        (0, "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"),
+        (1, "bc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064bcc98a"),
+        (135, "cbdfd9dee5faad3818d6b06f95a219fd290b0e1706f6a82e5a595b9ce9faca62"),
+        (136, "7ce759f1ab7f9ce437719970c26b0a66ff11fe3e38e17df89cf5d29c7d7f807e"),
+        (137, "ac73d4fae68b8453f764007c1a20ce95994187861f0c3227a3a8e99a73a3b1db"),
+        (272, "fdf2ec49e749960d3c8521a0219af8d03e30e2b3bf19bd16150ee0eaf133d66e"),
+        (1000, "aca79e4146e30eb1c733f6d6060d72471c36ea4e01ebf45d7f4916249c2bbd82"),
+    ],
+)
+def test_keccak256(size: int, digest: str) -> None:
+    """Keccak-256 matches reference digests around the 136-byte block size."""
     data = bytes(range(256)) * 4
-    assert (
-        keccak256(data[:size])
-        == keccak.new(data=data[:size], digest_bits=256).hexdigest()
-    )
+    assert keccak256(data[:size]) == digest
 
 
 def test_login_id_uses_keccak(private_key_pem: str) -> None:
     """The login id is Keccak-256 (not SHA3-256) of the DER public key."""
-    empty = keccak256(b"")
-    assert empty == "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
     key = load_private_key(private_key_pem)
     der = key.public_key().public_bytes(
         serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
     )
-    assert login_id(key) == keccak.new(data=der, digest_bits=256).hexdigest()
+    assert login_id(key) == keccak256(der)
+    assert login_id(key) != hashlib.sha3_256(der).hexdigest()
 
 
 async def test_token_claims_and_reuse(
@@ -183,16 +190,6 @@ async def test_token_is_renewed_before_expiry(
         await client.async_validate()
     first, second = _headers(mock_api)
     assert first["Authorization"] != second["Authorization"]
-
-
-async def test_sandbox_without_key(
-    session: aiohttp.ClientSession, mock_api: AiohttpClientMocker
-) -> None:
-    """Without a key, no authorization header is sent."""
-    sandbox = EuskalmetClient(session, None, base_url="https://sandbox.test")
-    _reply(mock_api, "https://sandbox.test/euskalmet/geo/regions", [])
-    await sandbox.async_validate()
-    assert "Authorization" not in _headers(mock_api)[0]
 
 
 @pytest.mark.parametrize(

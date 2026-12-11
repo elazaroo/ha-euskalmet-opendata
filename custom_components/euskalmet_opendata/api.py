@@ -36,7 +36,6 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 
 PRODUCTION_URL: Final = "https://api.euskadi.eus"
-SANDBOX_URL: Final = "https://api.sandbox.euskadi.eus"
 
 REGION_ID: Final = "basque_country"
 ALERT_ZONES: Final = (
@@ -77,6 +76,7 @@ _LAST_SLOT: Final = timedelta(minutes=10)
 
 _AUDIENCE: Final = "met01.apikey"
 _JWT_VERSION: Final = "1.0.0"
+_ISSUER: Final = "ha-euskalmet-opendata"
 _PEM_LABEL: Final = "PRIVATE" + " KEY"  # split so secret scanners skip the template
 _PEM_ARMOR = re.compile(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", re.DOTALL)
 _RANGE_START = re.compile(r"\[(\d{2}):(\d{2})")
@@ -483,21 +483,12 @@ class EuskalmetClient:
     def __init__(
         self,
         session: aiohttp.ClientSession,
-        private_key: str | None,
-        *,
-        base_url: str = PRODUCTION_URL,
-        issuer: str = "ha-euskalmet-opendata",
+        private_key: str,
     ) -> None:
-        """Initialize the client.
-
-        ``private_key`` may be ``None`` only for the sandbox server, which
-        answers unauthenticated requests.
-        """
+        """Initialize the client."""
         self._session = session
-        self._base_url = base_url.rstrip("/")
-        self._issuer = issuer
-        self._key = load_private_key(private_key) if private_key else None
-        self._login_id = login_id(self._key) if self._key else None
+        self._key = load_private_key(private_key)
+        self._login_id = login_id(self._key)
         self._token: str | None = None
         self._token_expiry = 0.0
         self._semaphore = asyncio.Semaphore(MAX_PARALLEL_REQUESTS)
@@ -507,10 +498,8 @@ class EuskalmetClient:
         self._issued: dict[str, Any] = {}
         self._issued_today: date | None = None
 
-    def _bearer_token(self) -> str | None:
+    def _bearer_token(self) -> str:
         """Return a valid JWT, signing a new one when it is about to expire."""
-        if self._key is None:
-            return None
         now = time.time()
         if self._token is None or now >= self._token_expiry:
             issued = int(now - CLOCK_SKEW.total_seconds())
@@ -518,7 +507,7 @@ class EuskalmetClient:
             self._token = jwt.encode(
                 {
                     "aud": _AUDIENCE,
-                    "iss": self._issuer,
+                    "iss": _ISSUER,
                     "version": _JWT_VERSION,
                     "iat": issued,
                     "exp": expiry,
@@ -536,9 +525,9 @@ class EuskalmetClient:
         Only the Euskalmet service needs the key; it is not sent to others.
         """
         headers = {"Accept": "application/json"}
-        if service == "euskalmet" and (token := self._bearer_token()):
-            headers["Authorization"] = f"Bearer {token}"
-        url = f"{self._base_url}/{service}/{path.lstrip('/')}"
+        if service == "euskalmet":
+            headers["Authorization"] = f"Bearer {self._bearer_token()}"
+        url = f"{PRODUCTION_URL}/{service}/{path.lstrip('/')}"
         try:
             async with (
                 self._semaphore,
