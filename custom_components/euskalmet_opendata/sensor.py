@@ -647,9 +647,10 @@ class EuskalmetTideSensor(EuskalmetOnDemandSensor[EuskalmetCoastCoordinator]):
         )
 
     async def async_added_to_hass(self) -> None:
-        """Stop waiting for the next tide when the entity is removed."""
+        """Wait for the next tide, and stop waiting when the entity is removed."""
         await super().async_added_to_hass()
         self.async_on_remove(self._cancel)
+        self._schedule()
 
     @callback
     def _cancel(self) -> None:
