@@ -725,12 +725,17 @@ class EuskalmetClient:
     async def async_get_hourly_forecast(
         self, location: Location, now: datetime | None = None, days: int = 2
     ) -> list[HourlyForecast]:
-        """Return the hourly forecast of a location from the current hour on."""
+        """Return the hourly forecast of a location from the current hour on.
+
+        Each document holds the hours of a UTC day, so right after local
+        midnight the current hour is in the document of the previous UTC day.
+        """
         current = (now or datetime.now(UTC)).astimezone(UTC)
         today = current.astimezone(LOCAL_TZ).date()
+        first = current.date()
         forecasts: list[HourlyForecast] = []
-        for offset in range(days):
-            target = today + timedelta(days=offset)
+        for offset in range((today - first).days + days):
+            target = first + timedelta(days=offset)
             data = await self._get_forecast(location, "trends/measures", target, today)
             if data:
                 forecasts.extend(_parse_hourly(target, data))

@@ -545,6 +545,23 @@ async def test_hourly_forecast(
     assert first.description == "Muy nuboso"
 
 
+async def test_hourly_forecast_after_local_midnight(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Right after local midnight the current hour comes from the UTC day before."""
+    for day in ("20261210", "20261211", "20261212"):
+        _reply(
+            mock_api,
+            f"{FORECAST}/trends/measures/at/2026/12/11/for/{day}",
+            load_fixture("forecast_hourly_today.json"),
+        )
+    # 00:30 local time on 11 December is 23:30 UTC on 10 December.
+    now = datetime(2026, 12, 10, 23, 30, tzinfo=UTC)
+    hours = await client.async_get_hourly_forecast(BILBAO, now)
+    assert hours[0].time == datetime(2026, 12, 10, 23, 0, tzinfo=UTC)
+    assert mock_api.call_count == 3
+
+
 async def test_alerts(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
     """Warnings of a zone are fetched for every listed day."""
     zone = f"{BASE}/alerts/zones/SEA/forecast/at/2026/12/10"
