@@ -506,6 +506,9 @@ class EuskalmetClient:
         self._semaphore = asyncio.Semaphore(MAX_PARALLEL_REQUESTS)
         self._complete_days: dict[str, tuple[date, StationReadings]] = {}
         self._tides: dict[tuple[str, date], list[Tide]] = {}
+        # Documents issued before today, which no longer change.
+        self._issued: dict[str, Any] = {}
+        self._issued_today: date | None = None
 
     def _bearer_token(self) -> str | None:
         """Return a valid JWT, signing a new one when it is about to expire."""
@@ -584,6 +587,21 @@ class EuskalmetClient:
             raise EuskalmetRateLimitError(msg, retry_after)
         msg = f"Unexpected status {status} requesting {path}"
         raise EuskalmetConnectionError(msg)
+
+    async def _get_issued(self, path: str, issued: date, today: date) -> Any:
+        """Return a document issued on a day, kept once that day is over.
+
+        Until the documents of the day are published, those of the day
+        before are used, so keeping them avoids requesting them again.
+        """
+        if issued >= today:
+            return await self._get(path)
+        if self._issued_today != today:
+            self._issued = {}
+            self._issued_today = today
+        if path not in self._issued:
+            self._issued[path] = await self._get(path)
+        return self._issued[path]
 
     async def async_validate(self) -> None:
         """Check that the credentials are accepted by the API."""
@@ -693,7 +711,7 @@ class EuskalmetClient:
         for issued in (today, today - timedelta(days=1)):
             path = f"{self._forecast_path(location, kind, issued)}/for/{target:%Y%m%d}"
             try:
-                return await self._get(path)
+                return await self._get_issued(path, issued, today)
             except EuskalmetNotFoundError:
                 continue
         return None
@@ -757,8 +775,10 @@ class EuskalmetClient:
         today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
         for issued in (today, today - timedelta(days=1)):
             try:
-                keys = await self._get(
-                    f"alerts/zones/{zone_id}/forecast/at/{issued:%Y/%m/%d}"
+                keys = await self._get_issued(
+                    f"alerts/zones/{zone_id}/forecast/at/{issued:%Y/%m/%d}",
+                    issued,
+                    today,
                 )
             except EuskalmetNotFoundError:
                 continue
@@ -777,7 +797,9 @@ class EuskalmetClient:
             if day < today:
                 continue
             try:
-                data = await self._get(key.removeprefix("euskalmet/"))
+                data = await self._get_issued(
+                    key.removeprefix("euskalmet/"), issued, today
+                )
             except EuskalmetNotFoundError:
                 continue
             alerts.append(_parse_alert(zone_id, day, data))
@@ -810,8 +832,10 @@ class EuskalmetClient:
         today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
         for issued in (today, today - timedelta(days=1)):
             try:
-                data = await self._get(
-                    f"ocean/forecast/at/{issued:%Y/%m/%d}/for/{today:%Y%m%d}"
+                data = await self._get_issued(
+                    f"ocean/forecast/at/{issued:%Y/%m/%d}/for/{today:%Y%m%d}",
+                    issued,
+                    today,
                 )
             except EuskalmetNotFoundError:
                 continue

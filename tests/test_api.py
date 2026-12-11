@@ -6,7 +6,7 @@ import asyncio
 import base64
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -499,7 +499,7 @@ async def test_daily_forecast(
 async def test_daily_forecast_uses_yesterday_issue(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
-    """Before today's forecast is published, yesterday's issue is used."""
+    """Before today's forecast is published, yesterday's issue is used and kept."""
     _reply(mock_api, f"{FORECAST}/trends/at/2026/12/10/for/20261210", {}, status=404)
     _reply(
         mock_api,
@@ -507,6 +507,14 @@ async def test_daily_forecast_uses_yesterday_issue(
         load_fixture("forecast_trends.json"),
     )
     assert len(await client.async_get_daily_forecast(BILBAO, NOW)) == 7
+    assert len(await client.async_get_daily_forecast(BILBAO, NOW)) == 7
+    # Today's issue is asked for again; yesterday's no longer changes.
+    assert mock_api.call_count == 3
+    # On the next day the kept documents are dropped.
+    next_day = NOW + timedelta(days=1)
+    _reply(mock_api, f"{FORECAST}/trends/at/2026/12/11/for/20261211", {}, status=404)
+    _reply(mock_api, f"{FORECAST}/trends/at/2026/12/10/for/20261211", {}, status=404)
+    assert await client.async_get_daily_forecast(BILBAO, next_day) == []
 
 
 async def test_daily_forecast_unavailable(
@@ -613,9 +621,11 @@ async def test_alerts_issued_yesterday(
     _reply(mock_api, f"{zone}/for/20261210", load_fixture("alert_sea.json"))
 
     alerts = await client.async_get_alerts("SEA", NOW)
+    assert await client.async_get_alerts("SEA", NOW) == alerts
 
     assert [alert.day for alert in alerts] == [date(2026, 12, 10)]
-    assert mock_api.call_count == 3
+    # The second time only today's list is asked for again.
+    assert mock_api.call_count == 4
 
 
 async def test_incomplete_payloads(
