@@ -33,6 +33,7 @@ from custom_components.euskalmet_opendata.api import (
     RadarFrame,
     SeaForecast,
     Tide,
+    keccak256,
     load_private_key,
     login_id,
 )
@@ -124,9 +125,19 @@ def test_load_private_key_not_rsa() -> None:
         load_private_key(pem)
 
 
+@pytest.mark.parametrize("size", [0, 1, 134, 135, 136, 137, 271, 272, 294, 1000])
+def test_keccak256(size: int) -> None:
+    """The built-in Keccak-256 matches a reference implementation."""
+    data = bytes(range(256)) * 4
+    assert (
+        keccak256(data[:size])
+        == keccak.new(data=data[:size], digest_bits=256).hexdigest()
+    )
+
+
 def test_login_id_uses_keccak(private_key_pem: str) -> None:
     """The login id is Keccak-256 (not SHA3-256) of the DER public key."""
-    empty = keccak.new(digest_bits=256).hexdigest()
+    empty = keccak256(b"")
     assert empty == "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
     key = load_private_key(private_key_pem)
     der = key.public_key().public_bytes(

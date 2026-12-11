@@ -32,7 +32,6 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 import jwt
-from Crypto.Hash import keccak
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 
@@ -132,12 +131,84 @@ def load_private_key(raw: str) -> RSAPrivateKey:
     return key
 
 
+_KECCAK_ROUNDS: Final = (
+    0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
+    0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
+    0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A,
+    0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
+    0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
+    0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008,
+)  # fmt: skip
+_KECCAK_OFFSETS: Final = (
+    (0, 36, 3, 41, 18),
+    (1, 44, 10, 45, 2),
+    (62, 6, 43, 15, 61),
+    (28, 55, 25, 21, 56),
+    (27, 20, 39, 8, 14),
+)
+_LANE: Final = (1 << 64) - 1
+_KECCAK_RATE: Final = 136
+
+
+def _rotate(lane: int, bits: int) -> int:
+    return ((lane << bits) | (lane >> (64 - bits))) & _LANE if bits else lane
+
+
+def _keccak_permute(state: list[list[int]]) -> list[list[int]]:
+    """Apply the Keccak-f[1600] permutation to a 5 x 5 state of 64-bit lanes."""
+    for constant in _KECCAK_ROUNDS:
+        columns = [
+            state[x][0] ^ state[x][1] ^ state[x][2] ^ state[x][3] ^ state[x][4]
+            for x in range(5)
+        ]
+        state = [
+            [
+                state[x][y] ^ columns[x - 1] ^ _rotate(columns[(x + 1) % 5], 1)
+                for y in range(5)
+            ]
+            for x in range(5)
+        ]
+        moved = [[0] * 5 for _ in range(5)]
+        for x in range(5):
+            for y in range(5):
+                moved[y][(2 * x + 3 * y) % 5] = _rotate(
+                    state[x][y], _KECCAK_OFFSETS[x][y]
+                )
+        state = [
+            [
+                moved[x][y] ^ (~moved[(x + 1) % 5][y] & moved[(x + 2) % 5][y])
+                for y in range(5)
+            ]
+            for x in range(5)
+        ]
+        state[0][0] ^= constant
+    return state
+
+
+def keccak256(data: bytes) -> str:
+    """Return the Keccak-256 digest of data in hex (not SHA3-256: older padding)."""
+    padded = bytearray(data) + b"\x01"
+    padded += bytes(-len(padded) % _KECCAK_RATE)
+    padded[-1] |= 0x80
+    state = [[0] * 5 for _ in range(5)]
+    for start in range(0, len(padded), _KECCAK_RATE):
+        for lane in range(_KECCAK_RATE // 8):
+            offset = start + lane * 8
+            state[lane % 5][lane // 5] ^= int.from_bytes(
+                padded[offset : offset + 8], "little"
+            )
+        state = _keccak_permute(state)
+    return b"".join(
+        state[lane % 5][lane // 5].to_bytes(8, "little") for lane in range(4)
+    ).hex()
+
+
 def login_id(private_key: RSAPrivateKey) -> str:
     """Return the public key fingerprint that identifies the key owner."""
     der = private_key.public_key().public_bytes(
         serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
     )
-    return keccak.new(data=der, digest_bits=256).hexdigest()
+    return keccak256(der)
 
 
 def _by_lang(data: dict[str, Any] | None, lang: str = "SPANISH") -> str | None:
