@@ -259,7 +259,13 @@ async def test_missing_measure_unavailable(
 async def test_sensors_kept_when_silent_at_startup(
     hass: HomeAssistant, entry: MockConfigEntry, mock_client: MagicMock
 ) -> None:
-    """Sensors created before survive a restart while their measure is missing."""
+    """A station silent at startup keeps its sensors; one that lacks a measure not."""
+    mock_client.async_get_latest_readings.return_value = StationReadings("C03A", {})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.zorrotza_temperature").state == STATE_UNAVAILABLE
+    assert hass.states.get("sensor.zorrotza_dew_point").state == STATE_UNAVAILABLE
+
     measurements = dict(READINGS.measurements)
     del measurements["measuresForAir/temperature"]
     mock_client.async_get_latest_readings.return_value = StationReadings(
@@ -267,8 +273,9 @@ async def test_sensors_kept_when_silent_at_startup(
     )
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.zorrotza_temperature").state == STATE_UNAVAILABLE
-    assert hass.states.get("sensor.zorrotza_dew_point").state == STATE_UNAVAILABLE
+    # No longer provided, so it can be removed from the user interface.
+    assert hass.states.get("sensor.zorrotza_temperature").attributes["restored"]
+    assert hass.states.get("sensor.zorrotza_humidity").state == "100.0"
 
     mock_client.async_get_latest_readings.return_value = READINGS
     assert await hass.config_entries.async_reload(entry.entry_id)
