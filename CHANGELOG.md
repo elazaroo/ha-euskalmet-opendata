@@ -31,6 +31,28 @@ and the project follows [Semantic Versioning](https://semver.org/).
   the day, so the local day can be summarised from midnight.
 - Long warning attributes are no longer stored in the recorder database.
 - Readings, forecast and warnings are downloaded in parallel at startup.
+- The integration no longer installs any package: the Keccak-256 hash of the
+  key is computed by the integration itself.
+- The API key is loaded outside the event loop.
+- The station list preselects the nearest station that is sending readings.
+- A station loads even when its forecast or warnings cannot be fetched yet.
+- Dew point and apparent temperature are rounded to two decimals.
+
+### Fixed
+
+- The options could not be opened, nor diagnostics downloaded, while the
+  entry was waiting to be set up. Diagnostics now include the coast and pollen
+  data.
+- A single refused request, or any refusal from the pollen service, asked for
+  a new key and stopped updates until a reload. The key is now checked first.
+- Missing tide tables, empty days of readings and station lists with failed
+  requests were kept as if complete instead of being requested again.
+- Right after midnight a warning in force disappeared until the day's
+  warnings were issued; the previous day's warnings are now used meanwhile.
+- Sensors of measures that were missing when Home Assistant started were not
+  created until a reload.
+- A station without a position or a response in an unknown charset failed the
+  setup.
 
 ## [0.1.0] - 2026-12-10
 
