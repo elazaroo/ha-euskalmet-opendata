@@ -50,6 +50,7 @@
     },
     "abort": {
       "already_configured": "This station is already configured.",
+      "already_in_progress": "This station is already being set up.",
       "cannot_connect": "Could not connect to the Euskalmet API. Try again later.",
       "invalid_auth": "Euskalmet rejected the key. Check that it is the key you were given and that it is still active.",
       "invalid_key": "The text is not a valid RSA private key.",
