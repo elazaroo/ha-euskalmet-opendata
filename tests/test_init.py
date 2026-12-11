@@ -16,6 +16,7 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetClient,
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
+    EuskalmetNotFoundError,
     StationReadings,
 )
 from custom_components.euskalmet_opendata.const import DOMAIN
@@ -70,13 +71,12 @@ async def test_setup_auth_failed(
 
 
 @pytest.mark.parametrize("check", [None, EuskalmetConnectionError("down")])
+@pytest.mark.parametrize("method", ["async_get_station", "async_get_latest_readings"])
 async def test_single_refusal_keeps_key(
-    hass: HomeAssistant, mock_client: MagicMock, check: Exception | None
+    hass: HomeAssistant, mock_client: MagicMock, method: str, check: Exception | None
 ) -> None:
     """A refused request is retried unless the key itself is refused."""
-    mock_client.async_get_latest_readings.side_effect = EuskalmetAuthenticationError(
-        "denied"
-    )
+    getattr(mock_client, method).side_effect = EuskalmetAuthenticationError("denied")
     mock_client.async_validate.side_effect = check
     entry = make_entry()
     entry.add_to_hass(hass)
@@ -85,6 +85,20 @@ async def test_single_refusal_keeps_key(
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert not hass.config_entries.flow.async_progress()
     mock_client.async_validate.assert_awaited_once()
+
+
+async def test_station_withdrawn(hass: HomeAssistant, mock_client: MagicMock) -> None:
+    """A station that no longer exists raises the repair issue and is retried."""
+    mock_client.async_get_station.side_effect = EuskalmetNotFoundError("gone")
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    issue = ir.async_get(hass).async_get_issue(
+        DOMAIN, f"station_not_reporting_{entry.entry_id}"
+    )
+    assert issue.translation_placeholders == {"station": entry.title}
 
 
 async def test_optional_data_does_not_block_setup(
