@@ -30,6 +30,8 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetRateLimitError,
     Location,
     RadarFrame,
+    SeaForecast,
+    Tide,
     load_private_key,
     login_id,
 )
@@ -687,3 +689,82 @@ async def test_radar_frame_missing(
     _reply(mock_api, f"{base}/2026/12/10", _radar_day(("06:00", "not base64!")))
     _reply(mock_api, f"{base}/2026/12/09", {"code": 404}, status=404)
     assert await client.async_get_radar_frame(NOW) is None
+
+
+SEA = {
+    "at": "2026-12-10T06:50:23Z",
+    "forecastTextByLang": {"SPANISH": "Marejadilla.", "BASQUE": "Itsaskirria."},
+    "waterTemperature": {"value": 15.0, "unit": "CELSIUS_DEGREE"},
+    "visibility": {
+        "min": 4.0,
+        "max": 10.0,
+        "descriptionByLang": {"SPANISH": "Entre 4 y 10 km", "BASQUE": "[eu] -"},
+    },
+    "waveHeight": 1.5,
+}
+
+
+async def test_sea_forecast(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Today's forecast for the coast is used when it has been issued."""
+    _reply(mock_api, f"{BASE}/ocean/forecast/at/2026/12/10/for/20261210", SEA)
+    assert await client.async_get_sea_forecast(NOW) == SeaForecast(
+        wave_height=1.5,
+        water_temperature=15.0,
+        description="Marejadilla.",
+        description_eu="Itsaskirria.",
+        visibility="Entre 4 y 10 km",
+        visibility_eu=None,
+    )
+
+
+async def test_sea_forecast_issued_yesterday(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Before today's issue, yesterday's forecast for today is used."""
+    base = f"{BASE}/ocean/forecast/at"
+    _reply(mock_api, f"{base}/2026/12/10/for/20261210", {"code": 404}, status=404)
+    _reply(mock_api, f"{base}/2026/12/09/for/20261210", {"waveHeight": 2})
+    sea = await client.async_get_sea_forecast(NOW)
+    assert sea == SeaForecast(2, None, None, None, None, None)
+
+
+async def test_sea_forecast_missing(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Without any forecast for today, none is returned."""
+    base = f"{BASE}/ocean/forecast/at"
+    _reply(mock_api, f"{base}/2026/12/10/for/20261210", {"code": 404}, status=404)
+    _reply(mock_api, f"{base}/2026/12/09/for/20261210", {"code": 404}, status=404)
+    assert await client.async_get_sea_forecast(NOW) is None
+
+
+async def test_tides(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
+    """Tides of today and tomorrow are parsed as UTC and fetched once a day."""
+    base = f"{BASE}/astro/tides/regions/basque_country/zones/donostialdea"
+    _reply(
+        mock_api,
+        f"{base}/locations/pasaia/reports/for/2026/12/10",
+        {
+            "tides": [
+                {"phase": "LOW_TIDE", "time": "10:47:00", "high": 1.07},
+                {"phase": "HIGH_TIDE", "time": "04:35:00", "high": 4.05},
+                {"phase": "HIGH_TIDE", "time": "bad", "high": 1},
+                {"phase": "LOW_TIDE"},
+            ]
+        },
+    )
+    _reply(
+        mock_api,
+        f"{base}/locations/pasaia/reports/for/2026/12/11",
+        {"code": 404},
+        status=404,
+    )
+    expected = [
+        Tide(datetime(2026, 12, 10, 4, 35, tzinfo=UTC), high=True, height=4.05),
+        Tide(datetime(2026, 12, 10, 10, 47, tzinfo=UTC), high=False, height=1.07),
+    ]
+    assert await client.async_get_tides("pasaia", NOW) == expected
+    assert await client.async_get_tides("pasaia", NOW) == expected
+    assert mock_api.call_count == 2
