@@ -9,6 +9,8 @@ import pytest
 from homeassistant.components.weather import (
     ATTR_CONDITION_CLEAR_NIGHT,
     ATTR_CONDITION_CLOUDY,
+    ATTR_WEATHER_APPARENT_TEMPERATURE,
+    ATTR_WEATHER_DEW_POINT,
     ATTR_WEATHER_HUMIDITY,
     ATTR_WEATHER_PRESSURE,
     ATTR_WEATHER_TEMPERATURE,
@@ -85,6 +87,8 @@ async def test_current_weather(hass: HomeAssistant) -> None:
     assert state.attributes[ATTR_WEATHER_HUMIDITY] == 100
     assert state.attributes[ATTR_WEATHER_PRESSURE] == 1030.0
     assert state.attributes[ATTR_WEATHER_WIND_BEARING] == 135.0
+    assert state.attributes[ATTR_WEATHER_DEW_POINT] == 8.4
+    assert state.attributes[ATTR_WEATHER_APPARENT_TEMPERATURE] == 5.7
     assert state.attributes[ATTR_ATTRIBUTION] == ATTRIBUTION
 
 
@@ -194,6 +198,8 @@ async def test_station_updates(
     await hass.async_block_till_done()
     state = hass.states.get(ENTITY_ID)
     assert ATTR_WEATHER_TEMPERATURE not in state.attributes
+    assert ATTR_WEATHER_DEW_POINT not in state.attributes
+    assert ATTR_WEATHER_APPARENT_TEMPERATURE not in state.attributes
 
 
 @pytest.mark.usefixtures("entry")

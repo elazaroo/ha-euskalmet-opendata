@@ -182,8 +182,59 @@
       "wind_direction_deviation": {
         "name": "Haizearen norabidearen desbideratzea"
       },
+      "dew_point": {
+        "name": "Ihintz-puntua"
+      },
+      "apparent_temperature": {
+        "name": "Sentsazio termikoa"
+      },
+      "precipitation_today": {
+        "name": "Gaurko prezipitazioa"
+      },
+      "temperature_min_today": {
+        "name": "Gaurko tenperatura minimoa",
+        "state_attributes": {
+          "time": {
+            "name": "Ordua"
+          }
+        }
+      },
+      "temperature_max_today": {
+        "name": "Gaurko tenperatura maximoa",
+        "state_attributes": {
+          "time": {
+            "name": "Ordua"
+          }
+        }
+      },
+      "wind_gust_max_today": {
+        "name": "Gaurko haize-bolada maximoa",
+        "state_attributes": {
+          "time": {
+            "name": "Ordua"
+          }
+        }
+      },
       "last_reading": {
         "name": "Azken irakurketa"
+      },
+      "warning_level": {
+        "name": "Abisu-maila",
+        "state": {
+          "none": "Abisurik ez",
+          "yellow": "Horia",
+          "orange": "Laranja",
+          "red": "Gorria"
+        }
+      },
+      "warning_level_tomorrow": {
+        "name": "Biharko abisu-maila",
+        "state": {
+          "none": "Abisurik ez",
+          "yellow": "Horia",
+          "orange": "Laranja",
+          "red": "Gorria"
+        }
       }
     }
   }

@@ -22,9 +22,19 @@ from homeassistant.util import dt as dt_util
 
 from .api import LOCAL_TZ
 from .condition import condition_for
-from .const import ATTRIBUTION, STALE_AFTER
+from .const import (
+    ATTRIBUTION,
+    MEASURE_HUMIDITY,
+    MEASURE_PRESSURE,
+    MEASURE_TEMPERATURE,
+    MEASURE_WIND_DIRECTION,
+    MEASURE_WIND_GUST,
+    MEASURE_WIND_SPEED,
+    STALE_AFTER,
+)
 from .coordinator import EuskalmetForecastCoordinator, EuskalmetStationCoordinator
 from .entity import station_device_info
+from .meteo import apparent_temperature, dew_point
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -135,33 +145,52 @@ class EuskalmetWeather(
     @property
     def native_temperature(self) -> float | None:
         """Return the temperature measured by the station."""
-        return self._reading("measuresForAir/temperature")
+        return self._reading(MEASURE_TEMPERATURE)
 
     @property
     def humidity(self) -> float | None:
         """Return the humidity measured by the station."""
-        value = self._reading("measuresForAir/humidity")
+        value = self._reading(MEASURE_HUMIDITY)
         return None if value is None else min(value, 100.0)
+
+    @property
+    def native_dew_point(self) -> float | None:
+        """Return the dew point computed from the station readings."""
+        temperature = self._reading(MEASURE_TEMPERATURE)
+        humidity = self._reading(MEASURE_HUMIDITY)
+        if temperature is None or humidity is None:
+            return None
+        return dew_point(temperature, humidity)
+
+    @property
+    def native_apparent_temperature(self) -> float | None:
+        """Return the apparent temperature computed from the station readings."""
+        temperature = self._reading(MEASURE_TEMPERATURE)
+        humidity = self._reading(MEASURE_HUMIDITY)
+        wind_speed = self._reading(MEASURE_WIND_SPEED)
+        if temperature is None or humidity is None or wind_speed is None:
+            return None
+        return apparent_temperature(temperature, humidity, wind_speed)
 
     @property
     def native_pressure(self) -> float | None:
         """Return the pressure measured by the station."""
-        return self._reading("measuresForAtmosphere/pressure")
+        return self._reading(MEASURE_PRESSURE)
 
     @property
     def native_wind_speed(self) -> float | None:
         """Return the mean wind speed measured by the station."""
-        return self._reading("measuresForWind/mean_speed")
+        return self._reading(MEASURE_WIND_SPEED)
 
     @property
     def native_wind_gust_speed(self) -> float | None:
         """Return the wind gust measured by the station."""
-        return self._reading("measuresForWind/max_speed")
+        return self._reading(MEASURE_WIND_GUST)
 
     @property
     def wind_bearing(self) -> float | None:
         """Return the wind direction measured by the station."""
-        return self._reading("measuresForWind/mean_direction")
+        return self._reading(MEASURE_WIND_DIRECTION)
 
     @callback
     def _async_forecast_daily(self) -> list[Forecast] | None:

@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Today's precipitation total, minimum and maximum temperature and maximum
+  wind gust, counted from local midnight, with the time of each extreme. They
+  are computed from the readings already downloaded.
+- Dew point and apparent temperature sensors, also shown by the weather entity.
+- Warning level sensors for today and tomorrow.
+
+### Changed
+
+- The previous day of readings is downloaded once it is complete and kept for
+  the day, so the local day can be summarised from midnight.
+- Long warning attributes are no longer stored in the recorder database.
+
 ## [0.1.0] - 2026-12-10
 
 First release.

@@ -13,9 +13,12 @@ Each configured station is a device with:
 | Entity | Description |
 |---|---|
 | Sensors | One per measure the station reports: temperature, humidity, pressure, solar irradiance, precipitation in the last 10 minutes, wind speed, gust and direction. Wind deviation sensors are disabled by default. |
+| Today's summary | Precipitation total, minimum and maximum temperature and maximum wind gust since local midnight, with the time of each extreme. |
+| Derived | Dew point and apparent temperature, computed from temperature, humidity and wind. |
 | Last reading | Time of the latest reading (diagnostic). |
 | `weather` | Current condition from the forecast, values measured by the station, and daily and hourly forecasts. |
 | Weather warning | Binary sensor that is on while a yellow, orange or red warning applies today in the chosen zone. |
+| Warning level | Level for today and tomorrow: `none`, `yellow`, `orange` or `red`. |
 
 Every entity carries the attribution *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
 
@@ -124,7 +127,7 @@ actions:
 ## Limitations
 
 - Euskalmet publishes readings about 10-15 minutes late.
-- Precipitation covers the last 10 minutes; there is no daily total.
+- Today's summary is computed from the station readings: if the station stops sending data for a while, the total can fall short.
 - Some listed stations send no data or do not measure every quantity.
 - Euskalmet does not publish a complete weather symbol table: known symbols map directly and the rest are classified from their description. A symbol without a clear match leaves the state unknown.
 - Warning texts exist only in Spanish and Basque.

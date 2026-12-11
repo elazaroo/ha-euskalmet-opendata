@@ -13,9 +13,12 @@ Cada estación configurada aparece como un dispositivo con:
 | Entidad | Descripción |
 |---|---|
 | Sensores | Una por cada medida que da la estación: temperatura, humedad, presión, irradiancia solar, precipitación de los últimos 10 minutos, velocidad, racha y dirección del viento. Las desviaciones del viento están desactivadas por defecto. |
+| Resumen de hoy | Precipitación acumulada, temperatura mínima y máxima y racha máxima desde la medianoche (hora local), con la hora de cada extremo. |
+| Calculados | Punto de rocío y sensación térmica, a partir de temperatura, humedad y viento. |
 | Última lectura | Hora de la lectura más reciente (diagnóstico). |
 | `weather` | Estado actual según la previsión, valores medidos por la estación y previsión diaria y por horas. |
 | Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
+| Nivel de aviso | Nivel de hoy y de mañana: `none`, `yellow`, `orange` o `red`. |
 
 Todas las entidades llevan la atribución *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
 
@@ -106,6 +109,22 @@ card:
     {{ state_attr('binary_sensor.zorrotza_aviso_meteorologico', 'description') }}
 ```
 
+### Notificación si mañana hay aviso naranja o rojo
+
+```yaml
+alias: Aviso de Euskalmet para mañana
+triggers:
+  - trigger: state
+    entity_id: sensor.zorrotza_nivel_de_aviso_manana
+    to:
+      - orange
+      - red
+actions:
+  - action: notify.notify
+    data:
+      message: "Mañana hay aviso {{ states('sensor.zorrotza_nivel_de_aviso_manana') }}"
+```
+
 ### Notificación al activarse un aviso
 
 ```yaml
@@ -124,7 +143,7 @@ actions:
 ## Limitaciones
 
 - Euskalmet publica las lecturas con unos 10-15 minutos de retraso.
-- La precipitación es la de los últimos 10 minutos; no hay acumulado diario.
+- El resumen de hoy se calcula con las lecturas de la estación: si esta deja de enviar datos durante un rato, el acumulado puede quedarse corto.
 - Algunas estaciones del listado no envían datos o no miden todas las magnitudes.
 - Euskalmet no publica una tabla completa de símbolos meteorológicos: los conocidos se traducen directamente y el resto a partir de su descripción. Un símbolo sin equivalencia clara deja el estado como desconocido.
 - Los textos de los avisos solo existen en castellano y euskera.

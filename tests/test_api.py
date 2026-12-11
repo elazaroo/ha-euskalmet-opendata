@@ -291,6 +291,12 @@ async def test_readings_ignore_unmeasured_slots(
         f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10",
         load_fixture("readings_C03A.json"),
     )
+    _reply(
+        mock_api,
+        f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/09",
+        {"code": 404},
+        status=404,
+    )
     readings = await client.async_get_latest_readings("C03A", NOW)
 
     expected_time = datetime(2026, 12, 10, 6, 0, tzinfo=UTC)
@@ -329,6 +335,41 @@ async def test_readings_fall_back_to_yesterday(
         "C03A", datetime(2026, 12, 11, 0, 5, tzinfo=UTC)
     )
     assert readings.time == datetime(2026, 12, 10, 6, 0, tzinfo=UTC)
+
+
+async def test_readings_join_yesterday_once_complete(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Yesterday's readings are joined to today's and fetched once complete."""
+    yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
+    today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
+    _reply(mock_api, yesterday, load_fixture("readings_C03A.json"))
+    _reply(mock_api, today, load_fixture("readings_C03A.json"))
+
+    def calls(url: str) -> int:
+        return sum(1 for call in mock_api.mock_calls if str(call[1]) == url)
+
+    early = datetime(2026, 12, 11, 0, 10, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", early)
+    await client.async_get_latest_readings("C03A", early)
+    assert calls(yesterday) == 2
+
+    later = datetime(2026, 12, 11, 6, 33, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", later)
+    readings = await client.async_get_latest_readings("C03A", later)
+    assert calls(yesterday) == 3
+    assert calls(today) == 4
+
+    assert readings.time == datetime(2026, 12, 11, 6, 0, tzinfo=UTC)
+    temperature = readings.series["measuresForAir/temperature"]
+    assert temperature[0][0] == datetime(2026, 12, 10, 0, 0, tzinfo=UTC)
+    assert temperature[-1][0] == datetime(2026, 12, 11, 6, 0, tzinfo=UTC)
+    assert len(temperature) == 2 * 37
+    since = readings.since(
+        "measuresForAir/temperature", datetime(2026, 12, 11, 5, 0, tzinfo=UTC)
+    )
+    assert [point[0].hour for point in since] == [5] * 6 + [6]
+    assert readings.since("measuresForWind/unknown", early) == ()
 
 
 async def test_readings_empty(

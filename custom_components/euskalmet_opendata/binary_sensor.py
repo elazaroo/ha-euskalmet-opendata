@@ -55,6 +55,9 @@ class EuskalmetWarningSensor(
 ):
     """On while a yellow, orange or red warning applies today."""
 
+    # Long texts that would only bloat the recorder database.
+    _unrecorded_attributes = frozenset({"description", "upcoming"})
+
     def __init__(
         self,
         coordinator: EuskalmetAlertCoordinator,

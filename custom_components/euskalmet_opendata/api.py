@@ -21,7 +21,7 @@ import asyncio
 import json
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from http import HTTPStatus
 from typing import Any, Final
@@ -53,6 +53,8 @@ REQUEST_TIMEOUT: Final = 30
 MAX_PARALLEL_REQUESTS: Final = 4
 TOKEN_LIFETIME: Final = timedelta(hours=1)
 TOKEN_REFRESH_MARGIN: Final = timedelta(minutes=5)
+# A day of readings is complete once its last slot has been published.
+DAY_COMPLETE_AFTER: Final = timedelta(minutes=30)
 
 _AUDIENCE: Final = "met01.apikey"
 _JWT_VERSION: Final = "1.0.0"
@@ -202,17 +204,37 @@ class Measurement:
         return f"{self.measure_type}/{self.measure_id}"
 
 
+type Series = tuple[tuple[datetime, float], ...]
+
+
 @dataclass(frozen=True, slots=True)
 class StationReadings:
-    """The latest measured values of a station."""
+    """The latest measured values of a station and the series they belong to."""
 
     station_id: str
     measurements: dict[str, Measurement]
+    series: dict[str, Series] = field(default_factory=dict)
 
     @property
     def time(self) -> datetime | None:
         """Return the time of the most recent measurement."""
         return max((m.time for m in self.measurements.values()), default=None)
+
+    def since(self, key: str, start: datetime) -> Series:
+        """Return the values of a measure from a point in time on."""
+        return tuple(point for point in self.series.get(key, ()) if point[0] >= start)
+
+    def merge(self, newer: StationReadings) -> StationReadings:
+        """Append newer readings of the same station to these ones."""
+        series = dict(self.series)
+        for key, points in newer.series.items():
+            last = series[key][-1][0] if series.get(key) else None
+            series[key] = series.get(key, ()) + tuple(
+                point for point in points if last is None or point[0] > last
+            )
+        return StationReadings(
+            self.station_id, self.measurements | newer.measurements, series
+        )
 
     @classmethod
     def from_api(
@@ -235,7 +257,7 @@ class StationReadings:
                 if value is not None
                 and (start := _range_start(day, slot.get("range", "")))
             ]
-            series.append((item, points))
+            series.append((item, sorted(points)))
 
         measured = [start for _, points in series for start, value in points if value]
         if not measured:
@@ -243,6 +265,7 @@ class StationReadings:
         cutoff = max(measured)
 
         measurements: dict[str, Measurement] = {}
+        kept: dict[str, Series] = {}
         for item, points in series:
             valid = [point for point in points if point[0] <= cutoff]
             if not valid:
@@ -254,8 +277,10 @@ class StationReadings:
                 value=valid[-1][1],
                 time=valid[-1][0],
             )
-            measurements.setdefault(measurement.key, measurement)
-        return cls(station_id, measurements)
+            if measurement.key not in measurements:
+                measurements[measurement.key] = measurement
+                kept[measurement.key] = tuple(valid)
+        return cls(station_id, measurements, kept)
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,6 +374,7 @@ class EuskalmetClient:
         self._token: str | None = None
         self._token_expiry = 0.0
         self._semaphore = asyncio.Semaphore(MAX_PARALLEL_REQUESTS)
+        self._complete_days: dict[str, tuple[date, StationReadings]] = {}
 
     def _bearer_token(self) -> str | None:
         """Return a valid JWT, signing a new one when it is about to expire."""
@@ -464,14 +490,23 @@ class EuskalmetClient:
     async def async_get_latest_readings(
         self, station_id: str, now: datetime | None = None
     ) -> StationReadings:
-        """Return the latest values of a station, looking back to yesterday."""
-        today = (now or datetime.now(UTC)).astimezone(UTC).date()
-        readings = await self.async_get_readings(station_id, today)
-        if not readings.measurements:
-            readings = await self.async_get_readings(
-                station_id, today - timedelta(days=1)
-            )
-        return readings
+        """Return the readings of a station from the start of yesterday (UTC).
+
+        Yesterday is needed because the local day starts before the UTC one.
+        Once it is complete it is cached, so it is requested about once a day.
+        """
+        current = (now or datetime.now(UTC)).astimezone(UTC)
+        today = current.date()
+        yesterday = today - timedelta(days=1)
+        cached = self._complete_days.get(station_id)
+        if cached is not None and cached[0] == yesterday:
+            previous = cached[1]
+        else:
+            previous = await self.async_get_readings(station_id, yesterday)
+            midnight = datetime(today.year, today.month, today.day, tzinfo=UTC)
+            if current >= midnight + DAY_COMPLETE_AFTER:
+                self._complete_days[station_id] = (yesterday, previous)
+        return previous.merge(await self.async_get_readings(station_id, today))
 
     async def async_get_zones(self) -> list[str]:
         """Return the forecast zones of the Basque Country."""

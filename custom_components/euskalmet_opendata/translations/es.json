@@ -182,8 +182,59 @@
       "wind_direction_deviation": {
         "name": "Desviación de la dirección del viento"
       },
+      "dew_point": {
+        "name": "Punto de rocío"
+      },
+      "apparent_temperature": {
+        "name": "Sensación térmica"
+      },
+      "precipitation_today": {
+        "name": "Precipitación hoy"
+      },
+      "temperature_min_today": {
+        "name": "Temperatura mínima hoy",
+        "state_attributes": {
+          "time": {
+            "name": "Hora"
+          }
+        }
+      },
+      "temperature_max_today": {
+        "name": "Temperatura máxima hoy",
+        "state_attributes": {
+          "time": {
+            "name": "Hora"
+          }
+        }
+      },
+      "wind_gust_max_today": {
+        "name": "Racha máxima hoy",
+        "state_attributes": {
+          "time": {
+            "name": "Hora"
+          }
+        }
+      },
       "last_reading": {
         "name": "Última lectura"
+      },
+      "warning_level": {
+        "name": "Nivel de aviso",
+        "state": {
+          "none": "Sin aviso",
+          "yellow": "Amarillo",
+          "orange": "Naranja",
+          "red": "Rojo"
+        }
+      },
+      "warning_level_tomorrow": {
+        "name": "Nivel de aviso mañana",
+        "state": {
+          "none": "Sin aviso",
+          "yellow": "Amarillo",
+          "orange": "Naranja",
+          "red": "Rojo"
+        }
       }
     }
   }
