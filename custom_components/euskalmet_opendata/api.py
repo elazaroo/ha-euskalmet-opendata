@@ -561,6 +561,9 @@ class EuskalmetClient:
                 raise EuskalmetConnectionError(msg) from err
         if status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
             msg = f"Authentication failed ({status}): {_error_code(text)}"
+            if service != "euskalmet":
+                # Other services take no key, so a new one would not help.
+                raise EuskalmetConnectionError(msg)
             raise EuskalmetAuthenticationError(msg)
         if status == HTTPStatus.NOT_FOUND:
             msg = f"Not found: {path}"

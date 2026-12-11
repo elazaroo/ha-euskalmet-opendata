@@ -102,6 +102,20 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
     async def _async_fetch(self) -> DataT:
         """Fetch the data from the API."""
 
+    async def _async_key_rejected(self) -> bool:
+        """Return whether the key itself is refused, not just one request.
+
+        A refused key stops the updates until it is replaced, so a single
+        refusal is checked first.
+        """
+        try:
+            await self.client.async_validate()
+        except EuskalmetAuthenticationError:
+            return True
+        except EuskalmetError:
+            return False
+        return False
+
     def _backoff(self) -> float:
         """Return the delay before the next attempt, doubled on each failure."""
         self._failures += 1
@@ -113,9 +127,19 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
         """Fetch the data and translate errors for Home Assistant."""
         try:
             data = await self._async_fetch()
-        except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
+        except EuskalmetInvalidKeyError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_auth"
+            ) from err
+        except EuskalmetAuthenticationError as err:
+            if await self._async_key_rejected():
+                raise ConfigEntryAuthFailed(
+                    translation_domain=DOMAIN, translation_key="invalid_auth"
+                ) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="cannot_connect",
+                retry_after=self._backoff(),
             ) from err
         except EuskalmetRateLimitError as err:
             delay = self._backoff()

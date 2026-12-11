@@ -300,9 +300,9 @@ async def test_update_auth_failed(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """A key rejected during an update starts a reauthentication flow."""
-    mock_client.async_get_latest_readings.side_effect = EuskalmetAuthenticationError(
-        "denied"
-    )
+    error = EuskalmetAuthenticationError("denied")
+    mock_client.async_get_latest_readings.side_effect = error
+    mock_client.async_validate.side_effect = error
     await _tick(hass, freezer)
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]

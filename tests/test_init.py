@@ -59,6 +59,7 @@ async def test_setup_auth_failed(
 ) -> None:
     """A rejected key starts a reauthentication flow."""
     getattr(mock_client, method).side_effect = error
+    mock_client.async_validate.side_effect = error
     entry = make_entry()
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
@@ -66,6 +67,24 @@ async def test_setup_auth_failed(
     assert entry.state is ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
+
+
+@pytest.mark.parametrize("check", [None, EuskalmetConnectionError("down")])
+async def test_single_refusal_keeps_key(
+    hass: HomeAssistant, mock_client: MagicMock, check: Exception | None
+) -> None:
+    """A refused request is retried unless the key itself is refused."""
+    mock_client.async_get_latest_readings.side_effect = EuskalmetAuthenticationError(
+        "denied"
+    )
+    mock_client.async_validate.side_effect = check
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert not hass.config_entries.flow.async_progress()
+    mock_client.async_validate.assert_awaited_once()
 
 
 @pytest.mark.parametrize("method", ["async_get_station", "async_get_latest_readings"])

@@ -825,3 +825,19 @@ async def test_pollen_missing(
     )
     assert await client.async_get_pollen("059", NOW) is None
     assert await client.async_get_pollen("069", NOW) is None
+
+
+async def test_pollen_denied(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """The pollen API takes no key, so a refusal is not a key problem."""
+    _reply(
+        mock_api,
+        f"{PRODUCTION_URL}/pollen-quality/measurements/municipalities/020"
+        "/from/2026-11-10/to/2026-12-10",
+        {},
+        status=403,
+    )
+    with pytest.raises(EuskalmetConnectionError) as err:
+        await client.async_get_pollen("020", NOW)
+    assert not isinstance(err.value, EuskalmetAuthenticationError)
