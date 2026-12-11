@@ -38,6 +38,7 @@ from .coordinator import (
     EuskalmetForecastCoordinator,
     EuskalmetPollenCoordinator,
     EuskalmetStationCoordinator,
+    ForecastData,
     not_reporting_issue_id,
 )
 
@@ -128,8 +129,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
     )
     await asyncio.gather(
         station_coordinator.async_config_entry_first_refresh(),
-        forecast_coordinator.async_config_entry_first_refresh(),
-        alert_coordinator.async_config_entry_first_refresh(),
+        forecast_coordinator.async_optional_first_refresh(ForecastData([], [])),
+        alert_coordinator.async_optional_first_refresh([]),
     )
 
     entry.runtime_data = EuskalmetRuntimeData(

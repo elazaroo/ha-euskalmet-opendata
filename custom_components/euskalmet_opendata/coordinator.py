@@ -123,6 +123,16 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
         delay = interval * 2 ** (self._failures - 1)
         return min(delay, MAX_BACKOFF).total_seconds()
 
+    async def async_optional_first_refresh(self, empty: DataT) -> None:
+        """Refresh for the first time, starting with no data if that fails.
+
+        Only the station is needed to set up an entry; this data appears
+        once the API provides it.
+        """
+        await self.async_refresh()
+        if self.data is None:
+            self.data = empty
+
     async def _async_update_data(self) -> DataT:
         """Fetch the data and translate errors for Home Assistant."""
         try:

@@ -166,14 +166,15 @@ async def test_no_forecast_for_today(
 async def test_no_forecast_published(
     hass: HomeAssistant, mock_client: MagicMock
 ) -> None:
-    """Setup is retried while no forecast is published for the location."""
+    """Without a published forecast the station still loads."""
     mock_client.async_get_daily_forecast.return_value = []
     mock_client.async_get_hourly_forecast.return_value = []
     entry = make_entry()
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("weather.zorrotza").state == "unavailable"
 
 
 @pytest.mark.usefixtures("entry")

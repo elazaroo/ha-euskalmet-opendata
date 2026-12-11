@@ -87,6 +87,24 @@ async def test_single_refusal_keeps_key(
     mock_client.async_validate.assert_awaited_once()
 
 
+async def test_optional_data_does_not_block_setup(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """The station loads even when the forecast and warnings fail."""
+    mock_client.async_get_daily_forecast.side_effect = EuskalmetConnectionError("down")
+    mock_client.async_get_alerts.side_effect = EuskalmetConnectionError("down")
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.zorrotza_temperature").state != "unavailable"
+    assert hass.states.get("weather.zorrotza").state == "unavailable"
+    assert hass.states.get("binary_sensor.zorrotza_weather_warning").state == (
+        "unavailable"
+    )
+
+
 @pytest.mark.parametrize("method", ["async_get_station", "async_get_latest_readings"])
 async def test_setup_not_ready(
     hass: HomeAssistant, mock_client: MagicMock, method: str
