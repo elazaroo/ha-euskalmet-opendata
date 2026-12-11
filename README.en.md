@@ -20,6 +20,7 @@ Each configured station is a device with:
 | Weather warning | Binary sensor that is on while a yellow, orange or red warning applies today in the chosen zone. |
 | Warning level | Level for today and tomorrow: `none`, `yellow`, `orange` or `red`. |
 | Coast | Wave height and sea temperature (with the marine forecast text and visibility), and the next high and low tide at the nearest port with a tide table, with their height. Enabled by default only when the forecast location is on the coast; otherwise you can enable them. Disabled, they make no requests. |
+| Pollen | Disabled by default. Pollen grains per m³ on the latest published day at the nearest pollen trap (Bilbao, Vitoria-Gasteiz or Donostia), with the date and the count of each species. Disabled, it makes no requests. |
 | Precipitation radar | Camera with Euskalmet's latest radar image (every 10 minutes, 100 km around Kapildui) on a map. It is only downloaded when someone looks at it. |
 
 Every entity carries the attribution *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
@@ -149,6 +150,7 @@ actions:
 - Euskalmet does not publish a complete weather symbol table: known symbols map directly and the rest are classified from their description. A symbol without a clear match leaves the state unknown.
 - Warning texts exist only in Spanish and Basque.
 - The marine forecast covers the whole Basque coast, and Euskalmet only publishes tide tables for Bilbao and Pasaia.
+- The Health Department publishes pollen counts once a week and more than a week late: the sensor shows the latest day available, not today. Always check the `date` attribute.
 - Euskalmet publishes each radar image about 20 minutes late.
 - The API allows 400 requests every 2 minutes per key. A station uses a few requests every 10 minutes; the initial station list (about 150 requests) is cached for 12 hours.
 
@@ -156,6 +158,7 @@ actions:
 
 - Code: [MIT](LICENSE).
 - Data: Euskalmet - Agencia Vasca de Meteorología, through Open Data Euskadi, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the source if you reuse it.
+- Pollen: Basque Government Health Department, through Open Data Euskadi.
 - Radar basemap: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 ## Development
