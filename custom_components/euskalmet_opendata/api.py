@@ -731,13 +731,20 @@ class EuskalmetClient:
     async def async_get_alerts(
         self, zone_id: str, now: datetime | None = None
     ) -> list[Alert]:
-        """Return the warnings issued today for a zone, sorted by day."""
+        """Return the latest warnings of a zone from today on, sorted by day.
+
+        Until today's warnings are issued, those issued yesterday are used.
+        """
         today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
-        try:
-            keys = await self._get(
-                f"alerts/zones/{zone_id}/forecast/at/{today:%Y/%m/%d}"
-            )
-        except EuskalmetNotFoundError:
+        for issued in (today, today - timedelta(days=1)):
+            try:
+                keys = await self._get(
+                    f"alerts/zones/{zone_id}/forecast/at/{issued:%Y/%m/%d}"
+                )
+            except EuskalmetNotFoundError:
+                continue
+            break
+        else:
             return []
         alerts = []
         for entry in keys:
@@ -745,10 +752,16 @@ class EuskalmetClient:
             if not key.startswith("euskalmet/"):
                 continue
             try:
+                day = datetime.strptime(key.rsplit("/", 1)[-1], "%Y%m%d").date()  # noqa: DTZ007
+            except ValueError:
+                continue
+            if day < today:
+                continue
+            try:
                 data = await self._get(key.removeprefix("euskalmet/"))
             except EuskalmetNotFoundError:
                 continue
-            alerts.append(_parse_alert(zone_id, key, data))
+            alerts.append(_parse_alert(zone_id, day, data))
         return sorted(alerts, key=lambda alert: alert.day)
 
     async def async_get_radar_frame(
@@ -919,9 +932,8 @@ def _parse_hourly(day: date, data: dict[str, Any]) -> list[HourlyForecast]:
     return forecasts
 
 
-def _parse_alert(zone_id: str, key: str, data: dict[str, Any]) -> Alert:
+def _parse_alert(zone_id: str, day: date, data: dict[str, Any]) -> Alert:
     """Parse the warning of a zone for one day."""
-    day = datetime.strptime(key.rsplit("/", 1)[-1], "%Y%m%d").date()  # noqa: DTZ007
     items = tuple(
         AlertItem(
             cause=item.get("cause", ""),

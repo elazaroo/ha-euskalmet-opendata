@@ -578,7 +578,27 @@ async def test_alerts_none(
     assert await client.async_get_alerts("CORE", NOW) == []
     mock_api.clear_requests()
     _reply(mock_api, zone, {}, status=404)
+    _reply(mock_api, f"{BASE}/alerts/zones/CORE/forecast/at/2026/12/09", {}, status=404)
     assert await client.async_get_alerts("CORE", NOW) == []
+
+
+async def test_alerts_issued_yesterday(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Until today's warnings are issued, yesterday's are used from today on."""
+    _reply(mock_api, f"{BASE}/alerts/zones/SEA/forecast/at/2026/12/10", {}, status=404)
+    zone = f"{BASE}/alerts/zones/SEA/forecast/at/2026/12/09"
+    keys = [
+        {"key": f"euskalmet/alerts/zones/SEA/forecast/at/2026/12/09/for/{day}"}
+        for day in ("20261209", "20261210", "bad")
+    ]
+    _reply(mock_api, zone, keys)
+    _reply(mock_api, f"{zone}/for/20261210", load_fixture("alert_sea.json"))
+
+    alerts = await client.async_get_alerts("SEA", NOW)
+
+    assert [alert.day for alert in alerts] == [date(2026, 12, 10)]
+    assert mock_api.call_count == 3
 
 
 async def test_incomplete_payloads(
