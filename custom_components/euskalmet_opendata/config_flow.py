@@ -465,6 +465,7 @@ class EuskalmetOptionsFlow(OptionsFlowWithReload):
 
     def __init__(self) -> None:
         """Initialize the options flow."""
+        self._client: EuskalmetClient | None = None
         self._locations: list[Location] = []
 
     async def async_step_init(
@@ -472,7 +473,12 @@ class EuskalmetOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Change the update interval, forecast location and warning zone."""
         entry: EuskalmetConfigEntry = self.config_entry
-        client = entry.runtime_data.client
+        if self._client is None:
+            # The entry may not be loaded, so it may have no client to share.
+            self._client = await async_create_client(
+                self.hass, entry.data[CONF_PRIVATE_KEY]
+            )
+        client = self._client
         if not self._locations:
             try:
                 self._locations = await client.async_get_all_locations()

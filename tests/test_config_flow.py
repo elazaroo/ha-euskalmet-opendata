@@ -386,6 +386,29 @@ async def test_options_flow_same_location(
     mock_client.async_get_location.assert_not_called()
 
 
+async def test_options_flow_not_loaded(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """Options can be changed while the entry waits to be set up."""
+    mock_client.async_get_station.side_effect = EuskalmetConnectionError("down")
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL: 15,
+            CONF_LOCATION: "great_bilbao/bilbao",
+            CONF_ALERT_ZONE: "bizkaia_coast",
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_SCAN_INTERVAL] == 15
+
+
 async def test_options_flow_cannot_connect(
     hass: HomeAssistant, mock_client: MagicMock
 ) -> None:
