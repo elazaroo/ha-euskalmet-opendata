@@ -10,7 +10,7 @@ from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.euskalmet_opendata import create_client
+from custom_components.euskalmet_opendata import async_create_client
 from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
     EuskalmetClient,
@@ -31,7 +31,8 @@ if TYPE_CHECKING:
 
 async def test_create_client(hass: HomeAssistant, private_key_pem: str) -> None:
     """The client uses Home Assistant's HTTP session and the stored key."""
-    assert isinstance(create_client(hass, private_key_pem), EuskalmetClient)
+    client = await async_create_client(hass, private_key_pem)
+    assert isinstance(client, EuskalmetClient)
 
 
 async def test_setup_and_unload(hass: HomeAssistant, mock_client: MagicMock) -> None:

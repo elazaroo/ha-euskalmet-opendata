@@ -34,7 +34,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance
 
-from . import create_client
+from . import async_create_client
 from .api import (
     ALERT_ZONES,
     STATION_TYPE_METEOROLOGICAL,
@@ -216,7 +216,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _async_validate_key(self, private_key: str) -> str | None:
         """Validate a key against the API and keep a client on success."""
         try:
-            client = create_client(self.hass, private_key)
+            client = await async_create_client(self.hass, private_key)
             await client.async_validate()
         except EuskalmetError as err:
             return _error_key(err)
@@ -409,7 +409,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         """Move an entry to another station, keeping its entities."""
         private_key = self._get_reconfigure_entry().data[CONF_PRIVATE_KEY]
         self._private_key = private_key
-        self._client = create_client(self.hass, private_key)
+        self._client = await async_create_client(self.hass, private_key)
         return await self.async_step_station()
 
     async def async_step_reauth(
