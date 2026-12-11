@@ -168,7 +168,7 @@ actions:
 - La previsión marítima es única para toda la costa vasca y Euskalmet solo publica tablas de mareas de Bilbao y Pasaia.
 - El Departamento de Salud publica los recuentos de polen una vez a la semana y con más de una semana de retraso: el sensor muestra el último día disponible, no el de hoy. Consulta siempre el atributo `date`.
 - Euskalmet publica cada imagen del radar con unos 20 minutos de retraso.
-- La API limita a 400 peticiones cada 2 minutos por clave. Una estación usa unas pocas peticiones cada 10 minutos; la lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
+- La API limita a 400 peticiones cada 2 minutos por clave, sin límite diario. Una estación hace unas 12 peticiones por hora: lecturas cada 10 minutos (configurable), previsión cada hora, avisos cada 30 minutos y, si están activados, costa cada 3 horas y polen cada 6 horas. La lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
 
 ## Licencia y datos
 

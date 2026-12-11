@@ -152,7 +152,7 @@ actions:
 - Itsas iragarpena bakarra da euskal kostalde osorako, eta Euskalmetek Bilboko eta Pasaiako mareen taulak baino ez ditu argitaratzen.
 - Osasun Sailak astean behin eta astebete baino gehiagoko atzerapenarekin argitaratzen ditu polen-zenbaketak: sentsoreak eskuragarri dagoen azken eguna erakusten du, ez gaurkoa. Begiratu beti `date` atributua.
 - Euskalmetek radarraren irudi bakoitza 20 minutu inguruko atzerapenarekin argitaratzen du.
-- APIak 400 eskaera onartzen ditu 2 minutuko gako bakoitzeko. Estazio batek eskaera gutxi batzuk erabiltzen ditu 10 minuturo; hasierako estazio-zerrenda (150 eskaera inguru) 12 orduz gordetzen da.
+- APIak 400 eskaera onartzen ditu 2 minutuko gako bakoitzeko, eguneko mugarik gabe. Estazio batek 12 eskaera inguru egiten ditu orduko: irakurketak 10 minuturo (konfiguragarria), iragarpena orduro, abisuak 30 minuturo eta, gaituta badaude, kostaldea 3 orduro eta polena 6 orduro. Hasierako estazio-zerrenda (150 eskaera inguru) 12 orduz gordetzen da.
 
 ## Lizentzia eta datuak
 
