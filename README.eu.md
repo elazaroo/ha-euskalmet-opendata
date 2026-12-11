@@ -52,13 +52,17 @@ Kopiatu `custom_components/euskalmet_opendata` karpeta zure konfigurazioko `cust
 
 **Ezarpenak → Gailuak eta zerbitzuak → Gehitu integrazioa → Euskalmet (Open Data)**:
 
-1. **Gakoa**: itsatsi gako pribatua. Estazio gehiago gehitzean gordetakoa berrerabiltzen da.
+1. **Gakoa**: itsatsi gako pribatua. Estazio gehiago gehitzean hutsik utz dezakezu gordetakoa berrerabiltzeko.
 2. **Estazioa**: estazio meteorologikoak zure Home Assistanten kokapenerainoko distantziaren arabera ordenatuta (izena, udalerria eta distantzia). Azken egunean daturik bidali duten estazioak baino ez dira onartzen.
 3. **Iragarpena eta abisuak**: iragarpenaren herria eta abisu-eremua. Biak estazioaren udalerritik eta probintziatik proposatzen dira; egiaztatu itzazu.
 
 Estazio bakoitza sarrera bereizi bat da; errepikatu prozesua beste batzuk gehitzeko.
 
 **Aukerak** (sarreraren *Konfiguratu* botoia): eguneratze-tartea (5-60 minutu, lehenespenez 10), iragarpenaren herria eta abisu-eremua.
+
+**Estazioz aldatzea** (sarreraren menuko *Birkonfiguratu*): beste estazio bat aukeratzen duzu eta, berriro, herria eta eremua. Entitateen identifikatzaileak, historia eta automatizazioak mantentzen dira; gailuaren izena baino ez da aldatzen.
+
+Estazio batek 12 ordu baino gehiago irakurketarik bidali gabe badarama, abisu bat agertzen da **Ezarpenak → Konponketak** atalean, hura aldatzeko proposatuz. Datuak itzultzean bere kabuz desagertzen da.
 
 Euskalmetek gakoa baztertzen badu, Home Assistantek berri bat eskatuko du eta aurrekoa erabiltzen zuten estazio guztiei aplikatuko die.
 

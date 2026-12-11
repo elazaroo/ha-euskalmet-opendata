@@ -52,13 +52,17 @@ Copy `custom_components/euskalmet_opendata` into the `custom_components` folder 
 
 **Settings → Devices & services → Add integration → Euskalmet (Open Data)**:
 
-1. **Key**: paste the private key. Further stations reuse the stored one.
+1. **Key**: paste the private key. When adding more stations you can leave it empty to reuse the stored one.
 2. **Station**: weather stations sorted by distance to your Home Assistant location (name, municipality and distance). Only stations with readings in the last day are accepted.
 3. **Forecast and warnings**: forecast location and warning zone. Both are suggested from the station's municipality and province; check them.
 
 Each station is a separate entry; repeat the process to add more.
 
 **Options** (the entry's *Configure* button): update interval (5-60 minutes, default 10), forecast location and warning zone.
+
+**Changing station** (*Reconfigure* in the entry's menu): pick another station and, again, the forecast location and warning zone. Entity IDs, history and automations are kept; only the device name changes.
+
+If a station sends no readings for more than 12 hours, a notice in **Settings → Repairs** suggests changing it. It goes away by itself when data comes back.
 
 If Euskalmet rejects the key, Home Assistant asks for a new one and applies it to every station that used the old one.
 
