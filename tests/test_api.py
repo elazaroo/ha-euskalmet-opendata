@@ -612,6 +612,12 @@ async def test_incomplete_payloads(
     )
     station = await client.async_get_station("X001")
     assert station.name == "X001"
+    _reply(
+        mock_api,
+        f"{BASE}/stations/X002/current",
+        {"stationId": "X002", "position": None},
+    )
+    assert (await client.async_get_station("X002")).latitude is None
     assert station.municipality is None
     assert station.latitude is None
     assert station.longitude is None
@@ -874,6 +880,18 @@ async def test_pollen_denied(
     with pytest.raises(EuskalmetConnectionError) as err:
         await client.async_get_pollen("020", NOW)
     assert not isinstance(err.value, EuskalmetAuthenticationError)
+
+
+async def test_unknown_charset(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A body in an unknown charset is read as UTF-8."""
+    mock_api.get(
+        f"{BASE}/geo/regions/basque_country/zones",
+        content=b'[{"regionZoneId": "coast"}]',
+        headers={"Content-Type": "application/json;charset=x-unknown"},
+    )
+    assert await client.async_get_zones() == ["coast"]
 
 
 async def test_missing_yesterday_is_asked_again(

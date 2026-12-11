@@ -260,7 +260,8 @@ class Station:
     @classmethod
     def from_api(cls, data: dict[str, Any]) -> Station:
         """Build a station from a ``/stations/{id}/current`` response."""
-        point = data.get("position", {}).get("position", {}).get("GOOGLE") or {}
+        position = (data.get("position") or {}).get("position") or {}
+        point = position.get("GOOGLE") or {}
         latitude, longitude = point.get("y"), point.get("x")
         return cls(
             station_id=data["stationId"],
@@ -552,7 +553,10 @@ class EuskalmetClient:
             msg = f"Error requesting {path}: {err}"
             raise EuskalmetConnectionError(msg) from err
 
-        text = body.decode(charset, errors="replace")
+        try:
+            text = body.decode(charset, errors="replace")
+        except LookupError:
+            text = body.decode("utf-8", errors="replace")
         if status == HTTPStatus.OK:
             try:
                 return json.loads(text)
