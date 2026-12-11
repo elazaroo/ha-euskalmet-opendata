@@ -19,6 +19,7 @@ Each configured station is a device with:
 | `weather` | Current condition from the forecast, values measured by the station, and daily and hourly forecasts. |
 | Weather warning | Binary sensor that is on while a yellow, orange or red warning applies today in the chosen zone. |
 | Warning level | Level for today and tomorrow: `none`, `yellow`, `orange` or `red`. |
+| Precipitation radar | Camera with Euskalmet's latest radar image (every 10 minutes, 100 km around Kapildui) on a map. It is only downloaded when someone looks at it. |
 
 Every entity carries the attribution *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
 
@@ -68,6 +69,7 @@ Entity ids depend on the Home Assistant language. For the *Zorrotza* station in 
 - `sensor.zorrotza_temperature`, `sensor.zorrotza_humidity`, `sensor.zorrotza_pressure`, `sensor.zorrotza_wind_speed`…
 - `weather.zorrotza`
 - `binary_sensor.zorrotza_weather_warning`
+- `camera.zorrotza_precipitation_radar`
 
 A value older than 90 minutes, or a measure the station stops sending, is shown as **unavailable**, never as 0.
 
@@ -92,6 +94,16 @@ type: weather-forecast
 entity: weather.zorrotza
 forecast_type: hourly
 ```
+
+### Radar
+
+```yaml
+type: picture-entity
+entity: camera.zorrotza_precipitation_radar
+show_state: false
+```
+
+The `time` attribute is the start of the 10 minutes shown by the image.
 
 ### Card shown only during a warning
 
@@ -131,12 +143,14 @@ actions:
 - Some listed stations send no data or do not measure every quantity.
 - Euskalmet does not publish a complete weather symbol table: known symbols map directly and the rest are classified from their description. A symbol without a clear match leaves the state unknown.
 - Warning texts exist only in Spanish and Basque.
+- Euskalmet publishes each radar image about 20 minutes late.
 - The API allows 400 requests every 2 minutes per key. A station uses a few requests every 10 minutes; the initial station list (about 150 requests) is cached for 12 hours.
 
 ## License and data
 
 - Code: [MIT](LICENSE).
 - Data: Euskalmet - Agencia Vasca de Meteorología, through Open Data Euskadi, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the source if you reuse it.
+- Radar basemap: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 ## Development
 

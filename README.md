@@ -19,6 +19,7 @@ Cada estación configurada aparece como un dispositivo con:
 | `weather` | Estado actual según la previsión, valores medidos por la estación y previsión diaria y por horas. |
 | Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
 | Nivel de aviso | Nivel de hoy y de mañana: `none`, `yellow`, `orange` o `red`. |
+| Radar de precipitación | Cámara con la última imagen del radar de Euskalmet (cada 10 minutos, 100 km alrededor de Kapildui) sobre un mapa. Solo se descarga cuando alguien la mira. |
 
 Todas las entidades llevan la atribución *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
 
@@ -68,6 +69,7 @@ Los identificadores dependen del idioma de Home Assistant. Para la estación *Zo
 - `sensor.zorrotza_temperatura`, `sensor.zorrotza_humedad`, `sensor.zorrotza_presion`, `sensor.zorrotza_velocidad_del_viento`…
 - `weather.zorrotza`
 - `binary_sensor.zorrotza_aviso_meteorologico`
+- `camera.zorrotza_radar_de_precipitacion`
 
 Un valor con más de 90 minutos o una medida que la estación deja de enviar se muestran como **no disponibles**, nunca como 0.
 
@@ -92,6 +94,16 @@ type: weather-forecast
 entity: weather.zorrotza
 forecast_type: hourly
 ```
+
+### Radar
+
+```yaml
+type: picture-entity
+entity: camera.zorrotza_radar_de_precipitacion
+show_state: false
+```
+
+El atributo `time` indica el inicio de los 10 minutos que muestra la imagen.
 
 ### Tarjeta visible solo con aviso
 
@@ -147,12 +159,14 @@ actions:
 - Algunas estaciones del listado no envían datos o no miden todas las magnitudes.
 - Euskalmet no publica una tabla completa de símbolos meteorológicos: los conocidos se traducen directamente y el resto a partir de su descripción. Un símbolo sin equivalencia clara deja el estado como desconocido.
 - Los textos de los avisos solo existen en castellano y euskera.
+- Euskalmet publica cada imagen del radar con unos 20 minutos de retraso.
 - La API limita a 400 peticiones cada 2 minutos por clave. Una estación usa unas pocas peticiones cada 10 minutos; la lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
 
 ## Licencia y datos
 
 - Código: [MIT](LICENSE).
 - Datos: Euskalmet - Agencia Vasca de Meteorología, a través de Open Data Euskadi, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Si los reutilizas, cita la fuente.
+- Mapa base del radar: [Natural Earth](https://www.naturalearthdata.com/) (dominio público).
 
 ## Desarrollo
 
