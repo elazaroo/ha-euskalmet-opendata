@@ -177,10 +177,8 @@ async def test_day_summary_starts_at_local_midnight(
 @pytest.mark.usefixtures("entry")
 async def test_derived_sensors(hass: HomeAssistant) -> None:
     """Dew point and apparent temperature are computed from the readings."""
-    dew_point = hass.states.get("sensor.zorrotza_dew_point")
-    assert float(dew_point.state) == pytest.approx(8.39)
-    apparent = hass.states.get("sensor.zorrotza_apparent_temperature")
-    assert float(apparent.state) == pytest.approx(5.661, abs=0.001)
+    assert hass.states.get("sensor.zorrotza_dew_point").state == "8.39"
+    assert hass.states.get("sensor.zorrotza_apparent_temperature").state == "5.66"
 
 
 @pytest.mark.usefixtures("entry")

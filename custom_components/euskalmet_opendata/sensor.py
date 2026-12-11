@@ -472,7 +472,9 @@ class EuskalmetDerivedSensor(EuskalmetStationSensor):
         """Return the computed value."""
         if (values := self._inputs()) is None:
             return None
-        return self.entity_description.value_fn(*values)
+        value = self.entity_description.value_fn(*values)
+        # The inputs have two decimals, so more would only be noise.
+        return round(value, 2) if value is not None else None
 
 
 class EuskalmetDaySensor(EuskalmetStationSensor):
