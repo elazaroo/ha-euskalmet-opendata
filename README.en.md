@@ -19,6 +19,7 @@ Each configured station is a device with:
 | `weather` | Current condition from the forecast, values measured by the station, and daily and hourly forecasts. |
 | Weather warning | Binary sensor that is on while a yellow, orange or red warning applies today in the chosen zone. |
 | Warning level | Level for today and tomorrow: `none`, `yellow`, `orange` or `red`. |
+| Coast | Wave height and sea temperature (with the marine forecast text and visibility), and the next high and low tide at the nearest port with a tide table, with their height. Enabled by default only when the forecast location is on the coast; otherwise you can enable them. Disabled, they make no requests. |
 | Precipitation radar | Camera with Euskalmet's latest radar image (every 10 minutes, 100 km around Kapildui) on a map. It is only downloaded when someone looks at it. |
 
 Every entity carries the attribution *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
@@ -147,6 +148,7 @@ actions:
 - Some listed stations send no data or do not measure every quantity.
 - Euskalmet does not publish a complete weather symbol table: known symbols map directly and the rest are classified from their description. A symbol without a clear match leaves the state unknown.
 - Warning texts exist only in Spanish and Basque.
+- The marine forecast covers the whole Basque coast, and Euskalmet only publishes tide tables for Bilbao and Pasaia.
 - Euskalmet publishes each radar image about 20 minutes late.
 - The API allows 400 requests every 2 minutes per key. A station uses a few requests every 10 minutes; the initial station list (about 150 requests) is cached for 12 hours.
 

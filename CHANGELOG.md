@@ -18,6 +18,9 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Reconfigure an entry to move it to another station, keeping its entity IDs,
   history and automations.
 - A repair issue when a station sends no readings for more than 12 hours.
+- Coast sensors: wave height and sea temperature with the marine forecast,
+  and the next high and low tide at Bilbao or Pasaia. They are enabled by
+  default for coastal forecast locations and make no requests while disabled.
 
 ### Changed
 

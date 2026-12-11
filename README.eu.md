@@ -19,6 +19,7 @@ Konfiguratutako estazio bakoitza gailu bat da, honekin:
 | `weather` | Uneko egoera iragarpenaren arabera, estazioak neurtutako balioak eta eguneko eta orduko iragarpena. |
 | Abisu meteorologikoa | Sentsore bitarra, piztuta gaur aukeratutako eremuan abisu horia, laranja edo gorria dagoen bitartean. |
 | Abisu-maila | Gaurko eta biharko maila: `none`, `yellow`, `orange` edo `red`. |
+| Kostaldea | Olatuen altuera eta itsasoaren tenperatura (itsas iragarpenaren testuarekin eta ikusgarritasunarekin), eta mareen taula duen portu hurbilenaren hurrengo itsasgora eta itsasbehera, beren altuerarekin. Lehenespenez iragarpenaren herria kostaldekoa denean bakarrik daude gaituta; bestela, zuk gai ditzakezu. Desgaituta daudenean ez dute eskaerarik egiten. |
 | Prezipitazio-radarra | Euskalmeten radarraren azken irudia mapa baten gainean erakusten duen kamera (10 minuturo, Kapilduiren inguruko 100 km). Norbaitek begiratzen duenean bakarrik deskargatzen da. |
 
 Entitate guztiek dakarte atribuzio hau: *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
@@ -147,6 +148,7 @@ actions:
 - Zerrendako estazio batzuek ez dute daturik bidaltzen edo ez dituzte magnitude guztiak neurtzen.
 - Euskalmetek ez du ikur meteorologikoen taula osorik argitaratzen: ezagunak zuzenean itzultzen dira eta gainerakoak deskribapenetik. Baliokide argirik gabeko ikur batek egoera ezezagun uzten du.
 - Abisuen testuak gaztelaniaz eta euskaraz baino ez daude.
+- Itsas iragarpena bakarra da euskal kostalde osorako, eta Euskalmetek Bilboko eta Pasaiako mareen taulak baino ez ditu argitaratzen.
 - Euskalmetek radarraren irudi bakoitza 20 minutu inguruko atzerapenarekin argitaratzen du.
 - APIak 400 eskaera onartzen ditu 2 minutuko gako bakoitzeko. Estazio batek eskaera gutxi batzuk erabiltzen ditu 10 minuturo; hasierako estazio-zerrenda (150 eskaera inguru) 12 orduz gordetzen da.
 
