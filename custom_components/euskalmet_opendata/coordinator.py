@@ -227,6 +227,11 @@ class EuskalmetOnDemandCoordinator[DataT](EuskalmetCoordinator[DataT]):
 
     _started = False
 
+    @property
+    def started(self) -> bool:
+        """Return whether an enabled entity has asked for the data."""
+        return self._started
+
     @callback
     def async_start(self) -> None:
         """Fetch the first data once an enabled entity is added."""
