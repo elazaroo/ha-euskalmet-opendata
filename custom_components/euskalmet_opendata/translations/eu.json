@@ -104,6 +104,12 @@
       "message": "Euskalmetek ez du herri honetarako iragarpenik argitaratu."
     }
   },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} estazioak ez du irakurketarik bidaltzen",
+      "description": "Euskalmeten {station} estazioak 12 ordu baino gehiago daramatza irakurketarik bidali gabe, eta, beraz, bere sentsoreak ez daude erabilgarri. Mantentze-lanetan edo zerbitzutik kanpo egon daiteke. Itzultzen ez bada, ireki integrazioaren sarrera eta aukeratu **Birkonfiguratu** beste estazio batera aldatzeko; entitateen identifikatzaileak eta automatizazioak mantentzen dira. Abisu hau desagertu egingo da irakurketak berriro iristen direnean."
+    }
+  },
   "entity": {
     "binary_sensor": {
       "warning": {

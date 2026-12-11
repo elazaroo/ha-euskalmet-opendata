@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import (
@@ -32,6 +33,7 @@ from .coordinator import (
     EuskalmetAlertCoordinator,
     EuskalmetForecastCoordinator,
     EuskalmetStationCoordinator,
+    not_reporting_issue_id,
 )
 
 if TYPE_CHECKING:
@@ -106,5 +108,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
-    """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Unload a config entry and withdraw its repair issue."""
+    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        ir.async_delete_issue(hass, DOMAIN, not_reporting_issue_id(entry.entry_id))
+    return unloaded

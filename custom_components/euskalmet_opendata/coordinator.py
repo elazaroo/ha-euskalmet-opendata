@@ -10,10 +10,12 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import (
     TimestampDataUpdateCoordinator,
     UpdateFailed,
 )
+from homeassistant.util import dt as dt_util
 
 from .api import (
     Alert,
@@ -34,6 +36,7 @@ from .const import (
     DOMAIN,
     FORECAST_UPDATE_INTERVAL,
     MAX_BACKOFF,
+    NOT_REPORTING_AFTER,
 )
 
 if TYPE_CHECKING:
@@ -42,6 +45,11 @@ if TYPE_CHECKING:
     from . import EuskalmetConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def not_reporting_issue_id(entry_id: str) -> str:
+    """Return the id of the repair issue raised when a station goes silent."""
+    return f"station_not_reporting_{entry_id}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,8 +138,22 @@ class EuskalmetStationCoordinator(EuskalmetCoordinator[StationReadings]):
         self.station = station
 
     async def _async_fetch(self) -> StationReadings:
-        """Fetch the latest readings."""
-        return await self.client.async_get_latest_readings(self.station.station_id)
+        """Fetch the latest readings and report a station that went silent."""
+        readings = await self.client.async_get_latest_readings(self.station.station_id)
+        issue_id = not_reporting_issue_id(self.config_entry.entry_id)
+        if readings.time and dt_util.utcnow() - readings.time < NOT_REPORTING_AFTER:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+        else:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="station_not_reporting",
+                translation_placeholders={"station": self.station.name},
+            )
+        return readings
 
 
 class EuskalmetForecastCoordinator(EuskalmetCoordinator[ForecastData]):

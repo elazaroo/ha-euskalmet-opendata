@@ -104,6 +104,12 @@
       "message": "Euskalmet has not published a forecast for this location."
     }
   },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} is not sending readings",
+      "description": "The Euskalmet station {station} has sent no readings for more than 12 hours, so its sensors are unavailable. It may be under maintenance or out of service. If it does not come back, open the integration entry and choose **Reconfigure** to switch to another station; entity IDs and automations are kept. This notice goes away when readings arrive again."
+    }
+  },
   "entity": {
     "binary_sensor": {
       "warning": {

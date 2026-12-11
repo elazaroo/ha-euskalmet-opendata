@@ -104,6 +104,12 @@
       "message": "Euskalmet no ha publicado previsión para esta localidad."
     }
   },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} no envía lecturas",
+      "description": "La estación {station} de Euskalmet lleva más de 12 horas sin enviar lecturas, así que sus sensores no están disponibles. Puede estar en mantenimiento o fuera de servicio. Si no vuelve, abre la entrada de la integración y elige **Reconfigurar** para cambiar a otra estación; se conservan los identificadores de las entidades y las automatizaciones. Este aviso desaparece cuando vuelven a llegar lecturas."
+    }
+  },
   "entity": {
     "binary_sensor": {
       "warning": {

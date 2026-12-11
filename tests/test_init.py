@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
+from homeassistant.helpers import issue_registry as ir
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.euskalmet_opendata import create_client
 from custom_components.euskalmet_opendata.api import (
@@ -13,13 +16,16 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetClient,
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
+    StationReadings,
 )
+from custom_components.euskalmet_opendata.const import DOMAIN
 
-from .conftest import make_entry
+from .conftest import make_entry, make_readings
 
 if TYPE_CHECKING:
     from unittest.mock import MagicMock
 
+    from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
 
 
@@ -72,3 +78,46 @@ async def test_setup_not_ready(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_station_not_reporting(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A silent station raises a repair issue until readings come back."""
+    issue_registry = ir.async_get(hass)
+    mock_client.async_get_latest_readings.return_value = make_readings(
+        timedelta(hours=13)
+    )
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    issue_id = f"station_not_reporting_{entry.entry_id}"
+    issue = issue_registry.async_get_issue(DOMAIN, issue_id)
+    assert issue.translation_key == "station_not_reporting"
+    assert issue.translation_placeholders == {"station": "Zorrotza"}
+
+    mock_client.async_get_latest_readings.return_value = make_readings(
+        timedelta(minutes=15)
+    )
+    freezer.tick(timedelta(minutes=10))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
+
+
+async def test_unload_withdraws_issue(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """Unloading a station removes its repair issue."""
+    mock_client.async_get_latest_readings.return_value = StationReadings("C03A", {})
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    issue_registry = ir.async_get(hass)
+    issue_id = f"station_not_reporting_{entry.entry_id}"
+    assert issue_registry.async_get_issue(DOMAIN, issue_id)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
