@@ -45,6 +45,9 @@
       },
       "next_low_tide": {
         "default": "mdi:waves-arrow-down"
+      },
+      "pollen": {
+        "default": "mdi:flower-pollen"
       }
     }
   }

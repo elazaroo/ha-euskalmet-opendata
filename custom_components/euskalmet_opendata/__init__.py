@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util.location import distance
 
 from .api import (
+    POLLEN_STATIONS,
     TIDE_LOCATIONS,
     EuskalmetAuthenticationError,
     EuskalmetClient,
@@ -35,6 +36,7 @@ from .coordinator import (
     EuskalmetAlertCoordinator,
     EuskalmetCoastCoordinator,
     EuskalmetForecastCoordinator,
+    EuskalmetPollenCoordinator,
     EuskalmetStationCoordinator,
     not_reporting_issue_id,
 )
@@ -60,6 +62,7 @@ class EuskalmetRuntimeData:
     forecast_coordinator: EuskalmetForecastCoordinator
     alert_coordinator: EuskalmetAlertCoordinator
     coast_coordinator: EuskalmetCoastCoordinator
+    pollen_coordinator: EuskalmetPollenCoordinator
 
 
 type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
@@ -70,22 +73,29 @@ def create_client(hass: HomeAssistant, private_key: str) -> EuskalmetClient:
     return EuskalmetClient(async_get_clientsession(hass), private_key)
 
 
-def nearest_tide_location(station: Station) -> str:
-    """Return the tide location closest to a station."""
+def _nearest(station: Station, places: dict[str, tuple[str, float, float]]) -> str:
+    """Return the key of the place closest to a station, or the first one."""
     if station.latitude is None or station.longitude is None:
-        return next(iter(TIDE_LOCATIONS))
+        return next(iter(places))
     return min(
-        TIDE_LOCATIONS,
-        key=lambda location: (
+        places,
+        key=lambda key: (
             distance(
-                station.latitude,
-                station.longitude,
-                TIDE_LOCATIONS[location][1],
-                TIDE_LOCATIONS[location][2],
+                station.latitude, station.longitude, places[key][1], places[key][2]
             )
             or 0
         ),
     )
+
+
+def nearest_tide_location(station: Station) -> str:
+    """Return the tide location closest to a station."""
+    return _nearest(station, TIDE_LOCATIONS)
+
+
+def nearest_pollen_station(station: Station) -> str:
+    """Return the municipality with the pollen trap closest to a station."""
+    return _nearest(station, POLLEN_STATIONS)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
@@ -126,6 +136,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
         alert_coordinator=alert_coordinator,
         coast_coordinator=EuskalmetCoastCoordinator(
             hass, entry, client, nearest_tide_location(station)
+        ),
+        pollen_coordinator=EuskalmetPollenCoordinator(
+            hass, entry, client, nearest_pollen_station(station)
         ),
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

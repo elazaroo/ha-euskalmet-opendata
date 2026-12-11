@@ -27,7 +27,7 @@ from homeassistant.core import CALLBACK_TYPE, callback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
-from .api import LOCAL_TZ
+from .api import LOCAL_TZ, POLLEN_STATIONS
 from .const import (
     COASTAL_FORECAST_ZONES,
     CONF_ZONE_ID,
@@ -41,11 +41,14 @@ from .const import (
     MEASURE_WIND_GUST,
     MEASURE_WIND_SPEED,
     MEASURE_WIND_SPEED_SIGMA,
+    POLLEN_ATTRIBUTION,
     STALE_AFTER,
 )
 from .coordinator import (
     EuskalmetAlertCoordinator,
     EuskalmetCoastCoordinator,
+    EuskalmetOnDemandCoordinator,
+    EuskalmetPollenCoordinator,
     EuskalmetStationCoordinator,
 )
 from .entity import EuskalmetEntity
@@ -323,6 +326,8 @@ TIDE_SENSORS = (
     ),
 )
 
+POLLEN = SensorEntityDescription(key="pollen", translation_key="pollen")
+
 LAST_READING = SensorEntityDescription(
     key="last_reading",
     translation_key="last_reading",
@@ -362,12 +367,21 @@ async def async_setup_entry(
     )
     coastal = entry.options[CONF_ZONE_ID] in COASTAL_FORECAST_ZONES
     entities.extend(
-        EuskalmetSeaSensor(data.coast_coordinator, data.station, description, coastal)
+        EuskalmetSeaSensor(
+            data.coast_coordinator, data.station, description, enabled_default=coastal
+        )
         for description in SEA_SENSORS
     )
     entities.extend(
-        EuskalmetTideSensor(data.coast_coordinator, data.station, description, coastal)
+        EuskalmetTideSensor(
+            data.coast_coordinator, data.station, description, enabled_default=coastal
+        )
         for description in TIDE_SENSORS
+    )
+    entities.append(
+        EuskalmetPollenSensor(
+            data.pollen_coordinator, data.station, POLLEN, enabled_default=False
+        )
     )
     async_add_entities(entities)
 
@@ -539,28 +553,31 @@ class EuskalmetWarningLevelSensor(
         return level if level in WARNING_LEVELS else None
 
 
-class EuskalmetCoastSensor(EuskalmetEntity[EuskalmetCoastCoordinator], SensorEntity):
-    """A sensor of the coast, enabled by default for coastal stations only."""
+class EuskalmetOnDemandSensor[CoordinatorT: EuskalmetOnDemandCoordinator](
+    EuskalmetEntity[CoordinatorT], SensorEntity
+):
+    """A sensor whose data is only downloaded while it is enabled."""
 
     def __init__(
         self,
-        coordinator: EuskalmetCoastCoordinator,
+        coordinator: CoordinatorT,
         station: Station,
         description: SensorEntityDescription,
-        coastal: bool,  # noqa: FBT001
+        *,
+        enabled_default: bool,
     ) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator, station, description.key)
         self.entity_description = description
-        self._attr_entity_registry_enabled_default = coastal
+        self._attr_entity_registry_enabled_default = enabled_default
 
     async def async_added_to_hass(self) -> None:
-        """Start downloading the coast data, which nothing fetches otherwise."""
+        """Start downloading the data, which nothing fetches otherwise."""
         await super().async_added_to_hass()
         self.coordinator.async_start()
 
 
-class EuskalmetSeaSensor(EuskalmetCoastSensor):
+class EuskalmetSeaSensor(EuskalmetOnDemandSensor[EuskalmetCoastCoordinator]):
     """A value of today's forecast for the Basque coast."""
 
     entity_description: EuskalmetSeaSensorEntityDescription
@@ -590,7 +607,7 @@ class EuskalmetSeaSensor(EuskalmetCoastSensor):
         }
 
 
-class EuskalmetTideSensor(EuskalmetCoastSensor):
+class EuskalmetTideSensor(EuskalmetOnDemandSensor[EuskalmetCoastCoordinator]):
     """The time of the next high or low tide at the nearest port."""
 
     _unsub_passed: CALLBACK_TYPE | None = None
@@ -653,4 +670,26 @@ class EuskalmetTideSensor(EuskalmetCoastSensor):
         return {
             "height": tide.height if tide else None,
             "port": self.coordinator.tide_location.capitalize(),
+        }
+
+
+class EuskalmetPollenSensor(EuskalmetOnDemandSensor[EuskalmetPollenCoordinator]):
+    """The latest daily pollen count of the nearest pollen trap."""
+
+    _attr_attribution = POLLEN_ATTRIBUTION
+    _unrecorded_attributes = frozenset({"species"})
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the pollen grains per cubic metre of all species."""
+        return self.coordinator.data.total if self.coordinator.data else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the day counted, the trap and the count of each species."""
+        count = self.coordinator.data
+        return {
+            "date": count.day.isoformat() if count else None,
+            "station": POLLEN_STATIONS[self.coordinator.municipality_id][0],
+            "species": count.species if count else {},
         }

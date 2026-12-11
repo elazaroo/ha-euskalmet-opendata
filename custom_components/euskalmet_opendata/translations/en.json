@@ -288,6 +288,21 @@
             "name": "Port"
           }
         }
+      },
+      "pollen": {
+        "name": "Pollen",
+        "unit_of_measurement": "grains/m³",
+        "state_attributes": {
+          "date": {
+            "name": "Date"
+          },
+          "station": {
+            "name": "Station"
+          },
+          "species": {
+            "name": "Species"
+          }
+        }
       }
     }
   }

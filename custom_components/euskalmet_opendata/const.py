@@ -8,6 +8,9 @@ from typing import Final
 DOMAIN: Final = "euskalmet_opendata"
 
 ATTRIBUTION: Final = "Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)"
+POLLEN_ATTRIBUTION: Final = (
+    "Datos: Departamento de Salud del Gobierno Vasco, a través de Open Data Euskadi"
+)
 KEY_PORTAL_URL: Final = "https://api.euskadi.eus/met01uiApiKeyUsersWar/index.jsp"
 
 CONF_PRIVATE_KEY: Final = "private_key"
@@ -24,6 +27,7 @@ MIN_SCAN_INTERVAL: Final = 5
 MAX_SCAN_INTERVAL: Final = 60
 FORECAST_UPDATE_INTERVAL: Final = timedelta(minutes=30)
 COAST_UPDATE_INTERVAL: Final = timedelta(hours=1)
+POLLEN_UPDATE_INTERVAL: Final = timedelta(hours=6)
 STATION_CACHE_TTL: Final = timedelta(hours=12)
 
 COASTAL_FORECAST_ZONES: Final = frozenset(
