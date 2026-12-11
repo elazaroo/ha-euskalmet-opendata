@@ -142,6 +142,7 @@ def mock_client() -> Generator[MagicMock]:
     client.async_get_daily_forecast.return_value = DAILY
     client.async_get_hourly_forecast.return_value = HOURLY
     client.async_get_alerts.return_value = []
+    client.async_get_radar_frame.return_value = None
     client.async_get_location.side_effect = lambda zone, loc: Location(
         zone, loc, loc.capitalize() + " (official)"
     )

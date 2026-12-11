@@ -1,0 +1,56 @@
+"""Drawing of the precipitation radar images on a base map."""
+
+from __future__ import annotations
+
+import io
+from functools import cache
+from pathlib import Path
+from typing import Final
+
+from PIL import Image, ImageDraw, ImageFont
+
+# Bounds of the Kapildui radar images, (south, west) and (north, east), as used
+# by Euskalmet's own radar viewer. The images are in Web Mercator.
+RADAR_BOUNDS: Final = ((41.864983, -3.7478), (43.655708, -1.2893926))
+RADAR_LOCATION: Final = (42.7671, -2.5363)
+RADAR_SIZE: Final = 800
+
+BASEMAP: Final = Path(__file__).parent / "radar_basemap.png"
+
+_TEXT = (240, 244, 248)
+_BOX = (16, 29, 43, 200)
+
+
+@cache
+def _basemap() -> Image.Image:
+    with Image.open(BASEMAP) as image:
+        return image.convert("RGBA")
+
+
+def render(frame: bytes, label: str) -> bytes:
+    """Return a PNG with a radar frame drawn on the base map and a label."""
+    base = _basemap()
+    with Image.open(io.BytesIO(frame)) as overlay:
+        layer = overlay.convert("RGBA")
+    if layer.size != base.size:
+        layer = layer.resize(base.size, Image.Resampling.BILINEAR)
+    image = Image.alpha_composite(base, layer)
+
+    draw = ImageDraw.Draw(image, "RGBA")
+    font = ImageFont.load_default(size=20)
+    left, top, right, bottom = draw.textbbox((0, 0), label, font=font)
+    margin, padding = 12, 8
+    box = (
+        margin,
+        RADAR_SIZE - margin - (bottom - top) - 2 * padding,
+        margin + (right - left) + 2 * padding,
+        RADAR_SIZE - margin,
+    )
+    draw.rounded_rectangle(box, radius=6, fill=_BOX)
+    draw.text(
+        (box[0] + padding - left, box[1] + padding - top), label, font=font, fill=_TEXT
+    )
+
+    output = io.BytesIO()
+    image.convert("RGB").save(output, format="PNG", compress_level=6)
+    return output.getvalue()

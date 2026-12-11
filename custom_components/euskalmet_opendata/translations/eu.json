@@ -151,6 +151,16 @@
         }
       }
     },
+    "camera": {
+      "radar": {
+        "name": "Prezipitazio-radarra",
+        "state_attributes": {
+          "time": {
+            "name": "Ordua"
+          }
+        }
+      }
+    },
     "sensor": {
       "temperature": {
         "name": "Tenperatura"
