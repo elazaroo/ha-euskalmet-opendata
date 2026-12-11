@@ -67,8 +67,11 @@ REQUEST_TIMEOUT: Final = 30
 MAX_PARALLEL_REQUESTS: Final = 4
 TOKEN_LIFETIME: Final = timedelta(hours=1)
 TOKEN_REFRESH_MARGIN: Final = timedelta(minutes=5)
-# A day of readings is complete once its last slot has been published.
+# A day of readings is complete once its last slot has been published, or in
+# any case some hours later, when late readings are no longer expected.
 DAY_COMPLETE_AFTER: Final = timedelta(minutes=30)
+DAY_FINAL_AFTER: Final = timedelta(hours=3)
+_LAST_SLOT: Final = timedelta(minutes=10)
 
 _AUDIENCE: Final = "met01.apikey"
 _JWT_VERSION: Final = "1.0.0"
@@ -642,7 +645,12 @@ class EuskalmetClient:
         else:
             previous = await self.async_get_readings(station_id, yesterday)
             midnight = datetime(today.year, today.month, today.day, tzinfo=UTC)
-            if current >= midnight + DAY_COMPLETE_AFTER and previous.measurements:
+            last_slot_in = (
+                previous.time is not None and previous.time >= midnight - _LAST_SLOT
+            )
+            if (current >= midnight + DAY_COMPLETE_AFTER and last_slot_in) or (
+                current >= midnight + DAY_FINAL_AFTER
+            ):
                 self._complete_days[station_id] = (yesterday, previous)
         return previous.merge(await self.async_get_readings(station_id, today))
 

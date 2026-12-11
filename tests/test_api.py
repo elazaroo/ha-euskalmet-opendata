@@ -897,12 +897,57 @@ async def test_unknown_charset(
 async def test_missing_yesterday_is_asked_again(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
-    """A day without readings is not kept, as they may still arrive."""
+    """A day without its last readings is asked for again for a few hours."""
     yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
     today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
     _reply(mock_api, yesterday, {"code": 404}, status=404)
     _reply(mock_api, today, load_fixture("readings_C03A.json"))
-    later = datetime(2026, 12, 11, 6, 33, tzinfo=UTC)
-    await client.async_get_latest_readings("C03A", later)
-    await client.async_get_latest_readings("C03A", later)
-    assert mock_api.call_count == 4
+
+    def calls() -> int:
+        return sum(1 for call in mock_api.mock_calls if str(call[1]) == yesterday)
+
+    soon = datetime(2026, 12, 11, 1, 0, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", soon)
+    await client.async_get_latest_readings("C03A", soon)
+    assert calls() == 2
+    # The fixture's last slot is at 06:00, so the day is still incomplete.
+    mock_api.clear_requests()
+    _reply(mock_api, yesterday, load_fixture("readings_C03A.json"))
+    _reply(mock_api, today, load_fixture("readings_C03A.json"))
+    await client.async_get_latest_readings("C03A", soon)
+    await client.async_get_latest_readings("C03A", soon)
+    assert calls() == 2
+    # After some hours the day is final, whatever arrived.
+    final = datetime(2026, 12, 11, 3, 0, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", final)
+    await client.async_get_latest_readings("C03A", final)
+    assert calls() == 3
+
+
+async def test_complete_yesterday_is_kept_early(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Once the last slot of yesterday is in, it is not asked for again."""
+    yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
+    today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
+    last_slot = {
+        "items": [
+            {
+                "measureType": "measuresForAir",
+                "measureId": "temperature",
+                "readings": [
+                    {
+                        "slots": [{"range": "LocalTime:[23:50:00:000..23:59:59:999]"}],
+                        "values": [5.0],
+                    }
+                ],
+            }
+        ]
+    }
+    _reply(mock_api, yesterday, last_slot)
+    _reply(mock_api, today, {"code": 404}, status=404)
+    soon = datetime(2026, 12, 11, 0, 31, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", soon)
+    readings = await client.async_get_latest_readings("C03A", soon)
+    assert readings.time == datetime(2026, 12, 10, 23, 50, tzinfo=UTC)
+    assert sum(1 for call in mock_api.mock_calls if str(call[1]) == yesterday) == 1
