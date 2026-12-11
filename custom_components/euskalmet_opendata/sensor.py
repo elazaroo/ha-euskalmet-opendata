@@ -482,6 +482,7 @@ class EuskalmetDaySensor(EuskalmetStationSensor):
 
     entity_description: EuskalmetDaySensorEntityDescription
     _unrecorded_attributes = frozenset({"time"})
+    _follows_local_day = True
 
     def _points(self) -> Series:
         return self.coordinator.data.since(
@@ -542,6 +543,7 @@ class EuskalmetWarningLevelSensor(
     """The highest warning level of a day in the zone of the station."""
 
     entity_description: EuskalmetWarningSensorEntityDescription
+    _follows_local_day = True
 
     def __init__(
         self,
