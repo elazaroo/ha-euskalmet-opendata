@@ -252,6 +252,42 @@
           "orange": "Naranja",
           "red": "Rojo"
         }
+      },
+      "wave_height": {
+        "name": "Altura de las olas",
+        "state_attributes": {
+          "forecast": {
+            "name": "Previsión"
+          },
+          "visibility": {
+            "name": "Visibilidad"
+          }
+        }
+      },
+      "water_temperature": {
+        "name": "Temperatura del mar"
+      },
+      "next_high_tide": {
+        "name": "Próxima pleamar",
+        "state_attributes": {
+          "height": {
+            "name": "Altura"
+          },
+          "port": {
+            "name": "Puerto"
+          }
+        }
+      },
+      "next_low_tide": {
+        "name": "Próxima bajamar",
+        "state_attributes": {
+          "height": {
+            "name": "Altura"
+          },
+          "port": {
+            "name": "Puerto"
+          }
+        }
       }
     }
   }

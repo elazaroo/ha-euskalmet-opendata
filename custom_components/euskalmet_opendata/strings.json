@@ -252,6 +252,42 @@
           "orange": "Orange",
           "red": "Red"
         }
+      },
+      "wave_height": {
+        "name": "Wave height",
+        "state_attributes": {
+          "forecast": {
+            "name": "Forecast"
+          },
+          "visibility": {
+            "name": "Visibility"
+          }
+        }
+      },
+      "water_temperature": {
+        "name": "Sea temperature"
+      },
+      "next_high_tide": {
+        "name": "Next high tide",
+        "state_attributes": {
+          "height": {
+            "name": "Height"
+          },
+          "port": {
+            "name": "Port"
+          }
+        }
+      },
+      "next_low_tide": {
+        "name": "Next low tide",
+        "state_attributes": {
+          "height": {
+            "name": "Height"
+          },
+          "port": {
+            "name": "Port"
+          }
+        }
       }
     }
   }

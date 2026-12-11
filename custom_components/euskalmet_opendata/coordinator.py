@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import (
@@ -27,10 +28,13 @@ from .api import (
     EuskalmetRateLimitError,
     HourlyForecast,
     Location,
+    SeaForecast,
     Station,
     StationReadings,
+    Tide,
 )
 from .const import (
+    COAST_UPDATE_INTERVAL,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -58,6 +62,14 @@ class ForecastData:
 
     daily: list[DailyForecast]
     hourly: list[HourlyForecast]
+
+
+@dataclass(frozen=True, slots=True)
+class CoastData:
+    """The forecast for the coast and the tides of the nearest port."""
+
+    sea: SeaForecast | None
+    tides: list[Tide]
 
 
 class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
@@ -206,3 +218,37 @@ class EuskalmetAlertCoordinator(EuskalmetCoordinator[list[Alert]]):
     async def _async_fetch(self) -> list[Alert]:
         """Fetch the warnings issued today."""
         return await self.client.async_get_alerts(self.zone_id)
+
+
+class EuskalmetCoastCoordinator(EuskalmetCoordinator[CoastData]):
+    """Fetch the coast forecast and tides, only while an entity uses them."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: EuskalmetConfigEntry,
+        client: EuskalmetClient,
+        tide_location: str,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(hass, entry, client, "coast", COAST_UPDATE_INTERVAL)
+        self.tide_location = tide_location
+        self._started = False
+
+    @callback
+    def async_start(self) -> None:
+        """Fetch the first data once an enabled entity is added."""
+        if self._started:
+            return
+        self._started = True
+        self.config_entry.async_create_background_task(
+            self.hass, self.async_refresh(), f"{DOMAIN} coast"
+        )
+
+    async def _async_fetch(self) -> CoastData:
+        """Fetch today's forecast for the coast and the next tides."""
+        sea, tides = await asyncio.gather(
+            self.client.async_get_sea_forecast(),
+            self.client.async_get_tides(self.tide_location),
+        )
+        return CoastData(sea, tides)

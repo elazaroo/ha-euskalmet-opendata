@@ -143,6 +143,8 @@ def mock_client() -> Generator[MagicMock]:
     client.async_get_hourly_forecast.return_value = HOURLY
     client.async_get_alerts.return_value = []
     client.async_get_radar_frame.return_value = None
+    client.async_get_sea_forecast.return_value = None
+    client.async_get_tides.return_value = []
     client.async_get_location.side_effect = lambda zone, loc: Location(
         zone, loc, loc.capitalize() + " (official)"
     )
@@ -159,12 +161,14 @@ def mock_client() -> Generator[MagicMock]:
         yield client
 
 
-def make_entry(station_id: str = "C03A", key: str = KEY) -> MockConfigEntry:
+def make_entry(
+    station_id: str = "C03A", key: str = KEY, **options: Any
+) -> MockConfigEntry:
     """Return a config entry for a station."""
     return MockConfigEntry(
         domain=DOMAIN,
         title=station_id,
         unique_id=station_id,
         data={CONF_PRIVATE_KEY: key, CONF_STATION_ID: station_id},
-        options=ENTRY_OPTIONS,
+        options=ENTRY_OPTIONS | options,
     )

@@ -252,6 +252,42 @@
           "orange": "Laranja",
           "red": "Gorria"
         }
+      },
+      "wave_height": {
+        "name": "Olatuen altuera",
+        "state_attributes": {
+          "forecast": {
+            "name": "Iragarpena"
+          },
+          "visibility": {
+            "name": "Ikusgarritasuna"
+          }
+        }
+      },
+      "water_temperature": {
+        "name": "Itsasoaren tenperatura"
+      },
+      "next_high_tide": {
+        "name": "Hurrengo itsasgora",
+        "state_attributes": {
+          "height": {
+            "name": "Altuera"
+          },
+          "port": {
+            "name": "Portua"
+          }
+        }
+      },
+      "next_low_tide": {
+        "name": "Hurrengo itsasbehera",
+        "state_attributes": {
+          "height": {
+            "name": "Altuera"
+          },
+          "port": {
+            "name": "Portua"
+          }
+        }
       }
     }
   }
