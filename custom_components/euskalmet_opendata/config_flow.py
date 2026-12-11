@@ -167,7 +167,8 @@ async def _async_get_stations(
     ):
         return cached[1]
     stations = await client.async_get_stations()
-    cache[_STATIONS_CACHE] = (dt_util.utcnow(), stations)
+    if stations:
+        cache[_STATIONS_CACHE] = (dt_util.utcnow(), stations)
     return stations
 
 

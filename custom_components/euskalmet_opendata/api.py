@@ -593,7 +593,8 @@ class EuskalmetClient:
         """Return the latest snapshot of every station.
 
         This costs one request per station (about 150), so callers should
-        cache the result. Stations whose details cannot be fetched are skipped.
+        cache the result. Stations without details are skipped; any other
+        failure raises, because a partial list could miss the nearest station.
         """
         station_ids = await self.async_get_station_ids()
         results = await asyncio.gather(
@@ -601,7 +602,9 @@ class EuskalmetClient:
             return_exceptions=True,
         )
         for result in results:
-            if isinstance(result, EuskalmetAuthenticationError):
+            if isinstance(result, BaseException) and not isinstance(
+                result, EuskalmetNotFoundError
+            ):
                 raise result
         return [result for result in results if isinstance(result, Station)]
 
@@ -635,7 +638,7 @@ class EuskalmetClient:
         else:
             previous = await self.async_get_readings(station_id, yesterday)
             midnight = datetime(today.year, today.month, today.day, tzinfo=UTC)
-            if current >= midnight + DAY_COMPLETE_AFTER:
+            if current >= midnight + DAY_COMPLETE_AFTER and previous.measurements:
                 self._complete_days[station_id] = (yesterday, previous)
         return previous.merge(await self.async_get_readings(station_id, today))
 
@@ -797,7 +800,7 @@ class EuskalmetClient:
     ) -> list[Tide]:
         """Return the tides of today and tomorrow (UTC) at a tide location.
 
-        Tide tables do not change, so each day is requested once.
+        Tide tables do not change, so each day is requested once it is found.
         """
         zone_id = TIDE_LOCATIONS[location_id][0]
         today = (now or datetime.now(UTC)).astimezone(UTC).date()
@@ -815,7 +818,9 @@ class EuskalmetClient:
                     )
                 except EuskalmetNotFoundError:
                     data = {}
-                cached = self._tides[(location_id, day)] = _parse_tides(day, data)
+                cached = _parse_tides(day, data)
+                if cached:
+                    self._tides[(location_id, day)] = cached
             tides.extend(cached)
         return sorted(tides, key=lambda tide: tide.time)
 

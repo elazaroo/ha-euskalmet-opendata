@@ -287,6 +287,18 @@ async def test_get_stations(
     assert deusto.altitude == 3
 
 
+async def test_get_stations_partial_failure(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A station that fails for another reason than 404 fails the list."""
+    _reply(mock_api, f"{BASE}/stations", load_fixture("stations.json"))
+    _reply(mock_api, f"{BASE}/stations/C039/current", load_fixture("station_C039.json"))
+    _reply(mock_api, f"{BASE}/stations/C03A/current", {}, status=500)
+    _reply(mock_api, f"{BASE}/stations/C0B0/current", load_fixture("station_C0B0.json"))
+    with pytest.raises(EuskalmetConnectionError):
+        await client.async_get_stations()
+
+
 async def test_get_stations_auth_error(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
@@ -779,7 +791,8 @@ async def test_tides(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> 
     ]
     assert await client.async_get_tides("pasaia", NOW) == expected
     assert await client.async_get_tides("pasaia", NOW) == expected
-    assert mock_api.call_count == 2
+    # Today's table is kept; the missing one is asked for again.
+    assert mock_api.call_count == 3
 
 
 async def test_pollen(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
@@ -841,3 +854,17 @@ async def test_pollen_denied(
     with pytest.raises(EuskalmetConnectionError) as err:
         await client.async_get_pollen("020", NOW)
     assert not isinstance(err.value, EuskalmetAuthenticationError)
+
+
+async def test_missing_yesterday_is_asked_again(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """A day without readings is not kept, as they may still arrive."""
+    yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
+    today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
+    _reply(mock_api, yesterday, {"code": 404}, status=404)
+    _reply(mock_api, today, load_fixture("readings_C03A.json"))
+    later = datetime(2026, 12, 11, 6, 33, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", later)
+    await client.async_get_latest_readings("C03A", later)
+    assert mock_api.call_count == 4
