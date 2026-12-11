@@ -20,6 +20,7 @@ Cada estación configurada aparece como un dispositivo con:
 | Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
 | Nivel de aviso | Nivel de hoy y de mañana: `none`, `yellow`, `orange` o `red`. |
 | Costa | Altura de las olas y temperatura del mar (con el texto de la previsión marítima y la visibilidad), y próxima pleamar y bajamar del puerto más cercano con tabla de mareas, con su altura. Activadas por defecto solo si la localidad de previsión es costera; si no, puedes activarlas tú. Desactivadas no hacen ninguna petición. |
+| Polen | Desactivado por defecto. Granos de polen por m³ del último día publicado en el captador más cercano (Bilbao, Vitoria-Gasteiz o Donostia), con la fecha y el recuento por especie. Desactivado no hace ninguna petición. |
 | Radar de precipitación | Cámara con la última imagen del radar de Euskalmet (cada 10 minutos, 100 km alrededor de Kapildui) sobre un mapa. Solo se descarga cuando alguien la mira. |
 
 Todas las entidades llevan la atribución *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
@@ -165,6 +166,7 @@ actions:
 - Euskalmet no publica una tabla completa de símbolos meteorológicos: los conocidos se traducen directamente y el resto a partir de su descripción. Un símbolo sin equivalencia clara deja el estado como desconocido.
 - Los textos de los avisos solo existen en castellano y euskera.
 - La previsión marítima es única para toda la costa vasca y Euskalmet solo publica tablas de mareas de Bilbao y Pasaia.
+- El Departamento de Salud publica los recuentos de polen una vez a la semana y con más de una semana de retraso: el sensor muestra el último día disponible, no el de hoy. Consulta siempre el atributo `date`.
 - Euskalmet publica cada imagen del radar con unos 20 minutos de retraso.
 - La API limita a 400 peticiones cada 2 minutos por clave. Una estación usa unas pocas peticiones cada 10 minutos; la lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
 
@@ -172,6 +174,7 @@ actions:
 
 - Código: [MIT](LICENSE).
 - Datos: Euskalmet - Agencia Vasca de Meteorología, a través de Open Data Euskadi, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Si los reutilizas, cita la fuente.
+- Polen: Departamento de Salud del Gobierno Vasco, a través de Open Data Euskadi.
 - Mapa base del radar: [Natural Earth](https://www.naturalearthdata.com/) (dominio público).
 
 ## Desarrollo

@@ -21,6 +21,9 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Coast sensors: wave height and sea temperature with the marine forecast,
   and the next high and low tide at Bilbao or Pasaia. They are enabled by
   default for coastal forecast locations and make no requests while disabled.
+- Pollen sensor, disabled by default: the latest daily count published for
+  the nearest pollen trap, by species. Counts are published weekly and more
+  than a week late.
 
 ### Changed
 

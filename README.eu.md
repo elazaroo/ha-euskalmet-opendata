@@ -20,6 +20,7 @@ Konfiguratutako estazio bakoitza gailu bat da, honekin:
 | Abisu meteorologikoa | Sentsore bitarra, piztuta gaur aukeratutako eremuan abisu horia, laranja edo gorria dagoen bitartean. |
 | Abisu-maila | Gaurko eta biharko maila: `none`, `yellow`, `orange` edo `red`. |
 | Kostaldea | Olatuen altuera eta itsasoaren tenperatura (itsas iragarpenaren testuarekin eta ikusgarritasunarekin), eta mareen taula duen portu hurbilenaren hurrengo itsasgora eta itsasbehera, beren altuerarekin. Lehenespenez iragarpenaren herria kostaldekoa denean bakarrik daude gaituta; bestela, zuk gai ditzakezu. Desgaituta daudenean ez dute eskaerarik egiten. |
+| Polena | Lehenespenez desgaituta. Polen-aleak m³ bakoitzeko, hurbilen dagoen polen-hartzailean (Bilbo, Vitoria-Gasteiz edo Donostia) argitaratutako azken egunean, datarekin eta espezie bakoitzaren zenbaketarekin. Desgaituta dagoenean ez du eskaerarik egiten. |
 | Prezipitazio-radarra | Euskalmeten radarraren azken irudia mapa baten gainean erakusten duen kamera (10 minuturo, Kapilduiren inguruko 100 km). Norbaitek begiratzen duenean bakarrik deskargatzen da. |
 
 Entitate guztiek dakarte atribuzio hau: *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
@@ -149,6 +150,7 @@ actions:
 - Euskalmetek ez du ikur meteorologikoen taula osorik argitaratzen: ezagunak zuzenean itzultzen dira eta gainerakoak deskribapenetik. Baliokide argirik gabeko ikur batek egoera ezezagun uzten du.
 - Abisuen testuak gaztelaniaz eta euskaraz baino ez daude.
 - Itsas iragarpena bakarra da euskal kostalde osorako, eta Euskalmetek Bilboko eta Pasaiako mareen taulak baino ez ditu argitaratzen.
+- Osasun Sailak astean behin eta astebete baino gehiagoko atzerapenarekin argitaratzen ditu polen-zenbaketak: sentsoreak eskuragarri dagoen azken eguna erakusten du, ez gaurkoa. Begiratu beti `date` atributua.
 - Euskalmetek radarraren irudi bakoitza 20 minutu inguruko atzerapenarekin argitaratzen du.
 - APIak 400 eskaera onartzen ditu 2 minutuko gako bakoitzeko. Estazio batek eskaera gutxi batzuk erabiltzen ditu 10 minuturo; hasierako estazio-zerrenda (150 eskaera inguru) 12 orduz gordetzen da.
 
@@ -156,6 +158,7 @@ actions:
 
 - Kodea: [MIT](LICENSE).
 - Datuak: Euskalmet - Meteorologiako Euskal Agentzia, Open Data Euskadiren bidez, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.eu) lizentziarekin. Berrerabiltzen badituzu, aipatu iturria.
+- Polena: Eusko Jaurlaritzako Osasun Saila, Open Data Euskadiren bidez.
 - Radarraren oinarrizko mapa: [Natural Earth](https://www.naturalearthdata.com/) (jabari publikoa).
 
 ## Garapena

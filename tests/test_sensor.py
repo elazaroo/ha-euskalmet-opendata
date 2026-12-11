@@ -96,6 +96,7 @@ async def test_only_measured_sensors(
         "C03A_last_reading",
         "C03A_next_high_tide",
         "C03A_next_low_tide",
+        "C03A_pollen",
         "C03A_precipitation",
         "C03A_precipitation_today",
         "C03A_pressure",

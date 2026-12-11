@@ -29,6 +29,7 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetNotFoundError,
     EuskalmetRateLimitError,
     Location,
+    PollenCount,
     RadarFrame,
     SeaForecast,
     Tide,
@@ -768,3 +769,48 @@ async def test_tides(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> 
     assert await client.async_get_tides("pasaia", NOW) == expected
     assert await client.async_get_tides("pasaia", NOW) == expected
     assert mock_api.call_count == 2
+
+
+async def test_pollen(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
+    """The latest day is returned, without sending the key to the pollen API."""
+    _reply(
+        mock_api,
+        f"{PRODUCTION_URL}/pollen-quality/measurements/municipalities/020"
+        "/from/2026-11-10/to/2026-12-10",
+        [
+            {
+                "date": "2026-11-27",
+                "measurementsTotalCount": 3.0,
+                "measurements": [{"specieName": "Betula", "pollenCount": 3.0}],
+            },
+            {
+                "date": "2026-11-28",
+                "measurementsTotalCount": 14.0,
+                "measurements": [
+                    {"specieName": "Urticaceae", "pollenCount": 4.0},
+                    {"specieName": "Cupress/Taxaceae", "pollenCount": 10.0},
+                ],
+            },
+            {"date": "2026-11-29", "measurements": []},
+        ],
+    )
+    assert await client.async_get_pollen("020", NOW) == PollenCount(
+        date(2026, 11, 28), 14.0, {"Cupress/Taxaceae": 10.0, "Urticaceae": 4.0}
+    )
+    assert "Authorization" not in _headers(mock_api)[0]
+
+
+async def test_pollen_missing(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Without counts, none is returned."""
+    base = f"{PRODUCTION_URL}/pollen-quality/measurements/municipalities"
+    _reply(mock_api, f"{base}/059/from/2026-11-10/to/2026-12-10", [])
+    _reply(
+        mock_api,
+        f"{base}/069/from/2026-11-10/to/2026-12-10",
+        {"code": 404},
+        status=404,
+    )
+    assert await client.async_get_pollen("059", NOW) is None
+    assert await client.async_get_pollen("069", NOW) is None

@@ -28,6 +28,7 @@ from .api import (
     EuskalmetRateLimitError,
     HourlyForecast,
     Location,
+    PollenCount,
     SeaForecast,
     Station,
     StationReadings,
@@ -41,6 +42,7 @@ from .const import (
     FORECAST_UPDATE_INTERVAL,
     MAX_BACKOFF,
     NOT_REPORTING_AFTER,
+    POLLEN_UPDATE_INTERVAL,
 )
 
 if TYPE_CHECKING:
@@ -220,8 +222,24 @@ class EuskalmetAlertCoordinator(EuskalmetCoordinator[list[Alert]]):
         return await self.client.async_get_alerts(self.zone_id)
 
 
-class EuskalmetCoastCoordinator(EuskalmetCoordinator[CoastData]):
-    """Fetch the coast forecast and tides, only while an entity uses them."""
+class EuskalmetOnDemandCoordinator[DataT](EuskalmetCoordinator[DataT]):
+    """A coordinator that fetches nothing until an enabled entity is added."""
+
+    _started = False
+
+    @callback
+    def async_start(self) -> None:
+        """Fetch the first data once an enabled entity is added."""
+        if self._started:
+            return
+        self._started = True
+        self.config_entry.async_create_background_task(
+            self.hass, self.async_refresh(), self.name
+        )
+
+
+class EuskalmetCoastCoordinator(EuskalmetOnDemandCoordinator[CoastData]):
+    """Fetch the coast forecast and the tides of the nearest port."""
 
     def __init__(
         self,
@@ -233,17 +251,6 @@ class EuskalmetCoastCoordinator(EuskalmetCoordinator[CoastData]):
         """Initialize the coordinator."""
         super().__init__(hass, entry, client, "coast", COAST_UPDATE_INTERVAL)
         self.tide_location = tide_location
-        self._started = False
-
-    @callback
-    def async_start(self) -> None:
-        """Fetch the first data once an enabled entity is added."""
-        if self._started:
-            return
-        self._started = True
-        self.config_entry.async_create_background_task(
-            self.hass, self.async_refresh(), f"{DOMAIN} coast"
-        )
 
     async def _async_fetch(self) -> CoastData:
         """Fetch today's forecast for the coast and the next tides."""
@@ -252,3 +259,22 @@ class EuskalmetCoastCoordinator(EuskalmetCoordinator[CoastData]):
             self.client.async_get_tides(self.tide_location),
         )
         return CoastData(sea, tides)
+
+
+class EuskalmetPollenCoordinator(EuskalmetOnDemandCoordinator[PollenCount | None]):
+    """Fetch the latest pollen count of the nearest pollen trap."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: EuskalmetConfigEntry,
+        client: EuskalmetClient,
+        municipality_id: str,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(hass, entry, client, "pollen", POLLEN_UPDATE_INTERVAL)
+        self.municipality_id = municipality_id
+
+    async def _async_fetch(self) -> PollenCount | None:
+        """Fetch the latest daily count."""
+        return await self.client.async_get_pollen(self.municipality_id)

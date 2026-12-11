@@ -288,6 +288,21 @@
             "name": "Puerto"
           }
         }
+      },
+      "pollen": {
+        "name": "Polen",
+        "unit_of_measurement": "granos/m³",
+        "state_attributes": {
+          "date": {
+            "name": "Fecha"
+          },
+          "station": {
+            "name": "Estación"
+          },
+          "species": {
+            "name": "Especies"
+          }
+        }
       }
     }
   }

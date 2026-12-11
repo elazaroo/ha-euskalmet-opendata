@@ -288,6 +288,21 @@
             "name": "Portua"
           }
         }
+      },
+      "pollen": {
+        "name": "Polena",
+        "unit_of_measurement": "ale/m³",
+        "state_attributes": {
+          "date": {
+            "name": "Data"
+          },
+          "station": {
+            "name": "Estazioa"
+          },
+          "species": {
+            "name": "Espezieak"
+          }
+        }
       }
     }
   }
