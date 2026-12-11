@@ -27,7 +27,7 @@
         },
         "data_description": {
           "location": "Eguneko eta orduko iragarpenerako erabiltzen den herria.",
-          "alert_zone": "Euskalmeten eremua, zeinaren abisu meteorologikoak erakusten diren."
+          "alert_zone": "Abisu meteorologikoak erakusteko erabiltzen den Euskalmeten eremua."
         }
       },
       "reauth_confirm": {
@@ -50,7 +50,7 @@
     },
     "abort": {
       "already_configured": "Estazio hau konfiguratuta dago jada.",
-      "already_in_progress": "Estazio hau konfiguratzen ari dira jada.",
+      "already_in_progress": "Estazio honen konfigurazioa abian da jada.",
       "cannot_connect": "Ezin izan da Euskalmeten APIarekin konektatu. Saiatu berriro geroago.",
       "invalid_auth": "Euskalmetek baztertu egin du gakoa. Egiaztatu eman zizuten gakoa dela eta oraindik aktibo dagoela.",
       "invalid_key": "Testua ez da baliozko RSA gako pribatu bat.",
@@ -71,7 +71,7 @@
         "data_description": {
           "scan_interval": "Estazioaren irakurketen arteko minutuak. Euskalmetek 10 minuturo argitaratzen ditu balio berriak.",
           "location": "Eguneko eta orduko iragarpenerako erabiltzen den herria.",
-          "alert_zone": "Euskalmeten eremua, zeinaren abisu meteorologikoak erakusten diren."
+          "alert_zone": "Abisu meteorologikoak erakusteko erabiltzen den Euskalmeten eremua."
         }
       }
     },
@@ -100,7 +100,7 @@
       "message": "Ezin izan da Euskalmeten APIarekin konektatu."
     },
     "rate_limited": {
-      "message": "Euskalmetek eskaerak moteltzeko eskatu du; geroago saiatuko da berriro."
+      "message": "Euskalmetek eskaerak gutxitzeko eskatu du; geroago saiatuko da berriro."
     },
     "no_forecast": {
       "message": "Euskalmetek ez du herri honetarako iragarpenik argitaratu."
@@ -109,7 +109,7 @@
   "issues": {
     "station_not_reporting": {
       "title": "{station} estazioak ez du irakurketarik bidaltzen",
-      "description": "Euskalmeten {station} estazioak 12 ordu baino gehiago daramatza irakurketarik bidali gabe, eta, beraz, bere sentsoreak ez daude erabilgarri. Mantentze-lanetan edo zerbitzutik kanpo egon daiteke. Itzultzen ez bada, ireki integrazioaren sarrera eta aukeratu **Birkonfiguratu** beste estazio batera aldatzeko; entitateen identifikatzaileak eta automatizazioak mantentzen dira. Abisu hau desagertu egingo da irakurketak berriro iristen direnean."
+      "description": "Euskalmeten {station} estazioak 12 ordu baino gehiago daramatza irakurketarik bidali gabe, eta, beraz, haren sentsoreak ez daude erabilgarri. Mantentze-lanetan edo zerbitzutik kanpo egon daiteke. Itzultzen ez bada, ireki integrazioaren sarrera eta aukeratu **Birkonfiguratu** beste estazio batera aldatzeko; entitateen identifikatzaileak eta automatizazioak mantentzen dira. Abisu hau desagertu egingo da irakurketak berriro iristen direnean."
     }
   },
   "entity": {
