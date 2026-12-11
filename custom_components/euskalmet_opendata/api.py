@@ -18,6 +18,8 @@ Notes on the API, verified against the production server:
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import json
 import re
 import time
@@ -350,6 +352,14 @@ class Alert:
         return self.severity not in ("", "GREEN")
 
 
+@dataclass(frozen=True, slots=True)
+class RadarFrame:
+    """A precipitation radar image, a transparent PNG of 800 x 800 pixels."""
+
+    time: datetime
+    image: bytes
+
+
 class EuskalmetClient:
     """Client for the Euskalmet open data API."""
 
@@ -616,6 +626,43 @@ class EuskalmetClient:
                 continue
             alerts.append(_parse_alert(zone_id, key, data))
         return sorted(alerts, key=lambda alert: alert.day)
+
+    async def async_get_radar_frame(
+        self, now: datetime | None = None
+    ) -> RadarFrame | None:
+        """Return the latest precipitation intensity image of the radar.
+
+        The images of a UTC day come in one document of up to 1 MB, so this
+        should only be called when an image is needed.
+        """
+        today = (now or datetime.now(UTC)).astimezone(UTC).date()
+        for day in (today, today - timedelta(days=1)):
+            try:
+                data = await self._get(
+                    f"radar/reports/precipitationReport/intensity/for/{day:%Y/%m/%d}"
+                )
+            except EuskalmetNotFoundError:
+                continue
+            if frame := _latest_radar_frame(day, data):
+                return frame
+        return None
+
+
+def _latest_radar_frame(day: date, data: dict[str, Any]) -> RadarFrame | None:
+    """Return the most recent image of a day of radar images."""
+    latest: tuple[datetime, str] | None = None
+    for entry in (data.get("activityAreaReportMapCollection") or {}).get("set", []):
+        content = entry.get("activityMapContent")
+        start = _range_start(day, entry.get("range", ""))
+        if content and start and (latest is None or start > latest[0]):
+            latest = (start, content)
+    if latest is None:
+        return None
+    try:
+        image = base64.b64decode(latest[1], validate=True)
+    except (binascii.Error, ValueError):
+        return None
+    return RadarFrame(latest[0], image)
 
 
 def _parse_hourly(day: date, data: dict[str, Any]) -> list[HourlyForecast]:
