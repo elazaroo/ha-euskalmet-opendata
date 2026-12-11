@@ -346,14 +346,19 @@ async def async_setup_entry(
     data = entry.runtime_data
     coordinator = data.station_coordinator
     measured = coordinator.data.measurements
-    # Sensors created before are kept even if their measure is missing now,
-    # so a station that is silent at startup does not lose them.
-    registered = {
-        registry_entry.unique_id
-        for registry_entry in er.async_entries_for_config_entry(
-            er.async_get(hass), entry.entry_id
-        )
-    }
+    # A station that is silent at startup keeps the sensors created before.
+    # Otherwise only what it measures is created, so after moving to another
+    # station the sensors it lacks are no longer provided and can be removed.
+    registered = (
+        set()
+        if measured
+        else {
+            registry_entry.unique_id
+            for registry_entry in er.async_entries_for_config_entry(
+                er.async_get(hass), entry.entry_id
+            )
+        }
+    )
 
     def wanted(key: str, measures: tuple[str, ...]) -> bool:
         return (
@@ -482,6 +487,7 @@ class EuskalmetDaySensor(EuskalmetStationSensor):
 
     entity_description: EuskalmetDaySensorEntityDescription
     _unrecorded_attributes = frozenset({"time"})
+    _follows_local_day = True
 
     def _points(self) -> Series:
         return self.coordinator.data.since(
@@ -542,6 +548,7 @@ class EuskalmetWarningLevelSensor(
     """The highest warning level of a day in the zone of the station."""
 
     entity_description: EuskalmetWarningSensorEntityDescription
+    _follows_local_day = True
 
     def __init__(
         self,
@@ -645,9 +652,10 @@ class EuskalmetTideSensor(EuskalmetOnDemandSensor[EuskalmetCoastCoordinator]):
         )
 
     async def async_added_to_hass(self) -> None:
-        """Stop waiting for the next tide when the entity is removed."""
+        """Wait for the next tide, and stop waiting when the entity is removed."""
         await super().async_added_to_hass()
         self.async_on_remove(self._cancel)
+        self._schedule()
 
     @callback
     def _cancel(self) -> None:

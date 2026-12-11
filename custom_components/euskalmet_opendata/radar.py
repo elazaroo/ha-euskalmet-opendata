@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-from functools import cache
 from pathlib import Path
 from typing import Final
 
@@ -21,15 +20,14 @@ _TEXT = (240, 244, 248)
 _BOX = (16, 29, 43, 200)
 
 
-@cache
-def _basemap() -> Image.Image:
-    with Image.open(BASEMAP) as image:
-        return image.convert("RGBA")
-
-
 def render(frame: bytes, label: str) -> bytes:
-    """Return a PNG with a radar frame drawn on the base map and a label."""
-    base = _basemap()
+    """Return a PNG with a radar frame drawn on the base map and a label.
+
+    The base map is decoded each time, which takes a few milliseconds, rather
+    than kept in memory between the few images drawn per hour.
+    """
+    with Image.open(BASEMAP) as basemap:
+        base = basemap.convert("RGBA")
     with Image.open(io.BytesIO(frame)) as overlay:
         layer = overlay.convert("RGBA")
     if layer.size != base.size:

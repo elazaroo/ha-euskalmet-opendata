@@ -22,8 +22,8 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetConnectionError,
 )
 from custom_components.euskalmet_opendata.const import (
+    ALERT_UPDATE_INTERVAL,
     ATTRIBUTION,
-    FORECAST_UPDATE_INTERVAL,
 )
 
 from .conftest import NOW, make_entry
@@ -156,7 +156,7 @@ async def test_update_failure(
     """The sensor is unavailable while warnings cannot be fetched."""
     await _setup(hass, mock_client, freezer, ALERTS)
     mock_client.async_get_alerts.side_effect = EuskalmetConnectionError("down")
-    freezer.tick(FORECAST_UPDATE_INTERVAL)
+    freezer.tick(ALERT_UPDATE_INTERVAL)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
@@ -191,3 +191,26 @@ async def test_warning_level_sensors(
     tomorrow = hass.states.get("sensor.zorrotza_warning_level_tomorrow")
     assert (level.state, tomorrow.state) == levels
     assert level.attributes["options"] == ["none", "yellow", "orange", "red"]
+
+
+async def test_day_changes_at_local_midnight(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """At local midnight tomorrow's warning applies without a new download."""
+    mock_client.async_get_alerts.return_value = [ALERTS[1]]
+    # 23:50 local time on 10 December.
+    freezer.move_to(datetime(2026, 12, 10, 22, 50, tzinfo=UTC))
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(ENTITY_ID).state == STATE_OFF
+    level = "sensor.zorrotza_warning_level"
+    assert hass.states.get(level).state == "none"
+
+    freezer.move_to(datetime(2026, 12, 10, 23, 0, 1, tzinfo=UTC))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(ENTITY_ID).state == STATE_ON
+    assert hass.states.get(level).state == "orange"
+    mock_client.async_get_alerts.assert_awaited_once()

@@ -25,7 +25,6 @@ from custom_components.euskalmet_opendata.const import (
     CONF_ALERT_ZONE,
     CONF_LOCATION,
     CONF_LOCATION_ID,
-    CONF_LOCATION_NAME,
     CONF_PRIVATE_KEY,
     CONF_SCAN_INTERVAL,
     CONF_STATION_ID,
@@ -100,7 +99,6 @@ async def test_full_flow(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert result["options"] == {
         CONF_ZONE_ID: "great_bilbao",
         CONF_LOCATION_ID: "barakaldo",
-        CONF_LOCATION_NAME: "Barakaldo (official)",
         CONF_ALERT_ZONE: "BIZKAIA_INTERIOR",
         CONF_SCAN_INTERVAL: 10,
     }
@@ -333,22 +331,6 @@ async def test_location_list_error(hass: HomeAssistant, mock_client: MagicMock) 
     assert result["reason"] == "cannot_connect"
 
 
-async def test_location_name_unavailable(
-    hass: HomeAssistant, mock_client: MagicMock
-) -> None:
-    """Without the official name, one derived from the identifier is stored."""
-    flow_id = await _station_step(hass)
-    await hass.config_entries.flow.async_configure(flow_id, {CONF_STATION_ID: "C039"})
-    mock_client.async_get_location.side_effect = EuskalmetConnectionError("down")
-    result = await hass.config_entries.flow.async_configure(
-        flow_id,
-        {CONF_LOCATION: "ebro_valley/laguardia", CONF_ALERT_ZONE: "core"},
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"][CONF_LOCATION_NAME] == "Laguardia"
-    assert result["options"][CONF_ALERT_ZONE] == "CORE"
-
-
 async def test_reauth(hass: HomeAssistant, mock_client: MagicMock) -> None:
     """A new key replaces the old one in every entry that shared it."""
     entry = make_entry("C03A")
@@ -416,17 +398,18 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     assert entry.options == {
         CONF_ZONE_ID: "great_bilbao",
         CONF_LOCATION_ID: "barakaldo",
-        CONF_LOCATION_NAME: "Barakaldo (official)",
         CONF_ALERT_ZONE: "BIZKAIA_INTERIOR",
         CONF_SCAN_INTERVAL: 15,
     }
 
 
-async def test_options_flow_same_location(
-    hass: HomeAssistant, mock_client: MagicMock
-) -> None:
-    """Keeping the location does not fetch its name again."""
-    entry = await _setup(hass)
+@pytest.mark.usefixtures("mock_client")
+async def test_options_flow_drops_unused_keys(hass: HomeAssistant) -> None:
+    """Options no longer used, like the old location name, are dropped."""
+    entry = make_entry(location_name="Bilbao")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -438,7 +421,6 @@ async def test_options_flow_same_location(
     )
     await hass.async_block_till_done()
     assert entry.options == {**ENTRY_OPTIONS, CONF_SCAN_INTERVAL: 5}
-    mock_client.async_get_location.assert_not_called()
 
 
 async def test_options_flow_not_loaded(
@@ -549,7 +531,6 @@ async def test_reconfigure(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert entry.options == {
         **ENTRY_OPTIONS,
         CONF_LOCATION_ID: "barakaldo",
-        CONF_LOCATION_NAME: "Barakaldo (official)",
         CONF_ALERT_ZONE: "BIZKAIA_INTERIOR",
     }
     entities = er.async_entries_for_config_entry(entity_registry, entry.entry_id)

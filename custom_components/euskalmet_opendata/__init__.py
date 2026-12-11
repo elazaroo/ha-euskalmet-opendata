@@ -20,13 +20,13 @@ from .api import (
     EuskalmetClient,
     EuskalmetError,
     EuskalmetInvalidKeyError,
+    EuskalmetNotFoundError,
     Location,
     Station,
 )
 from .const import (
     CONF_ALERT_ZONE,
     CONF_LOCATION_ID,
-    CONF_LOCATION_NAME,
     CONF_PRIVATE_KEY,
     CONF_STATION_ID,
     CONF_ZONE_ID,
@@ -39,6 +39,8 @@ from .coordinator import (
     EuskalmetPollenCoordinator,
     EuskalmetStationCoordinator,
     ForecastData,
+    async_key_rejected,
+    async_report_not_reporting,
     not_reporting_issue_id,
 )
 
@@ -108,9 +110,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
     try:
         client = await async_create_client(hass, entry.data[CONF_PRIVATE_KEY])
         station = await client.async_get_station(entry.data[CONF_STATION_ID])
-    except (EuskalmetInvalidKeyError, EuskalmetAuthenticationError) as err:
+    except EuskalmetInvalidKeyError as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN, translation_key="invalid_auth"
+        ) from err
+    except EuskalmetAuthenticationError as err:
+        if await async_key_rejected(client):
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="invalid_auth"
+            ) from err
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN, translation_key="cannot_connect"
+        ) from err
+    except EuskalmetNotFoundError as err:
+        # The station was withdrawn: point the user to Reconfigure.
+        async_report_not_reporting(hass, entry, entry.title)
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN, translation_key="cannot_connect"
         ) from err
     except EuskalmetError as err:
         raise ConfigEntryNotReady(
@@ -118,11 +134,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
         ) from err
 
     station_coordinator = EuskalmetStationCoordinator(hass, entry, client, station)
-    location = Location(
-        entry.options[CONF_ZONE_ID],
-        entry.options[CONF_LOCATION_ID],
-        entry.options.get(CONF_LOCATION_NAME),
-    )
+    location = Location(entry.options[CONF_ZONE_ID], entry.options[CONF_LOCATION_ID])
     forecast_coordinator = EuskalmetForecastCoordinator(hass, entry, client, location)
     alert_coordinator = EuskalmetAlertCoordinator(
         hass, entry, client, entry.options[CONF_ALERT_ZONE]

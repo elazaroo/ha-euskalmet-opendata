@@ -27,7 +27,6 @@ from custom_components.euskalmet_opendata.api import (
 from custom_components.euskalmet_opendata.const import (
     CONF_ALERT_ZONE,
     CONF_LOCATION_ID,
-    CONF_LOCATION_NAME,
     CONF_PRIVATE_KEY,
     CONF_SCAN_INTERVAL,
     CONF_STATION_ID,
@@ -92,7 +91,6 @@ LOCATIONS = [
 ENTRY_OPTIONS = {
     CONF_ZONE_ID: "great_bilbao",
     CONF_LOCATION_ID: "bilbao",
-    CONF_LOCATION_NAME: "Bilbao",
     CONF_ALERT_ZONE: "BIZKAIA_COAST",
     CONF_SCAN_INTERVAL: 10,
 }
@@ -146,9 +144,6 @@ def mock_client() -> Generator[MagicMock]:
     client.async_get_sea_forecast.return_value = None
     client.async_get_tides.return_value = []
     client.async_get_pollen.return_value = None
-    client.async_get_location.side_effect = lambda zone, loc: Location(
-        zone, loc, loc.capitalize() + " (official)"
-    )
     with (
         patch(
             "custom_components.euskalmet_opendata.config_flow.async_create_client",

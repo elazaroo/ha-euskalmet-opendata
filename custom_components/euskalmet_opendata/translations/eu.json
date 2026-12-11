@@ -50,6 +50,7 @@
     },
     "abort": {
       "already_configured": "Estazio hau konfiguratuta dago jada.",
+      "already_in_progress": "Estazio hau konfiguratzen ari dira jada.",
       "cannot_connect": "Ezin izan da Euskalmeten APIarekin konektatu. Saiatu berriro geroago.",
       "invalid_auth": "Euskalmetek baztertu egin du gakoa. Egiaztatu eman zizuten gakoa dela eta oraindik aktibo dagoela.",
       "invalid_key": "Testua ez da baliozko RSA gako pribatu bat.",

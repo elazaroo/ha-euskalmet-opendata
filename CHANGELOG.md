@@ -37,6 +37,18 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - The station list preselects the nearest station that is sending readings.
 - A station loads even when its forecast or warnings cannot be fetched yet.
 - Dew point and apparent temperature are rounded to two decimals.
+- The forecast is updated every hour and the coast data every 3 hours, and
+  documents issued on earlier days are not downloaded again: about 12 requests
+  per hour per station.
+- The radar basemap is no longer kept in memory between images.
+- The official name of the forecast location is no longer fetched; it was only
+  shown in diagnostics.
+- Tokens are dated a minute earlier, so a clock running slightly fast is not
+  refused.
+
+### Removed
+
+- The development probe script and the sandbox server support.
 
 ### Fixed
 
@@ -53,6 +65,21 @@ and the project follows [Semantic Versioning](https://semver.org/).
   created until a reload.
 - A station without a position or a response in an unknown charset failed the
   setup.
+- A single refused request at startup asked for a new key; the key is now
+  checked first there too.
+- A withdrawn station kept the entry retrying silently; it now raises the
+  repair issue that suggests moving the entry to another station.
+- Readings of the last hour of the previous day that arrived late were lost
+  for today's summaries.
+- Between local midnight and 01:00 (02:00 in summer) the hourly forecast
+  lacked the current hour.
+- Warnings and today's summaries changed day up to 30 minutes after midnight;
+  they now change at midnight.
+- The next tide was not followed again after the sensor was added again.
+- After moving an entry to another station, sensors the new station lacks
+  stayed unavailable for good; they can now be removed.
+- Starting a second setup of a station being set up showed an untranslated
+  message.
 
 ## [0.1.0] - 2026-12-10
 

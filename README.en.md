@@ -152,7 +152,7 @@ actions:
 - The marine forecast covers the whole Basque coast, and Euskalmet only publishes tide tables for Bilbao and Pasaia.
 - The Health Department publishes pollen counts once a week and more than a week late: the sensor shows the latest day available, not today. Always check the `date` attribute.
 - Euskalmet publishes each radar image about 20 minutes late.
-- The API allows 400 requests every 2 minutes per key. A station uses a few requests every 10 minutes; the initial station list (about 150 requests) is cached for 12 hours.
+- The API allows 400 requests every 2 minutes per key, with no daily limit. A station makes about 12 requests per hour: readings every 10 minutes (configurable), the forecast every hour, warnings every 30 minutes and, if enabled, coast data every 3 hours and pollen every 6 hours. The initial station list (about 150 requests) is cached for 12 hours.
 
 ## License and data
 
@@ -169,14 +169,5 @@ pip install -r requirements_test.txt
 pre-commit install
 pytest
 ```
-
-`scripts/probe.py` queries the API to check its responses (its output must not be committed):
-
-```bash
-export EUSKALMET_TEST_LAT=43.2630 EUSKALMET_TEST_LON=-2.9350
-python scripts/probe.py --sandbox --date 2022-09-26
-```
-
-The sandbox server answers without a key but serves old data. For production, export `EUSKALMET_PRIVATE_KEY` and drop `--sandbox`.
 
 Report bugs and ideas in the [issues](https://github.com/elazaroo/ha-euskalmet-opendata/issues).

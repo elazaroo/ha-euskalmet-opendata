@@ -35,6 +35,7 @@ from .api import (
     Tide,
 )
 from .const import (
+    ALERT_UPDATE_INTERVAL,
     COAST_UPDATE_INTERVAL,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
@@ -56,6 +57,37 @@ _LOGGER = logging.getLogger(__name__)
 def not_reporting_issue_id(entry_id: str) -> str:
     """Return the id of the repair issue raised when a station goes silent."""
     return f"station_not_reporting_{entry_id}"
+
+
+@callback
+def async_report_not_reporting(
+    hass: HomeAssistant, entry: EuskalmetConfigEntry, station: str
+) -> None:
+    """Raise the repair issue of a station that sends no readings."""
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        not_reporting_issue_id(entry.entry_id),
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="station_not_reporting",
+        translation_placeholders={"station": station},
+    )
+
+
+async def async_key_rejected(client: EuskalmetClient) -> bool:
+    """Return whether the key itself is refused, not just one request.
+
+    A refused key stops the updates until it is replaced, so a single
+    refusal is checked first.
+    """
+    try:
+        await client.async_validate()
+    except EuskalmetAuthenticationError:
+        return True
+    except EuskalmetError:
+        return False
+    return False
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,20 +134,6 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
     async def _async_fetch(self) -> DataT:
         """Fetch the data from the API."""
 
-    async def _async_key_rejected(self) -> bool:
-        """Return whether the key itself is refused, not just one request.
-
-        A refused key stops the updates until it is replaced, so a single
-        refusal is checked first.
-        """
-        try:
-            await self.client.async_validate()
-        except EuskalmetAuthenticationError:
-            return True
-        except EuskalmetError:
-            return False
-        return False
-
     def _backoff(self) -> float:
         """Return the delay before the next attempt, doubled on each failure."""
         self._failures += 1
@@ -142,7 +160,7 @@ class EuskalmetCoordinator[DataT](TimestampDataUpdateCoordinator[DataT]):
                 translation_domain=DOMAIN, translation_key="invalid_auth"
             ) from err
         except EuskalmetAuthenticationError as err:
-            if await self._async_key_rejected():
+            if await async_key_rejected(self.client):
                 raise ConfigEntryAuthFailed(
                     translation_domain=DOMAIN, translation_key="invalid_auth"
                 ) from err
@@ -192,15 +210,7 @@ class EuskalmetStationCoordinator(EuskalmetCoordinator[StationReadings]):
         if readings.time and dt_util.utcnow() - readings.time < NOT_REPORTING_AFTER:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         else:
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                issue_id,
-                is_fixable=False,
-                severity=ir.IssueSeverity.WARNING,
-                translation_key="station_not_reporting",
-                translation_placeholders={"station": self.station.name},
-            )
+            async_report_not_reporting(self.hass, self.config_entry, self.station.name)
         return readings
 
 
@@ -247,7 +257,7 @@ class EuskalmetAlertCoordinator(EuskalmetCoordinator[list[Alert]]):
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
-            hass, entry, client, f"warnings {zone_id}", FORECAST_UPDATE_INTERVAL
+            hass, entry, client, f"warnings {zone_id}", ALERT_UPDATE_INTERVAL
         )
         self.zone_id = zone_id
 

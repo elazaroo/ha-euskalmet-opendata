@@ -36,7 +36,6 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 
 PRODUCTION_URL: Final = "https://api.euskadi.eus"
-SANDBOX_URL: Final = "https://api.sandbox.euskadi.eus"
 
 REGION_ID: Final = "basque_country"
 ALERT_ZONES: Final = (
@@ -67,11 +66,17 @@ REQUEST_TIMEOUT: Final = 30
 MAX_PARALLEL_REQUESTS: Final = 4
 TOKEN_LIFETIME: Final = timedelta(hours=1)
 TOKEN_REFRESH_MARGIN: Final = timedelta(minutes=5)
-# A day of readings is complete once its last slot has been published.
+# Tokens are dated a little earlier, so a clock running fast is not refused.
+CLOCK_SKEW: Final = timedelta(minutes=1)
+# A day of readings is complete once its last slot has been published, or in
+# any case some hours later, when late readings are no longer expected.
 DAY_COMPLETE_AFTER: Final = timedelta(minutes=30)
+DAY_FINAL_AFTER: Final = timedelta(hours=3)
+_LAST_SLOT: Final = timedelta(minutes=10)
 
 _AUDIENCE: Final = "met01.apikey"
 _JWT_VERSION: Final = "1.0.0"
+_ISSUER: Final = "ha-euskalmet-opendata"
 _PEM_LABEL: Final = "PRIVATE" + " KEY"  # split so secret scanners skip the template
 _PEM_ARMOR = re.compile(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", re.DOTALL)
 _RANGE_START = re.compile(r"\[(\d{2}):(\d{2})")
@@ -376,13 +381,10 @@ class Location:
 
     zone_id: str
     location_id: str
-    name: str | None = None
 
     @property
     def display_name(self) -> str:
-        """Return the official name, or one derived from the identifier."""
-        if self.name:
-            return self.name
+        """Return a name derived from the identifier."""
         return " ".join(
             part.capitalize() for part in re.split(r"[_ ]", self.location_id)
         )
@@ -481,39 +483,31 @@ class EuskalmetClient:
     def __init__(
         self,
         session: aiohttp.ClientSession,
-        private_key: str | None,
-        *,
-        base_url: str = PRODUCTION_URL,
-        issuer: str = "ha-euskalmet-opendata",
+        private_key: str,
     ) -> None:
-        """Initialize the client.
-
-        ``private_key`` may be ``None`` only for the sandbox server, which
-        answers unauthenticated requests.
-        """
+        """Initialize the client."""
         self._session = session
-        self._base_url = base_url.rstrip("/")
-        self._issuer = issuer
-        self._key = load_private_key(private_key) if private_key else None
-        self._login_id = login_id(self._key) if self._key else None
+        self._key = load_private_key(private_key)
+        self._login_id = login_id(self._key)
         self._token: str | None = None
         self._token_expiry = 0.0
         self._semaphore = asyncio.Semaphore(MAX_PARALLEL_REQUESTS)
         self._complete_days: dict[str, tuple[date, StationReadings]] = {}
         self._tides: dict[tuple[str, date], list[Tide]] = {}
+        # Documents issued before today, which no longer change.
+        self._issued: dict[str, Any] = {}
+        self._issued_today: date | None = None
 
-    def _bearer_token(self) -> str | None:
+    def _bearer_token(self) -> str:
         """Return a valid JWT, signing a new one when it is about to expire."""
-        if self._key is None:
-            return None
         now = time.time()
         if self._token is None or now >= self._token_expiry:
-            issued = int(now)
-            expiry = issued + int(TOKEN_LIFETIME.total_seconds())
+            issued = int(now - CLOCK_SKEW.total_seconds())
+            expiry = int(now + TOKEN_LIFETIME.total_seconds())
             self._token = jwt.encode(
                 {
                     "aud": _AUDIENCE,
-                    "iss": self._issuer,
+                    "iss": _ISSUER,
                     "version": _JWT_VERSION,
                     "iat": issued,
                     "exp": expiry,
@@ -531,9 +525,9 @@ class EuskalmetClient:
         Only the Euskalmet service needs the key; it is not sent to others.
         """
         headers = {"Accept": "application/json"}
-        if service == "euskalmet" and (token := self._bearer_token()):
-            headers["Authorization"] = f"Bearer {token}"
-        url = f"{self._base_url}/{service}/{path.lstrip('/')}"
+        if service == "euskalmet":
+            headers["Authorization"] = f"Bearer {self._bearer_token()}"
+        url = f"{PRODUCTION_URL}/{service}/{path.lstrip('/')}"
         try:
             async with (
                 self._semaphore,
@@ -579,6 +573,21 @@ class EuskalmetClient:
             raise EuskalmetRateLimitError(msg, retry_after)
         msg = f"Unexpected status {status} requesting {path}"
         raise EuskalmetConnectionError(msg)
+
+    async def _get_issued(self, path: str, issued: date, today: date) -> Any:
+        """Return a document issued on a day, kept once that day is over.
+
+        Until the documents of the day are published, those of the day
+        before are used, so keeping them avoids requesting them again.
+        """
+        if issued >= today:
+            return await self._get(path)
+        if self._issued_today != today:
+            self._issued = {}
+            self._issued_today = today
+        if path not in self._issued:
+            self._issued[path] = await self._get(path)
+        return self._issued[path]
 
     async def async_validate(self) -> None:
         """Check that the credentials are accepted by the API."""
@@ -642,7 +651,12 @@ class EuskalmetClient:
         else:
             previous = await self.async_get_readings(station_id, yesterday)
             midnight = datetime(today.year, today.month, today.day, tzinfo=UTC)
-            if current >= midnight + DAY_COMPLETE_AFTER and previous.measurements:
+            last_slot_in = (
+                previous.time is not None and previous.time >= midnight - _LAST_SLOT
+            )
+            if (current >= midnight + DAY_COMPLETE_AFTER and last_slot_in) or (
+                current >= midnight + DAY_FINAL_AFTER
+            ):
                 self._complete_days[station_id] = (yesterday, previous)
         return previous.merge(await self.async_get_readings(station_id, today))
 
@@ -652,22 +666,15 @@ class EuskalmetClient:
         return [entry["regionZoneId"] for entry in data]
 
     async def async_get_locations(self, zone_id: str) -> list[Location]:
-        """Return the forecast locations of a zone, without official names."""
+        """Return the forecast locations of a zone."""
         data = await self._get(f"geo/regions/{REGION_ID}/zones/{zone_id}/locations")
         return [Location(zone_id, entry["regionZoneLocationId"]) for entry in data]
 
     async def async_get_all_locations(self) -> list[Location]:
-        """Return the forecast locations of every zone, without official names."""
+        """Return the forecast locations of every zone."""
         zones = await self.async_get_zones()
         per_zone = await asyncio.gather(*(self.async_get_locations(z) for z in zones))
         return [location for locations in per_zone for location in locations]
-
-    async def async_get_location(self, zone_id: str, location_id: str) -> Location:
-        """Return a forecast location with its official name."""
-        data = await self._get(
-            f"geo/regions/{REGION_ID}/zones/{zone_id}/locations/{location_id}"
-        )
-        return Location(zone_id, location_id, _by_lang(data.get("nameByLang")))
 
     def _forecast_path(self, location: Location, kind: str, issued: date) -> str:
         return (
@@ -683,7 +690,7 @@ class EuskalmetClient:
         for issued in (today, today - timedelta(days=1)):
             path = f"{self._forecast_path(location, kind, issued)}/for/{target:%Y%m%d}"
             try:
-                return await self._get(path)
+                return await self._get_issued(path, issued, today)
             except EuskalmetNotFoundError:
                 continue
         return None
@@ -717,12 +724,17 @@ class EuskalmetClient:
     async def async_get_hourly_forecast(
         self, location: Location, now: datetime | None = None, days: int = 2
     ) -> list[HourlyForecast]:
-        """Return the hourly forecast of a location from the current hour on."""
+        """Return the hourly forecast of a location from the current hour on.
+
+        Each document holds the hours of a UTC day, so right after local
+        midnight the current hour is in the document of the previous UTC day.
+        """
         current = (now or datetime.now(UTC)).astimezone(UTC)
         today = current.astimezone(LOCAL_TZ).date()
+        first = current.date()
         forecasts: list[HourlyForecast] = []
-        for offset in range(days):
-            target = today + timedelta(days=offset)
+        for offset in range((today - first).days + days):
+            target = first + timedelta(days=offset)
             data = await self._get_forecast(location, "trends/measures", target, today)
             if data:
                 forecasts.extend(_parse_hourly(target, data))
@@ -742,8 +754,10 @@ class EuskalmetClient:
         today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
         for issued in (today, today - timedelta(days=1)):
             try:
-                keys = await self._get(
-                    f"alerts/zones/{zone_id}/forecast/at/{issued:%Y/%m/%d}"
+                keys = await self._get_issued(
+                    f"alerts/zones/{zone_id}/forecast/at/{issued:%Y/%m/%d}",
+                    issued,
+                    today,
                 )
             except EuskalmetNotFoundError:
                 continue
@@ -762,7 +776,9 @@ class EuskalmetClient:
             if day < today:
                 continue
             try:
-                data = await self._get(key.removeprefix("euskalmet/"))
+                data = await self._get_issued(
+                    key.removeprefix("euskalmet/"), issued, today
+                )
             except EuskalmetNotFoundError:
                 continue
             alerts.append(_parse_alert(zone_id, day, data))
@@ -795,8 +811,10 @@ class EuskalmetClient:
         today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
         for issued in (today, today - timedelta(days=1)):
             try:
-                data = await self._get(
-                    f"ocean/forecast/at/{issued:%Y/%m/%d}/for/{today:%Y%m%d}"
+                data = await self._get_issued(
+                    f"ocean/forecast/at/{issued:%Y/%m/%d}/for/{today:%Y%m%d}",
+                    issued,
+                    today,
                 )
             except EuskalmetNotFoundError:
                 continue

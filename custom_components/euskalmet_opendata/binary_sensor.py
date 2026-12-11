@@ -57,6 +57,7 @@ class EuskalmetWarningSensor(
 
     # Long texts that would only bloat the recorder database.
     _unrecorded_attributes = frozenset({"description", "upcoming"})
+    _follows_local_day = True
 
     def __init__(
         self,

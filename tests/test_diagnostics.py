@@ -50,7 +50,6 @@ async def test_diagnostics(
         "location": {
             "zone_id": "great_bilbao",
             "location_id": "bilbao",
-            "name": "Bilbao",
         },
         "daily": 4,
         "hourly": 4,

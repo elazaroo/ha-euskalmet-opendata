@@ -50,6 +50,7 @@
     },
     "abort": {
       "already_configured": "Esta estación ya está configurada.",
+      "already_in_progress": "Ya se está configurando esta estación.",
       "cannot_connect": "No se ha podido conectar con la API de Euskalmet. Inténtalo más tarde.",
       "invalid_auth": "Euskalmet ha rechazado la clave. Comprueba que es la que te dieron y que sigue activa.",
       "invalid_key": "El texto no es una clave privada RSA válida.",

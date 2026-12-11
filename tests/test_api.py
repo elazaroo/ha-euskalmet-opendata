@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import aiohttp
 import jwt
 import pytest
-from Crypto.Hash import keccak
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
@@ -125,25 +125,32 @@ def test_load_private_key_not_rsa() -> None:
         load_private_key(pem)
 
 
-@pytest.mark.parametrize("size", [0, 1, 134, 135, 136, 137, 271, 272, 294, 1000])
-def test_keccak256(size: int) -> None:
-    """The built-in Keccak-256 matches a reference implementation."""
+@pytest.mark.parametrize(
+    ("size", "digest"),
+    [
+        (0, "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"),
+        (1, "bc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064bcc98a"),
+        (135, "cbdfd9dee5faad3818d6b06f95a219fd290b0e1706f6a82e5a595b9ce9faca62"),
+        (136, "7ce759f1ab7f9ce437719970c26b0a66ff11fe3e38e17df89cf5d29c7d7f807e"),
+        (137, "ac73d4fae68b8453f764007c1a20ce95994187861f0c3227a3a8e99a73a3b1db"),
+        (272, "fdf2ec49e749960d3c8521a0219af8d03e30e2b3bf19bd16150ee0eaf133d66e"),
+        (1000, "aca79e4146e30eb1c733f6d6060d72471c36ea4e01ebf45d7f4916249c2bbd82"),
+    ],
+)
+def test_keccak256(size: int, digest: str) -> None:
+    """Keccak-256 matches reference digests around the 136-byte block size."""
     data = bytes(range(256)) * 4
-    assert (
-        keccak256(data[:size])
-        == keccak.new(data=data[:size], digest_bits=256).hexdigest()
-    )
+    assert keccak256(data[:size]) == digest
 
 
 def test_login_id_uses_keccak(private_key_pem: str) -> None:
     """The login id is Keccak-256 (not SHA3-256) of the DER public key."""
-    empty = keccak256(b"")
-    assert empty == "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
     key = load_private_key(private_key_pem)
     der = key.public_key().public_bytes(
         serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
     )
-    assert login_id(key) == keccak.new(data=der, digest_bits=256).hexdigest()
+    assert login_id(key) == keccak256(der)
+    assert login_id(key) != hashlib.sha3_256(der).hexdigest()
 
 
 async def test_token_claims_and_reuse(
@@ -168,7 +175,7 @@ async def test_token_claims_and_reuse(
     assert claims["version"] == "1.0.0"
     assert claims["iss"] == "ha-euskalmet-opendata"
     assert claims["loginId"] == login_id(key)
-    assert claims["exp"] - claims["iat"] == 3600
+    assert claims["exp"] - claims["iat"] == 3600 + 60
 
 
 async def test_token_is_renewed_before_expiry(
@@ -183,16 +190,6 @@ async def test_token_is_renewed_before_expiry(
         await client.async_validate()
     first, second = _headers(mock_api)
     assert first["Authorization"] != second["Authorization"]
-
-
-async def test_sandbox_without_key(
-    session: aiohttp.ClientSession, mock_api: AiohttpClientMocker
-) -> None:
-    """Without a key, no authorization header is sent."""
-    sandbox = EuskalmetClient(session, None, base_url="https://sandbox.test")
-    _reply(mock_api, "https://sandbox.test/euskalmet/geo/regions", [])
-    await sandbox.async_validate()
-    assert "Authorization" not in _headers(mock_api)[0]
 
 
 @pytest.mark.parametrize(
@@ -443,7 +440,7 @@ async def test_readings_keep_first_sensor(
 async def test_locations(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
-    """Locations are listed per zone and named on request."""
+    """Locations are listed per zone and named after their identifier."""
     zones = f"{BASE}/geo/regions/basque_country/zones"
     _reply(mock_api, zones, load_fixture("zones.json"))
     for zone in load_fixture("zones.json"):
@@ -453,11 +450,6 @@ async def test_locations(
             else []
         )
         _reply(mock_api, f"{zones}/{zone['regionZoneId']}/locations", payload)
-    _reply(
-        mock_api,
-        f"{zones}/great_bilbao/locations/bilbao",
-        load_fixture("location_bilbao.json"),
-    )
 
     locations = await client.async_get_all_locations()
     assert [location.location_id for location in locations] == [
@@ -470,8 +462,6 @@ async def test_locations(
         "sestao",
     ]
     assert locations[0].display_name == "Barakaldo"
-    named = await client.async_get_location("great_bilbao", "bilbao")
-    assert named.display_name == "Bilbao"
     assert Location("x", "vitoria_gasteiz").display_name == "Vitoria Gasteiz"
 
 
@@ -499,7 +489,7 @@ async def test_daily_forecast(
 async def test_daily_forecast_uses_yesterday_issue(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
-    """Before today's forecast is published, yesterday's issue is used."""
+    """Before today's forecast is published, yesterday's issue is used and kept."""
     _reply(mock_api, f"{FORECAST}/trends/at/2026/12/10/for/20261210", {}, status=404)
     _reply(
         mock_api,
@@ -507,6 +497,14 @@ async def test_daily_forecast_uses_yesterday_issue(
         load_fixture("forecast_trends.json"),
     )
     assert len(await client.async_get_daily_forecast(BILBAO, NOW)) == 7
+    assert len(await client.async_get_daily_forecast(BILBAO, NOW)) == 7
+    # Today's issue is asked for again; yesterday's no longer changes.
+    assert mock_api.call_count == 3
+    # On the next day the kept documents are dropped.
+    next_day = NOW + timedelta(days=1)
+    _reply(mock_api, f"{FORECAST}/trends/at/2026/12/11/for/20261211", {}, status=404)
+    _reply(mock_api, f"{FORECAST}/trends/at/2026/12/10/for/20261211", {}, status=404)
+    assert await client.async_get_daily_forecast(BILBAO, next_day) == []
 
 
 async def test_daily_forecast_unavailable(
@@ -543,6 +541,23 @@ async def test_hourly_forecast(
     assert first.wind_bearing == 213.0
     assert first.symbol_id == "04"
     assert first.description == "Muy nuboso"
+
+
+async def test_hourly_forecast_after_local_midnight(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Right after local midnight the current hour comes from the UTC day before."""
+    for day in ("20261210", "20261211", "20261212"):
+        _reply(
+            mock_api,
+            f"{FORECAST}/trends/measures/at/2026/12/11/for/{day}",
+            load_fixture("forecast_hourly_today.json"),
+        )
+    # 00:30 local time on 11 December is 23:30 UTC on 10 December.
+    now = datetime(2026, 12, 10, 23, 30, tzinfo=UTC)
+    hours = await client.async_get_hourly_forecast(BILBAO, now)
+    assert hours[0].time == datetime(2026, 12, 10, 23, 0, tzinfo=UTC)
+    assert mock_api.call_count == 3
 
 
 async def test_alerts(client: EuskalmetClient, mock_api: AiohttpClientMocker) -> None:
@@ -596,9 +611,11 @@ async def test_alerts_issued_yesterday(
     _reply(mock_api, f"{zone}/for/20261210", load_fixture("alert_sea.json"))
 
     alerts = await client.async_get_alerts("SEA", NOW)
+    assert await client.async_get_alerts("SEA", NOW) == alerts
 
     assert [alert.day for alert in alerts] == [date(2026, 12, 10)]
-    assert mock_api.call_count == 3
+    # The second time only today's list is asked for again.
+    assert mock_api.call_count == 4
 
 
 async def test_incomplete_payloads(
@@ -897,12 +914,57 @@ async def test_unknown_charset(
 async def test_missing_yesterday_is_asked_again(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:
-    """A day without readings is not kept, as they may still arrive."""
+    """A day without its last readings is asked for again for a few hours."""
     yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
     today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
     _reply(mock_api, yesterday, {"code": 404}, status=404)
     _reply(mock_api, today, load_fixture("readings_C03A.json"))
-    later = datetime(2026, 12, 11, 6, 33, tzinfo=UTC)
-    await client.async_get_latest_readings("C03A", later)
-    await client.async_get_latest_readings("C03A", later)
-    assert mock_api.call_count == 4
+
+    def calls() -> int:
+        return sum(1 for call in mock_api.mock_calls if str(call[1]) == yesterday)
+
+    soon = datetime(2026, 12, 11, 1, 0, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", soon)
+    await client.async_get_latest_readings("C03A", soon)
+    assert calls() == 2
+    # The fixture's last slot is at 06:00, so the day is still incomplete.
+    mock_api.clear_requests()
+    _reply(mock_api, yesterday, load_fixture("readings_C03A.json"))
+    _reply(mock_api, today, load_fixture("readings_C03A.json"))
+    await client.async_get_latest_readings("C03A", soon)
+    await client.async_get_latest_readings("C03A", soon)
+    assert calls() == 2
+    # After some hours the day is final, whatever arrived.
+    final = datetime(2026, 12, 11, 3, 0, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", final)
+    await client.async_get_latest_readings("C03A", final)
+    assert calls() == 3
+
+
+async def test_complete_yesterday_is_kept_early(
+    client: EuskalmetClient, mock_api: AiohttpClientMocker
+) -> None:
+    """Once the last slot of yesterday is in, it is not asked for again."""
+    yesterday = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/10"
+    today = f"{BASE}/readings/aggregated/byDay/forStation/C03A/at/2026/12/11"
+    last_slot = {
+        "items": [
+            {
+                "measureType": "measuresForAir",
+                "measureId": "temperature",
+                "readings": [
+                    {
+                        "slots": [{"range": "LocalTime:[23:50:00:000..23:59:59:999]"}],
+                        "values": [5.0],
+                    }
+                ],
+            }
+        ]
+    }
+    _reply(mock_api, yesterday, last_slot)
+    _reply(mock_api, today, {"code": 404}, status=404)
+    soon = datetime(2026, 12, 11, 0, 31, tzinfo=UTC)
+    await client.async_get_latest_readings("C03A", soon)
+    readings = await client.async_get_latest_readings("C03A", soon)
+    assert readings.time == datetime(2026, 12, 10, 23, 50, tzinfo=UTC)
+    assert sum(1 for call in mock_api.mock_calls if str(call[1]) == yesterday) == 1

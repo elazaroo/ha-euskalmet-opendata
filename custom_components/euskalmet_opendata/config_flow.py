@@ -50,7 +50,6 @@ from .const import (
     CONF_ALERT_ZONE,
     CONF_LOCATION,
     CONF_LOCATION_ID,
-    CONF_LOCATION_NAME,
     CONF_PRIVATE_KEY,
     CONF_SCAN_INTERVAL,
     CONF_STATION_ID,
@@ -141,20 +140,10 @@ def _location_selector(locations: list[Location]) -> SelectSelector:
     )
 
 
-async def _async_location_options(
-    client: EuskalmetClient, value: str
-) -> dict[str, str]:
-    """Return the options that store a forecast location and its name."""
+def _location_options(value: str) -> dict[str, str]:
+    """Return the options that store a forecast location."""
     zone_id, location_id = value.split("/", 1)
-    try:
-        location = await client.async_get_location(zone_id, location_id)
-    except EuskalmetError:
-        location = Location(zone_id, location_id)
-    return {
-        CONF_ZONE_ID: zone_id,
-        CONF_LOCATION_ID: location_id,
-        CONF_LOCATION_NAME: location.display_name,
-    }
+    return {CONF_ZONE_ID: zone_id, CONF_LOCATION_ID: location_id}
 
 
 async def _async_get_stations(
@@ -384,9 +373,7 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason=_error_key(err))
 
         if user_input is not None:
-            location = await _async_location_options(
-                self._api, user_input[CONF_LOCATION]
-            )
+            location = _location_options(user_input[CONF_LOCATION])
             alert_zone = user_input[CONF_ALERT_ZONE].upper()
             if self.source == SOURCE_RECONFIGURE:
                 entry = self._get_reconfigure_entry()
@@ -517,15 +504,12 @@ class EuskalmetOptionsFlow(OptionsFlowWithReload):
 
         current = f"{entry.options[CONF_ZONE_ID]}/{entry.options[CONF_LOCATION_ID]}"
         if user_input is not None:
+            # Built anew, so keys no longer used are dropped.
             options = {
-                **entry.options,
                 CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
                 CONF_ALERT_ZONE: user_input[CONF_ALERT_ZONE].upper(),
+                **_location_options(user_input[CONF_LOCATION]),
             }
-            if user_input[CONF_LOCATION] != current:
-                options |= await _async_location_options(
-                    client, user_input[CONF_LOCATION]
-                )
             return self.async_create_entry(data=options)
 
         schema = vol.Schema(

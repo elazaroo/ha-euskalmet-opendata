@@ -168,7 +168,7 @@ actions:
 - La previsión marítima es única para toda la costa vasca y Euskalmet solo publica tablas de mareas de Bilbao y Pasaia.
 - El Departamento de Salud publica los recuentos de polen una vez a la semana y con más de una semana de retraso: el sensor muestra el último día disponible, no el de hoy. Consulta siempre el atributo `date`.
 - Euskalmet publica cada imagen del radar con unos 20 minutos de retraso.
-- La API limita a 400 peticiones cada 2 minutos por clave. Una estación usa unas pocas peticiones cada 10 minutos; la lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
+- La API limita a 400 peticiones cada 2 minutos por clave, sin límite diario. Una estación hace unas 12 peticiones por hora: lecturas cada 10 minutos (configurable), previsión cada hora, avisos cada 30 minutos y, si están activados, costa cada 3 horas y polen cada 6 horas. La lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
 
 ## Licencia y datos
 
@@ -185,14 +185,5 @@ pip install -r requirements_test.txt
 pre-commit install
 pytest
 ```
-
-`scripts/probe.py` consulta la API para comprobar respuestas (su salida no debe subirse al repositorio):
-
-```bash
-export EUSKALMET_TEST_LAT=43.2630 EUSKALMET_TEST_LON=-2.9350
-python scripts/probe.py --sandbox --date 2022-09-26
-```
-
-El servidor *sandbox* responde sin clave pero con datos antiguos. Para producción, exporta `EUSKALMET_PRIVATE_KEY` y quita `--sandbox`.
 
 Los errores y propuestas van en [issues](https://github.com/elazaroo/ha-euskalmet-opendata/issues).
