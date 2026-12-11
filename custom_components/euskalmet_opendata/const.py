@@ -23,6 +23,7 @@ DEFAULT_SCAN_INTERVAL: Final = 10
 MIN_SCAN_INTERVAL: Final = 5
 MAX_SCAN_INTERVAL: Final = 60
 FORECAST_UPDATE_INTERVAL: Final = timedelta(minutes=30)
+COAST_UPDATE_INTERVAL: Final = timedelta(hours=1)
 STATION_CACHE_TTL: Final = timedelta(hours=12)
 
 COASTAL_FORECAST_ZONES: Final = frozenset(

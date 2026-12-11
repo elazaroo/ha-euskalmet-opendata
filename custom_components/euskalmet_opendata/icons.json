@@ -33,6 +33,18 @@
       },
       "dew_point": {
         "default": "mdi:water-thermometer"
+      },
+      "wave_height": {
+        "default": "mdi:waves"
+      },
+      "water_temperature": {
+        "default": "mdi:thermometer-water"
+      },
+      "next_high_tide": {
+        "default": "mdi:waves-arrow-up"
+      },
+      "next_low_tide": {
+        "default": "mdi:waves-arrow-down"
       }
     }
   }

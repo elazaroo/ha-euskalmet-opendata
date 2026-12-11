@@ -17,15 +17,20 @@ from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
     UnitOfIrradiance,
+    UnitOfLength,
     UnitOfPrecipitationDepth,
     UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
 )
+from homeassistant.core import CALLBACK_TYPE, callback
+from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from .api import LOCAL_TZ
 from .const import (
+    COASTAL_FORECAST_ZONES,
+    CONF_ZONE_ID,
     MEASURE_HUMIDITY,
     MEASURE_IRRADIANCE,
     MEASURE_PRECIPITATION,
@@ -38,7 +43,11 @@ from .const import (
     MEASURE_WIND_SPEED_SIGMA,
     STALE_AFTER,
 )
-from .coordinator import EuskalmetAlertCoordinator, EuskalmetStationCoordinator
+from .coordinator import (
+    EuskalmetAlertCoordinator,
+    EuskalmetCoastCoordinator,
+    EuskalmetStationCoordinator,
+)
 from .entity import EuskalmetEntity
 from .meteo import apparent_temperature, dew_point
 
@@ -49,7 +58,7 @@ if TYPE_CHECKING:
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
     from . import EuskalmetConfigEntry
-    from .api import Alert, Measurement, Series, Station
+    from .api import Alert, Measurement, SeaForecast, Series, Station, Tide
 
 PARALLEL_UPDATES = 0
 
@@ -270,6 +279,50 @@ WARNING_SENSORS: tuple[EuskalmetWarningSensorEntityDescription, ...] = (
     ),
 )
 
+
+@dataclass(frozen=True, kw_only=True)
+class EuskalmetSeaSensorEntityDescription(SensorEntityDescription):
+    """A value of the forecast for the coast."""
+
+    value_fn: Callable[[SeaForecast], float | None]
+    with_forecast: bool = False
+
+
+SEA_SENSORS: tuple[EuskalmetSeaSensorEntityDescription, ...] = (
+    EuskalmetSeaSensorEntityDescription(
+        key="wave_height",
+        translation_key="wave_height",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.METERS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=lambda sea: sea.wave_height,
+        with_forecast=True,
+    ),
+    EuskalmetSeaSensorEntityDescription(
+        key="water_temperature",
+        translation_key="water_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value_fn=lambda sea: sea.water_temperature,
+    ),
+)
+
+TIDE_SENSORS = (
+    SensorEntityDescription(
+        key="next_high_tide",
+        translation_key="next_high_tide",
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    SensorEntityDescription(
+        key="next_low_tide",
+        translation_key="next_low_tide",
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+)
+
 LAST_READING = SensorEntityDescription(
     key="last_reading",
     translation_key="last_reading",
@@ -306,6 +359,15 @@ async def async_setup_entry(
     entities.extend(
         EuskalmetWarningLevelSensor(data.alert_coordinator, data.station, description)
         for description in WARNING_SENSORS
+    )
+    coastal = entry.options[CONF_ZONE_ID] in COASTAL_FORECAST_ZONES
+    entities.extend(
+        EuskalmetSeaSensor(data.coast_coordinator, data.station, description, coastal)
+        for description in SEA_SENSORS
+    )
+    entities.extend(
+        EuskalmetTideSensor(data.coast_coordinator, data.station, description, coastal)
+        for description in TIDE_SENSORS
     )
     async_add_entities(entities)
 
@@ -475,3 +537,120 @@ class EuskalmetWarningLevelSensor(
             return "none"
         level = alert.severity.lower()
         return level if level in WARNING_LEVELS else None
+
+
+class EuskalmetCoastSensor(EuskalmetEntity[EuskalmetCoastCoordinator], SensorEntity):
+    """A sensor of the coast, enabled by default for coastal stations only."""
+
+    def __init__(
+        self,
+        coordinator: EuskalmetCoastCoordinator,
+        station: Station,
+        description: SensorEntityDescription,
+        coastal: bool,  # noqa: FBT001
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator, station, description.key)
+        self.entity_description = description
+        self._attr_entity_registry_enabled_default = coastal
+
+    async def async_added_to_hass(self) -> None:
+        """Start downloading the coast data, which nothing fetches otherwise."""
+        await super().async_added_to_hass()
+        self.coordinator.async_start()
+
+
+class EuskalmetSeaSensor(EuskalmetCoastSensor):
+    """A value of today's forecast for the Basque coast."""
+
+    entity_description: EuskalmetSeaSensorEntityDescription
+    _unrecorded_attributes = frozenset({"forecast", "visibility"})
+
+    def _sea(self) -> SeaForecast | None:
+        return self.coordinator.data.sea if self.coordinator.data else None
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the forecast value."""
+        sea = self._sea()
+        return self.entity_description.value_fn(sea) if sea else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the forecast text and visibility, in Basque when possible."""
+        if not self.entity_description.with_forecast:
+            return None
+        sea = self._sea()
+        if sea is None:
+            return {"forecast": None, "visibility": None}
+        basque = self.hass.config.language == "eu"
+        return {
+            "forecast": (sea.description_eu if basque else None) or sea.description,
+            "visibility": (sea.visibility_eu if basque else None) or sea.visibility,
+        }
+
+
+class EuskalmetTideSensor(EuskalmetCoastSensor):
+    """The time of the next high or low tide at the nearest port."""
+
+    _unsub_passed: CALLBACK_TYPE | None = None
+
+    def _next(self) -> Tide | None:
+        if not self.coordinator.data:
+            return None
+        high = self.entity_description.key == "next_high_tide"
+        now = dt_util.utcnow()
+        return next(
+            (
+                tide
+                for tide in self.coordinator.data.tides
+                if tide.high == high and tide.time > now
+            ),
+            None,
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Stop waiting for the next tide when the entity is removed."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self._cancel)
+
+    @callback
+    def _cancel(self) -> None:
+        if self._unsub_passed:
+            self._unsub_passed()
+            self._unsub_passed = None
+
+    @callback
+    def _schedule(self) -> None:
+        """Update the state again when the next tide has passed."""
+        self._cancel()
+        if tide := self._next():
+            self._unsub_passed = async_track_point_in_utc_time(
+                self.hass, self._tide_passed, tide.time
+            )
+
+    @callback
+    def _tide_passed(self, _now: datetime) -> None:
+        self._unsub_passed = None
+        self._schedule()
+        self.async_write_ha_state()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._schedule()
+        super()._handle_coordinator_update()
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Return the time of the next tide."""
+        tide = self._next()
+        return tide.time if tide else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the height of the tide and the port it belongs to."""
+        tide = self._next()
+        return {
+            "height": tide.height if tide else None,
+            "port": self.coordinator.tide_location.capitalize(),
+        }

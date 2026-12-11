@@ -11,8 +11,10 @@ from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util.location import distance
 
 from .api import (
+    TIDE_LOCATIONS,
     EuskalmetAuthenticationError,
     EuskalmetClient,
     EuskalmetError,
@@ -31,6 +33,7 @@ from .const import (
 )
 from .coordinator import (
     EuskalmetAlertCoordinator,
+    EuskalmetCoastCoordinator,
     EuskalmetForecastCoordinator,
     EuskalmetStationCoordinator,
     not_reporting_issue_id,
@@ -56,6 +59,7 @@ class EuskalmetRuntimeData:
     station_coordinator: EuskalmetStationCoordinator
     forecast_coordinator: EuskalmetForecastCoordinator
     alert_coordinator: EuskalmetAlertCoordinator
+    coast_coordinator: EuskalmetCoastCoordinator
 
 
 type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
@@ -64,6 +68,24 @@ type EuskalmetConfigEntry = ConfigEntry[EuskalmetRuntimeData]
 def create_client(hass: HomeAssistant, private_key: str) -> EuskalmetClient:
     """Return an API client using Home Assistant's shared HTTP session."""
     return EuskalmetClient(async_get_clientsession(hass), private_key)
+
+
+def nearest_tide_location(station: Station) -> str:
+    """Return the tide location closest to a station."""
+    if station.latitude is None or station.longitude is None:
+        return next(iter(TIDE_LOCATIONS))
+    return min(
+        TIDE_LOCATIONS,
+        key=lambda location: (
+            distance(
+                station.latitude,
+                station.longitude,
+                TIDE_LOCATIONS[location][1],
+                TIDE_LOCATIONS[location][2],
+            )
+            or 0
+        ),
+    )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) -> bool:
@@ -102,6 +124,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: EuskalmetConfigEntry) ->
         station_coordinator=station_coordinator,
         forecast_coordinator=forecast_coordinator,
         alert_coordinator=alert_coordinator,
+        coast_coordinator=EuskalmetCoastCoordinator(
+            hass, entry, client, nearest_tide_location(station)
+        ),
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

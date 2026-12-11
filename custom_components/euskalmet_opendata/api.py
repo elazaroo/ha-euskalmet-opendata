@@ -25,6 +25,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from datetime import time as time_of_day
 from http import HTTPStatus
 from typing import Any, Final
 from zoneinfo import ZoneInfo
@@ -49,6 +50,11 @@ ALERT_ZONES: Final = (
     "CORE",
 )
 STATION_TYPE_METEOROLOGICAL: Final = "METEOROLOGICAL"
+# The only places with tide tables: their forecast zone and position.
+TIDE_LOCATIONS: Final = {
+    "bilbao": ("great_bilbao", 43.3500, -3.0400),
+    "pasaia": ("donostialdea", 43.3240, -1.9290),
+}
 
 LOCAL_TZ: Final = ZoneInfo("Europe/Madrid")
 REQUEST_TIMEOUT: Final = 30
@@ -360,6 +366,27 @@ class RadarFrame:
     image: bytes
 
 
+@dataclass(frozen=True, slots=True)
+class SeaForecast:
+    """The forecast for the Basque coast, in Spanish and Basque."""
+
+    wave_height: float | None
+    water_temperature: float | None
+    description: str | None
+    description_eu: str | None
+    visibility: str | None
+    visibility_eu: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Tide:
+    """A high or low tide and its height in metres."""
+
+    time: datetime
+    high: bool
+    height: float
+
+
 class EuskalmetClient:
     """Client for the Euskalmet open data API."""
 
@@ -385,6 +412,7 @@ class EuskalmetClient:
         self._token_expiry = 0.0
         self._semaphore = asyncio.Semaphore(MAX_PARALLEL_REQUESTS)
         self._complete_days: dict[str, tuple[date, StationReadings]] = {}
+        self._tides: dict[tuple[str, date], list[Tide]] = {}
 
     def _bearer_token(self) -> str | None:
         """Return a valid JWT, signing a new one when it is about to expire."""
@@ -646,6 +674,75 @@ class EuskalmetClient:
             if frame := _latest_radar_frame(day, data):
                 return frame
         return None
+
+    async def async_get_sea_forecast(
+        self, now: datetime | None = None
+    ) -> SeaForecast | None:
+        """Return today's forecast for the coast, issued today or yesterday."""
+        today = (now or datetime.now(UTC)).astimezone(LOCAL_TZ).date()
+        for issued in (today, today - timedelta(days=1)):
+            try:
+                data = await self._get(
+                    f"ocean/forecast/at/{issued:%Y/%m/%d}/for/{today:%Y%m%d}"
+                )
+            except EuskalmetNotFoundError:
+                continue
+            text = data.get("forecastTextByLang")
+            visibility = (data.get("visibility") or {}).get("descriptionByLang")
+            return SeaForecast(
+                wave_height=data.get("waveHeight"),
+                water_temperature=(data.get("waterTemperature") or {}).get("value"),
+                description=_by_lang(text),
+                description_eu=_by_lang(text, "BASQUE"),
+                visibility=_by_lang(visibility),
+                visibility_eu=_by_lang(visibility, "BASQUE"),
+            )
+        return None
+
+    async def async_get_tides(
+        self, location_id: str, now: datetime | None = None
+    ) -> list[Tide]:
+        """Return the tides of today and tomorrow (UTC) at a tide location.
+
+        Tide tables do not change, so each day is requested once.
+        """
+        zone_id = TIDE_LOCATIONS[location_id][0]
+        today = (now or datetime.now(UTC)).astimezone(UTC).date()
+        days = (today, today + timedelta(days=1))
+        self._tides = {
+            key: value for key, value in self._tides.items() if key[1] in days
+        }
+        tides: list[Tide] = []
+        for day in days:
+            if (cached := self._tides.get((location_id, day))) is None:
+                try:
+                    data = await self._get(
+                        f"astro/tides/regions/{REGION_ID}/zones/{zone_id}"
+                        f"/locations/{location_id}/reports/for/{day:%Y/%m/%d}"
+                    )
+                except EuskalmetNotFoundError:
+                    data = {}
+                cached = self._tides[(location_id, day)] = _parse_tides(day, data)
+            tides.extend(cached)
+        return sorted(tides, key=lambda tide: tide.time)
+
+
+def _parse_tides(day: date, data: dict[str, Any]) -> list[Tide]:
+    """Parse the tides of a UTC day; their times are UTC too."""
+    tides = []
+    for entry in data.get("tides", []):
+        try:
+            clock = time_of_day.fromisoformat(entry["time"])
+            tides.append(
+                Tide(
+                    time=datetime.combine(day, clock, UTC),
+                    high=entry["phase"] == "HIGH_TIDE",
+                    height=float(entry["high"]),
+                )
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+    return tides
 
 
 def _latest_radar_frame(day: date, data: dict[str, Any]) -> RadarFrame | None:

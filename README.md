@@ -19,6 +19,7 @@ Cada estación configurada aparece como un dispositivo con:
 | `weather` | Estado actual según la previsión, valores medidos por la estación y previsión diaria y por horas. |
 | Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
 | Nivel de aviso | Nivel de hoy y de mañana: `none`, `yellow`, `orange` o `red`. |
+| Costa | Altura de las olas y temperatura del mar (con el texto de la previsión marítima y la visibilidad), y próxima pleamar y bajamar del puerto más cercano con tabla de mareas, con su altura. Activadas por defecto solo si la localidad de previsión es costera; si no, puedes activarlas tú. Desactivadas no hacen ninguna petición. |
 | Radar de precipitación | Cámara con la última imagen del radar de Euskalmet (cada 10 minutos, 100 km alrededor de Kapildui) sobre un mapa. Solo se descarga cuando alguien la mira. |
 
 Todas las entidades llevan la atribución *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
@@ -163,6 +164,7 @@ actions:
 - Algunas estaciones del listado no envían datos o no miden todas las magnitudes.
 - Euskalmet no publica una tabla completa de símbolos meteorológicos: los conocidos se traducen directamente y el resto a partir de su descripción. Un símbolo sin equivalencia clara deja el estado como desconocido.
 - Los textos de los avisos solo existen en castellano y euskera.
+- La previsión marítima es única para toda la costa vasca y Euskalmet solo publica tablas de mareas de Bilbao y Pasaia.
 - Euskalmet publica cada imagen del radar con unos 20 minutos de retraso.
 - La API limita a 400 peticiones cada 2 minutos por clave. Una estación usa unas pocas peticiones cada 10 minutos; la lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
 
