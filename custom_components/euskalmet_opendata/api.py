@@ -67,6 +67,8 @@ REQUEST_TIMEOUT: Final = 30
 MAX_PARALLEL_REQUESTS: Final = 4
 TOKEN_LIFETIME: Final = timedelta(hours=1)
 TOKEN_REFRESH_MARGIN: Final = timedelta(minutes=5)
+# Tokens are dated a little earlier, so a clock running fast is not refused.
+CLOCK_SKEW: Final = timedelta(minutes=1)
 # A day of readings is complete once its last slot has been published, or in
 # any case some hours later, when late readings are no longer expected.
 DAY_COMPLETE_AFTER: Final = timedelta(minutes=30)
@@ -511,8 +513,8 @@ class EuskalmetClient:
             return None
         now = time.time()
         if self._token is None or now >= self._token_expiry:
-            issued = int(now)
-            expiry = issued + int(TOKEN_LIFETIME.total_seconds())
+            issued = int(now - CLOCK_SKEW.total_seconds())
+            expiry = int(now + TOKEN_LIFETIME.total_seconds())
             self._token = jwt.encode(
                 {
                     "aud": _AUDIENCE,

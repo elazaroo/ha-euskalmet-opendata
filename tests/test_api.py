@@ -168,7 +168,7 @@ async def test_token_claims_and_reuse(
     assert claims["version"] == "1.0.0"
     assert claims["iss"] == "ha-euskalmet-opendata"
     assert claims["loginId"] == login_id(key)
-    assert claims["exp"] - claims["iat"] == 3600
+    assert claims["exp"] - claims["iat"] == 3600 + 60
 
 
 async def test_token_is_renewed_before_expiry(
