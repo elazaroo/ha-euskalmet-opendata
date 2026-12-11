@@ -22,8 +22,8 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetConnectionError,
 )
 from custom_components.euskalmet_opendata.const import (
+    ALERT_UPDATE_INTERVAL,
     ATTRIBUTION,
-    FORECAST_UPDATE_INTERVAL,
 )
 
 from .conftest import NOW, make_entry
@@ -156,7 +156,7 @@ async def test_update_failure(
     """The sensor is unavailable while warnings cannot be fetched."""
     await _setup(hass, mock_client, freezer, ALERTS)
     mock_client.async_get_alerts.side_effect = EuskalmetConnectionError("down")
-    freezer.tick(FORECAST_UPDATE_INTERVAL)
+    freezer.tick(ALERT_UPDATE_INTERVAL)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE

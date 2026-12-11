@@ -35,6 +35,7 @@ from .api import (
     Tide,
 )
 from .const import (
+    ALERT_UPDATE_INTERVAL,
     COAST_UPDATE_INTERVAL,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
@@ -256,7 +257,7 @@ class EuskalmetAlertCoordinator(EuskalmetCoordinator[list[Alert]]):
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
-            hass, entry, client, f"warnings {zone_id}", FORECAST_UPDATE_INTERVAL
+            hass, entry, client, f"warnings {zone_id}", ALERT_UPDATE_INTERVAL
         )
         self.zone_id = zone_id
 

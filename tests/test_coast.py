@@ -12,7 +12,11 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.euskalmet_opendata import nearest_tide_location
 from custom_components.euskalmet_opendata.api import SeaForecast, Station, Tide
-from custom_components.euskalmet_opendata.const import CONF_ZONE_ID, DOMAIN
+from custom_components.euskalmet_opendata.const import (
+    COAST_UPDATE_INTERVAL,
+    CONF_ZONE_ID,
+    DOMAIN,
+)
 
 from .conftest import NOW, STATIONS, make_entry
 
@@ -77,8 +81,8 @@ async def test_coast_sensors(
     assert low.attributes["height"] == 1.4
     mock_client.async_get_tides.assert_awaited_once()
 
-    # The hourly update reschedules the wait for the next tide.
-    freezer.move_to(NOW + timedelta(hours=1, seconds=1))
+    # The next update reschedules the wait for the next tide.
+    freezer.move_to(NOW + COAST_UPDATE_INTERVAL + timedelta(seconds=1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert mock_client.async_get_tides.await_count == 2
