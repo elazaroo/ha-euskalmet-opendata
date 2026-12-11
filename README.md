@@ -1,99 +1,134 @@
-# Euskalmet (Open Data) para Home Assistant
+<p align="center">
+  <img src="https://raw.githubusercontent.com/elazaroo/ha-euskalmet-opendata/main/custom_components/euskalmet_opendata/brand/icon@2x.png" alt="" width="112">
+</p>
 
-**Español** · [Euskara](README.eu.md) · [English](README.en.md)
+<h1 align="center">Euskalmet (Open Data)</h1>
 
-Integración no oficial de Home Assistant para la [API de datos abiertos de Euskalmet](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/): lecturas de las estaciones meteorológicas cada 10 minutos, previsión por localidad y avisos meteorológicos de Euskadi.
+<p align="center">
+  Weather station readings, forecasts, warnings and radar for the Basque Country,<br>
+  from the <a href="https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/">Euskalmet open data API</a>.
+</p>
 
-> Este proyecto no está afiliado, respaldado ni vinculado a Euskalmet ni al Gobierno Vasco.
+<p align="center">
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/releases/latest"><img src="https://img.shields.io/github/v/release/elazaroo/ha-euskalmet-opendata?style=flat-square" alt="Release"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat-square" alt="HACS"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2?style=flat-square&logo=homeassistant&logoColor=white" alt="Home Assistant 2026.10+">
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/elazaroo/ha-euskalmet-opendata/validate.yml?branch=main&style=flat-square&label=validate" alt="Validate"></a>
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/elazaroo/ha-euskalmet-opendata/tests.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/blob/main/LICENSE"><img src="https://img.shields.io/github/license/elazaroo/ha-euskalmet-opendata?style=flat-square" alt="License"></a>
+</p>
 
-## Qué ofrece
+<p align="center"><b>English</b> · <a href="https://github.com/elazaroo/ha-euskalmet-opendata/blob/main/README.es.md">Español</a> · <a href="https://github.com/elazaroo/ha-euskalmet-opendata/blob/main/README.eu.md">Euskara</a></p>
 
-Cada estación configurada aparece como un dispositivo con:
+> This project is not affiliated with, endorsed by or connected to Euskalmet or the Basque Government.
 
-| Entidad | Descripción |
+## Highlights
+
+- **Station readings every 10 minutes**, and a stale value shows as *unavailable*, never as 0.
+- **Today's summary**: rain total, minimum, maximum and strongest gust since midnight, computed from the readings without extra requests.
+- **Daily and hourly forecast** and **weather warnings** for your zone.
+- **Precipitation radar** that is only downloaded while you look at it.
+- Optional **coast** (waves, sea temperature, tides) and **pollen** sensors.
+- **Lightweight**: nothing to install and about 12 requests per hour per station.
+- In **English, Spanish and Basque**.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/elazaroo/ha-euskalmet-opendata/main/docs/images/radar.png" alt="Euskalmet precipitation radar camera" width="480"><br>
+  <sub>The precipitation radar camera. Data: Euskalmet (CC BY 4.0); basemap: Natural Earth.</sub>
+</p>
+
+## Features
+
+Each configured station is a device with:
+
+| Entity | Description |
 |---|---|
-| Sensores | Una por cada medida que da la estación: temperatura, humedad, presión, irradiancia solar, precipitación de los últimos 10 minutos, velocidad, racha y dirección del viento. Las desviaciones del viento están desactivadas por defecto. |
-| Resumen de hoy | Precipitación acumulada, temperatura mínima y máxima y racha máxima desde la medianoche (hora local), con la hora de cada extremo. |
-| Calculados | Punto de rocío y sensación térmica, a partir de temperatura, humedad y viento. |
-| Última lectura | Hora de la lectura más reciente (diagnóstico). |
-| `weather` | Estado actual según la previsión, valores medidos por la estación y previsión diaria y por horas. |
-| Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
-| Nivel de aviso | Nivel de hoy y de mañana: `none`, `yellow`, `orange` o `red`. |
-| Costa | Altura de las olas y temperatura del mar (con el texto de la previsión marítima y la visibilidad), y próxima pleamar y bajamar del puerto más cercano con tabla de mareas, con su altura. Activadas por defecto solo si la localidad de previsión es costera; si no, puedes activarlas tú. Desactivadas no hacen ninguna petición. |
-| Polen | Desactivado por defecto. Granos de polen por m³ del último día publicado en el captador más cercano (Bilbao, Vitoria-Gasteiz o Donostia), con la fecha y el recuento por especie. Desactivado no hace ninguna petición. |
-| Radar de precipitación | Cámara con la última imagen del radar de Euskalmet (cada 10 minutos, 100 km alrededor de Kapildui) sobre un mapa. Solo se descarga cuando alguien la mira. |
+| Sensors | One per measure the station reports: temperature, humidity, pressure, solar irradiance, precipitation in the last 10 minutes, wind speed, gust and direction. Wind deviation sensors are disabled by default. |
+| Today's summary | Precipitation total, minimum and maximum temperature and maximum wind gust since local midnight, with the time of each extreme. |
+| Derived | Dew point and apparent temperature, computed from temperature, humidity and wind. |
+| Last reading | Time of the latest reading (diagnostic). |
+| `weather` | Current condition from the forecast, values measured by the station, and daily and hourly forecasts. |
+| Weather warning | Binary sensor that is on while a yellow, orange or red warning applies today in the chosen zone. |
+| Warning level | Level for today and tomorrow: `none`, `yellow`, `orange` or `red`. |
+| Coast | Wave height and sea temperature (with the marine forecast text and visibility), and the next high and low tide at the nearest port with a tide table, with their height. Enabled by default only when the forecast location is on the coast; otherwise you can enable them. Disabled, they make no requests. |
+| Pollen | Disabled by default. Pollen grains per m³ on the latest published day at the nearest pollen trap (Bilbao, Vitoria-Gasteiz or Donostia), with the date and the count of each species. Disabled, it makes no requests. |
+| Precipitation radar | Camera with Euskalmet's latest radar image (every 10 minutes, 100 km around Kapildui) on a map. It is only downloaded when someone looks at it. |
 
-Todas las entidades llevan la atribución *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
+Every entity carries the attribution *Datos: Euskalmet - Agencia Vasca de Meteorología (CC BY 4.0)*.
 
-## Requisitos
+## Requirements
 
-- Home Assistant 2026.10 o posterior.
-- Una clave de la API de Euskalmet (gratuita).
+- Home Assistant 2026.10 or later.
+- A Euskalmet API key (free).
 
-## Conseguir la clave
+## Getting a key
 
-1. Abre la [página de la API de Euskalmet](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/) en Open Data Euskadi y entra en el portal de solicitud de claves que enlaza (`api.euskadi.eus/met01uiApiKeyUsersWar`).
-2. Regístrate y solicita el acceso. Recibirás una pareja de claves: la integración solo necesita la **clave privada**.
-3. Guárdala en un lugar seguro. Puedes pegarla con o sin las líneas `BEGIN`/`END`, y aunque se pierdan los saltos de línea.
+1. Open the [Euskalmet API page](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/) on Open Data Euskadi and follow its link to the key request portal (`api.euskadi.eus/met01uiApiKeyUsersWar`).
+2. Register and request access. You will receive a key pair: the integration only needs the **private key**.
+3. Keep it somewhere safe. You can paste it with or without the `BEGIN`/`END` lines, even if the line breaks are lost.
 
-Home Assistant guarda la clave en su configuración y la integración nunca la escribe en los registros ni en los diagnósticos.
+Home Assistant stores the key in its configuration, and the integration never writes it to the logs or diagnostics.
 
-## Instalación
+## Installation
 
-### Con HACS
+### With HACS
 
-1. En HACS, abre el menú ⋮ → **Repositorios personalizados**.
-2. Añade `https://github.com/elazaroo/ha-euskalmet-opendata` con el tipo **Integración**.
-3. Busca **Euskalmet (Open Data)**, descárgala y reinicia Home Assistant.
+[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=elazaroo&repository=ha-euskalmet-opendata&category=integration)
+
+1. In HACS, open the ⋮ menu → **Custom repositories**.
+2. Add `https://github.com/elazaroo/ha-euskalmet-opendata` with the **Integration** type.
+3. Search for **Euskalmet (Open Data)**, download it and restart Home Assistant.
 
 ### Manual
 
-Copia la carpeta `custom_components/euskalmet_opendata` en la carpeta `custom_components` de tu configuración y reinicia Home Assistant.
+Copy `custom_components/euskalmet_opendata` into the `custom_components` folder of your configuration and restart Home Assistant.
 
-## Configuración
+## Configuration
 
-**Ajustes → Dispositivos y servicios → Añadir integración → Euskalmet (Open Data)**:
+[![Add the Euskalmet (Open Data) integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=euskalmet_opendata)
 
-1. **Clave**: pega la clave privada. Al añadir más estaciones puedes dejarla vacía para reutilizar la ya guardada.
-2. **Estación**: las estaciones meteorológicas aparecen ordenadas por distancia a la ubicación de tu Home Assistant (nombre, municipio y distancia). Solo se aceptan estaciones con datos en el último día.
-3. **Previsión y avisos**: localidad de previsión y zona de avisos. Ambas se proponen a partir del municipio y la provincia de la estación; compruébalas.
+**Settings → Devices & services → Add integration → Euskalmet (Open Data)**:
 
-Cada estación es una entrada independiente; repite el proceso para añadir otras.
+1. **Key**: paste the private key. When adding more stations you can leave it empty to reuse the stored one.
+2. **Station**: weather stations sorted by distance to your Home Assistant location (name, municipality and distance). Only stations with readings in the last day are accepted.
+3. **Forecast and warnings**: forecast location and warning zone. Both are suggested from the station's municipality and province; check them.
 
-**Opciones** (botón *Configurar* de la entrada): intervalo de actualización (5-60 minutos, 10 por defecto), localidad de previsión y zona de avisos.
+Each station is a separate entry; repeat the process to add more.
 
-**Cambiar de estación** (*Reconfigurar* en el menú de la entrada): eliges otra estación y, de nuevo, localidad y zona. Se conservan los identificadores de las entidades, el historial y las automatizaciones; solo cambia el nombre del dispositivo.
+**Options** (the entry's *Configure* button): update interval (5-60 minutes, default 10), forecast location and warning zone.
 
-Si una estación pasa más de 12 horas sin enviar lecturas, aparece un aviso en **Ajustes → Reparaciones** que propone cambiarla. Desaparece solo cuando vuelven los datos.
+**Changing station** (*Reconfigure* in the entry's menu): pick another station and, again, the forecast location and warning zone. Entity IDs, history and automations are kept; only the device name changes.
 
-Si Euskalmet rechaza la clave, Home Assistant pedirá una nueva y la aplicará a todas las estaciones que usaban la anterior.
+If a station sends no readings for more than 12 hours, a notice in **Settings → Repairs** suggests changing it. It goes away by itself when data comes back.
 
-## Entidades
+If Euskalmet rejects the key, Home Assistant asks for a new one and applies it to every station that used the old one.
 
-Los identificadores dependen del idioma de Home Assistant. Para la estación *Zorrotza* en español:
+## Entities
 
-- `sensor.zorrotza_temperatura`, `sensor.zorrotza_humedad`, `sensor.zorrotza_presion`, `sensor.zorrotza_velocidad_del_viento`…
+Entity ids depend on the Home Assistant language. For the *Zorrotza* station in English:
+
+- `sensor.zorrotza_temperature`, `sensor.zorrotza_humidity`, `sensor.zorrotza_pressure`, `sensor.zorrotza_wind_speed`…
 - `weather.zorrotza`
-- `binary_sensor.zorrotza_aviso_meteorologico`
-- `camera.zorrotza_radar_de_precipitacion`
+- `binary_sensor.zorrotza_weather_warning`
+- `camera.zorrotza_precipitation_radar`
 
-Un valor con más de 90 minutos o una medida que la estación deja de enviar se muestran como **no disponibles**, nunca como 0.
+A value older than 90 minutes, or a measure the station stops sending, is shown as **unavailable**, never as 0.
 
-### Atributos del aviso meteorológico
+### Weather warning attributes
 
-| Atributo | Contenido |
+| Attribute | Content |
 |---|---|
-| `zone` | Zona de avisos, p. ej. `bizkaia_coast` |
-| `level` | `green`, `yellow`, `orange` o `red` |
-| `causes` | Códigos de causa de Euskalmet, p. ej. `SEA_COAST_RISK_GALE` |
-| `description` | Texto del aviso, en euskera si Home Assistant está en euskera y en castellano en los demás casos |
-| `valid_from`, `valid_until` | Día al que se aplica el aviso (las horas concretas, si las hay, vienen en el texto) |
-| `issued` | Hora de emisión |
-| `upcoming` | Avisos ya emitidos para los próximos días |
+| `zone` | Warning zone, e.g. `bizkaia_coast` |
+| `level` | `green`, `yellow`, `orange` or `red` |
+| `causes` | Euskalmet cause codes, e.g. `SEA_COAST_RISK_GALE` |
+| `description` | Warning text, in Basque when Home Assistant uses Basque and in Spanish otherwise |
+| `valid_from`, `valid_until` | Day the warning applies to (specific hours, when given, are in the text) |
+| `issued` | Issue time |
+| `upcoming` | Warnings already issued for the next days |
 
-## Ejemplos
+## Examples
 
-### Tarjeta de previsión
+### Forecast card
 
 ```yaml
 type: weather-forecast
@@ -105,79 +140,63 @@ forecast_type: hourly
 
 ```yaml
 type: picture-entity
-entity: camera.zorrotza_radar_de_precipitacion
+entity: camera.zorrotza_precipitation_radar
 show_state: false
 ```
 
-El atributo `time` indica el inicio de los 10 minutos que muestra la imagen.
+The `time` attribute is the start of the 10 minutes shown by the image.
 
-### Tarjeta visible solo con aviso
+### Card shown only during a warning
 
 ```yaml
 type: conditional
 conditions:
   - condition: state
-    entity: binary_sensor.zorrotza_aviso_meteorologico
+    entity: binary_sensor.zorrotza_weather_warning
     state: "on"
 card:
   type: markdown
   content: >-
-    **Aviso {{ state_attr('binary_sensor.zorrotza_aviso_meteorologico', 'level') }}**
+    **Warning: {{ state_attr('binary_sensor.zorrotza_weather_warning', 'level') }}**
 
-    {{ state_attr('binary_sensor.zorrotza_aviso_meteorologico', 'description') }}
+    {{ state_attr('binary_sensor.zorrotza_weather_warning', 'description') }}
 ```
 
-### Notificación si mañana hay aviso naranja o rojo
+### Notification when a warning starts
 
 ```yaml
-alias: Aviso de Euskalmet para mañana
+alias: Euskalmet warning
 triggers:
   - trigger: state
-    entity_id: sensor.zorrotza_nivel_de_aviso_manana
-    to:
-      - orange
-      - red
-actions:
-  - action: notify.notify
-    data:
-      message: "Mañana hay aviso {{ states('sensor.zorrotza_nivel_de_aviso_manana') }}"
-```
-
-### Notificación al activarse un aviso
-
-```yaml
-alias: Aviso de Euskalmet
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.zorrotza_aviso_meteorologico
+    entity_id: binary_sensor.zorrotza_weather_warning
     to: "on"
 actions:
   - action: notify.notify
     data:
-      title: "Aviso {{ state_attr(trigger.entity_id, 'level') }}"
+      title: "Warning: {{ state_attr(trigger.entity_id, 'level') }}"
       message: "{{ state_attr(trigger.entity_id, 'description') }}"
 ```
 
-## Limitaciones
+## Limitations
 
-- Euskalmet publica las lecturas con unos 10-15 minutos de retraso.
-- El resumen de hoy se calcula con las lecturas de la estación: si esta deja de enviar datos durante un rato, el acumulado puede quedarse corto.
-- Algunas estaciones del listado no envían datos o no miden todas las magnitudes.
-- Euskalmet no publica una tabla completa de símbolos meteorológicos: los conocidos se traducen directamente y el resto a partir de su descripción. Un símbolo sin equivalencia clara deja el estado como desconocido.
-- Los textos de los avisos solo existen en castellano y euskera.
-- La previsión marítima es única para toda la costa vasca y Euskalmet solo publica tablas de mareas de Bilbao y Pasaia.
-- El Departamento de Salud publica los recuentos de polen una vez a la semana y con más de una semana de retraso: el sensor muestra el último día disponible, no el de hoy. Consulta siempre el atributo `date`.
-- Euskalmet publica cada imagen del radar con unos 20 minutos de retraso.
-- La API limita a 400 peticiones cada 2 minutos por clave, sin límite diario. Una estación hace unas 12 peticiones por hora: lecturas cada 10 minutos (configurable), previsión cada hora, avisos cada 30 minutos y, si están activados, costa cada 3 horas y polen cada 6 horas. La lista inicial de estaciones (unas 150 peticiones) se guarda 12 horas.
+- Euskalmet publishes readings about 10-15 minutes late.
+- Today's summary is computed from the station readings: if the station stops sending data for a while, the total can fall short.
+- Some listed stations send no data or do not measure every quantity.
+- Euskalmet does not publish a complete weather symbol table: known symbols map directly and the rest are classified from their description. A symbol without a clear match leaves the state unknown.
+- Warning texts exist only in Spanish and Basque.
+- The marine forecast covers the whole Basque coast, and Euskalmet only publishes tide tables for Bilbao and Pasaia.
+- The Health Department publishes pollen counts once a week and more than a week late: the sensor shows the latest day available, not today. Always check the `date` attribute.
+- Euskalmet publishes each radar image about 20 minutes late.
+- The API allows 400 requests every 2 minutes per key, with no daily limit. A station makes about 12 requests per hour: readings every 10 minutes (configurable), the forecast every hour, warnings every 30 minutes and, if enabled, coast data every 3 hours and pollen every 6 hours. The initial station list (about 150 requests) is cached for 12 hours.
 
-## Licencia y datos
+## License and data
 
-- Código: [MIT](LICENSE).
-- Datos: Euskalmet - Agencia Vasca de Meteorología, a través de Open Data Euskadi, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Si los reutilizas, cita la fuente.
-- Polen: Departamento de Salud del Gobierno Vasco, a través de Open Data Euskadi.
-- Mapa base del radar: [Natural Earth](https://www.naturalearthdata.com/) (dominio público).
+- Code: [MIT](LICENSE).
+- Data: Euskalmet - Agencia Vasca de Meteorología, through Open Data Euskadi, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the source if you reuse it.
+- Pollen: Basque Government Health Department, through Open Data Euskadi.
+- Radar basemap: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
-## Desarrollo
+## Development
 
 ```bash
 python3.14 -m venv .venv && . .venv/bin/activate
@@ -186,4 +205,4 @@ pre-commit install
 pytest
 ```
 
-Los errores y propuestas van en [issues](https://github.com/elazaroo/ha-euskalmet-opendata/issues).
+Report bugs and ideas in the [issues](https://github.com/elazaroo/ha-euskalmet-opendata/issues).

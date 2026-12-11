@@ -1,10 +1,41 @@
-# Euskalmet (Open Data) Home Assistanterako
+<p align="center">
+  <img src="https://raw.githubusercontent.com/elazaroo/ha-euskalmet-opendata/main/custom_components/euskalmet_opendata/brand/icon@2x.png" alt="" width="112">
+</p>
 
-[Español](README.md) · **Euskara** · [English](README.en.md)
+<h1 align="center">Euskalmet (Open Data)</h1>
 
-Home Assistanten integrazio ez-ofiziala, [Euskalmeten datu irekien APIrako](https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/): estazio meteorologikoen irakurketak 10 minuturo, herrika iragarpena eta Euskadiko abisu meteorologikoak.
+<p align="center">
+  Euskadiko estazioen irakurketak, iragarpena, abisuak eta radarra,<br>
+  <a href="https://opendata.euskadi.eus/api-euskalmet/-/api-de-euskalmet/">Euskalmeten datu irekien APItik</a>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/releases/latest"><img src="https://img.shields.io/github/v/release/elazaroo/ha-euskalmet-opendata?style=flat-square" alt="Release"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat-square" alt="HACS"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2?style=flat-square&logo=homeassistant&logoColor=white" alt="Home Assistant 2026.10+">
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/elazaroo/ha-euskalmet-opendata/validate.yml?branch=main&style=flat-square&label=validate" alt="Validate"></a>
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/elazaroo/ha-euskalmet-opendata/tests.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
+  <a href="https://github.com/elazaroo/ha-euskalmet-opendata/blob/main/LICENSE"><img src="https://img.shields.io/github/license/elazaroo/ha-euskalmet-opendata?style=flat-square" alt="License"></a>
+</p>
+
+<p align="center"><a href="https://github.com/elazaroo/ha-euskalmet-opendata/blob/main/README.md">English</a> · <a href="https://github.com/elazaroo/ha-euskalmet-opendata/blob/main/README.es.md">Español</a> · <b>Euskara</b></p>
 
 > Proiektu hau ez dago Euskalmetekin ez Eusko Jaurlaritzarekin lotuta, ezta haiek babestuta ere.
+
+## Nabarmenenak
+
+- **Estazioaren irakurketak 10 minuturo**, eta balio zahar bat *ez erabilgarri* gisa agertzen da, inoiz ez 0 gisa.
+- **Gaurko laburpena**: prezipitazio metatua, minimoa, maximoa eta haize-bolada handiena gauerditik, irakurketekin kalkulatuta, eskaera gehigarririk gabe.
+- **Eguneko eta orduko iragarpena** eta zure eremuko **abisu meteorologikoak**.
+- **Prezipitazio-radarra**, begiratzen duzun bitartean bakarrik deskargatzen dena.
+- Aukerako **kostaldeko** (olatuak, itsasoaren tenperatura, mareak) eta **polen** sentsoreak.
+- **Arina**: ez da ezer instalatu behar, eta 12 eskaera inguru egiten ditu orduko estazio bakoitzeko.
+- **Ingelesez, gaztelaniaz eta euskaraz**.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/elazaroo/ha-euskalmet-opendata/main/docs/images/radar.png" alt="Euskalmeten prezipitazio-radarraren kamera" width="480"><br>
+  <sub>Prezipitazio-radarraren kamera. Datuak: Euskalmet (CC BY 4.0); oinarrizko mapa: Natural Earth.</sub>
+</p>
 
 ## Zer eskaintzen du
 
@@ -42,6 +73,8 @@ Home Assistantek bere konfigurazioan gordetzen du gakoa, eta integrazioak ez du 
 
 ### HACS bidez
 
+[![Ireki biltegi hau HACSen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=elazaroo&repository=ha-euskalmet-opendata&category=integration)
+
 1. HACSen, ireki ⋮ menua → **Biltegi pertsonalizatuak**.
 2. Gehitu `https://github.com/elazaroo/ha-euskalmet-opendata`, **Integrazioa** motarekin.
 3. Bilatu **Euskalmet (Open Data)**, deskargatu eta berrabiarazi Home Assistant.
@@ -51,6 +84,8 @@ Home Assistantek bere konfigurazioan gordetzen du gakoa, eta integrazioak ez du 
 Kopiatu `custom_components/euskalmet_opendata` karpeta zure konfigurazioko `custom_components` karpetara eta berrabiarazi Home Assistant.
 
 ## Konfigurazioa
+
+[![Gehitu Euskalmet (Open Data) integrazioa](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=euskalmet_opendata)
 
 **Ezarpenak → Gailuak eta zerbitzuak → Gehitu integrazioa → Euskalmet (Open Data)**:
 
