@@ -17,14 +17,16 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import callback
-from homeassistant.helpers.sun import is_up
+from homeassistant.helpers.sun import get_astral_location, is_up
 from homeassistant.util import dt as dt_util
 
 from .api import LOCAL_TZ
-from .condition import condition_for
+from .condition import condition_for, observed_condition
 from .const import (
     ATTRIBUTION,
     MEASURE_HUMIDITY,
+    MEASURE_IRRADIANCE,
+    MEASURE_PRECIPITATION,
     MEASURE_PRESSURE,
     MEASURE_TEMPERATURE,
     MEASURE_WIND_DIRECTION,
@@ -46,6 +48,10 @@ if TYPE_CHECKING:
 PARALLEL_UPDATES = 0
 
 FORECAST_VALID = timedelta(hours=3)
+# Readings older than this do not describe the sky of now.
+RECENT = timedelta(minutes=30)
+# A reading holds the mean of the 10 minutes that start at its time.
+READING_MIDPOINT = timedelta(minutes=5)
 
 
 async def async_setup_entry(
@@ -126,8 +132,7 @@ class EuskalmetWeather(
             None,
         )
 
-    @property
-    def condition(self) -> str | None:
+    def _forecast_condition(self) -> str | None:
         """Return the forecast condition for the current hour or day."""
         is_daytime = is_up(self.hass)
         if forecast := self._current_hour():
@@ -141,6 +146,39 @@ class EuskalmetWeather(
                     day.symbol_id, day.description, is_daytime=is_daytime
                 )
         return None
+
+    def _recent_precipitation(self) -> float | None:
+        """Return the precipitation measured in the last half hour."""
+        if not self.station_coordinator.last_update_success:
+            return None
+        points = self.station_coordinator.data.since(
+            MEASURE_PRECIPITATION, dt_util.utcnow() - RECENT
+        )
+        return sum(value for _, value in points) if points else None
+
+    def _irradiance(self) -> tuple[float, float] | None:
+        """Return a recent irradiance and the sun elevation when it was measured."""
+        if not self.station_coordinator.last_update_success:
+            return None
+        measurement = self.station_coordinator.data.measurements.get(MEASURE_IRRADIANCE)
+        if measurement is None or dt_util.utcnow() - measurement.time > RECENT:
+            return None
+        location, elevation = get_astral_location(self.hass)
+        sun_elevation = location.solar_elevation(
+            measurement.time + READING_MIDPOINT, elevation
+        )
+        return measurement.value, sun_elevation
+
+    @property
+    def condition(self) -> str | None:
+        """Return the forecast condition, corrected with the station readings."""
+        irradiance, sun_elevation = self._irradiance() or (None, None)
+        return observed_condition(
+            self._forecast_condition(),
+            precipitation=self._recent_precipitation(),
+            irradiance=irradiance,
+            sun_elevation=sun_elevation,
+        )
 
     @property
     def native_temperature(self) -> float | None:

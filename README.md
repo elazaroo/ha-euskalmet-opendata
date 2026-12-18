@@ -47,7 +47,7 @@ Each configured station is a device with:
 | Today's summary | Precipitation total, minimum and maximum temperature and maximum wind gust since local midnight, with the time of each extreme. |
 | Derived | Dew point and apparent temperature, computed from temperature, humidity and wind. |
 | Last reading | Time of the latest reading (diagnostic). |
-| `weather` | Current condition from the forecast, values measured by the station, and daily and hourly forecasts. |
+| `weather` | Current condition from the forecast, corrected with the rain and sunlight measured by the station; values measured by the station; daily and hourly forecasts. |
 | Weather warning | Binary sensor that is on while a yellow, orange or red warning applies today in the chosen zone. |
 | Warning level | Level for today and tomorrow: `none`, `yellow`, `orange` or `red`. |
 | Coast | Wave height and sea temperature (with the marine forecast text and visibility), and the next high and low tide at the nearest port with a tide table, with their height. Enabled by default only when the forecast location is on the coast; otherwise you can enable them. Disabled, they make no requests. |

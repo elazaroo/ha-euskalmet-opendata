@@ -47,7 +47,7 @@ Konfiguratutako estazio bakoitza gailu bat da, honekin:
 | Gaurko laburpena | Prezipitazio metatua, tenperatura minimoa eta maximoa eta haize-bolada maximoa gauerditik (ordu lokala), muturreko balio bakoitzaren orduarekin. |
 | Kalkulatuak | Ihintz-puntua eta sentsazio termikoa, tenperatura, hezetasun eta haizetik abiatuta. |
 | Azken irakurketa | Irakurketa berrienaren ordua (diagnostikoa). |
-| `weather` | Uneko egoera iragarpenaren arabera, estazioak neurtutako balioak eta eguneko eta orduko iragarpena. |
+| `weather` | Uneko egoera iragarpenaren arabera, estazioak neurtutako euriarekin eta eguzki-argiarekin zuzenduta; estazioak neurtutako balioak eta eguneko eta orduko iragarpena. |
 | Abisu meteorologikoa | Sentsore bitarra, piztuta gaur aukeratutako eremuan abisu horia, laranja edo gorria dagoen bitartean. |
 | Abisu-maila | Gaurko eta biharko maila: `none`, `yellow`, `orange` edo `red`. |
 | Kostaldea | Olatuen altuera eta itsasoaren tenperatura (itsas iragarpenaren testuarekin eta ikusgarritasunarekin), eta mareen taula duen portu hurbilenaren hurrengo itsasgora eta itsasbehera, beren altuerarekin. Lehenespenez iragarpenaren herria kostaldekoa denean bakarrik daude gaituta; bestela, zuk gai ditzakezu. Desgaituta daudenean ez dute eskaerarik egiten. |

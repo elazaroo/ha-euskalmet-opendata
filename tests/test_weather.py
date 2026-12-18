@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import pytest
 from homeassistant.components.weather import (
     ATTR_CONDITION_CLEAR_NIGHT,
     ATTR_CONDITION_CLOUDY,
+    ATTR_CONDITION_RAINY,
+    ATTR_CONDITION_SUNNY,
     ATTR_WEATHER_APPARENT_TEMPERATURE,
     ATTR_WEATHER_DEW_POINT,
     ATTR_WEATHER_HUMIDITY,
@@ -26,6 +28,7 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.euskalmet_opendata.api import (
     EuskalmetConnectionError,
+    Measurement,
     StationReadings,
 )
 from custom_components.euskalmet_opendata.const import (
@@ -227,3 +230,80 @@ async def test_forecast_failure(
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
+
+
+def _readings(time: datetime, **values: float) -> StationReadings:
+    """Return readings of some measures, all taken at one time."""
+    measurements = {
+        f"{group}/{name}": Measurement(group, name, "R0", value, time)
+        for key, value in values.items()
+        for group, name in [key.split("__")]
+    }
+    series = {key: ((time, m.value),) for key, m in measurements.items()}
+    return StationReadings("C03A", measurements, series)
+
+
+async def _condition_at(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    now: datetime,
+    readings: StationReadings,
+) -> str:
+    freezer.move_to(now)
+    mock_client.async_get_latest_readings.return_value = readings
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return hass.states.get(ENTITY_ID).state
+
+
+async def test_condition_rain_measured(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Rain measured by the station wins over a clear forecast."""
+    readings = _readings(
+        NOW - timedelta(minutes=13),
+        measuresForAir__temperature=8.4,
+        measuresForWater__precipitation=0.3,
+    )
+    state = await _condition_at(hass, mock_client, freezer, NOW, readings)
+    assert state == ATTR_CONDITION_RAINY
+
+
+@pytest.mark.parametrize(
+    ("irradiance", "expected"),
+    [(61.4, ATTR_CONDITION_CLOUDY), (330, ATTR_CONDITION_SUNNY)],
+)
+async def test_condition_from_irradiance(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    irradiance: float,
+    expected: str,
+) -> None:
+    """In daylight the measured light corrects a clear forecast."""
+    now = NOW.replace(hour=12, minute=33)
+    readings = _readings(
+        now - timedelta(minutes=13),
+        measuresForAir__temperature=11.0,
+        measuresForWater__precipitation=0.0,
+        measuresForSun__irradiance=irradiance,
+    )
+    state = await _condition_at(hass, mock_client, freezer, now, readings)
+    assert state == expected
+
+
+async def test_condition_old_irradiance(
+    hass: HomeAssistant, mock_client: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Light measured too long ago leaves the forecast alone."""
+    now = NOW.replace(hour=12, minute=33)
+    readings = _readings(
+        now - timedelta(minutes=45),
+        measuresForAir__temperature=11.0,
+        measuresForSun__irradiance=20,
+    )
+    state = await _condition_at(hass, mock_client, freezer, now, readings)
+    assert state == ATTR_CONDITION_SUNNY

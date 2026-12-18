@@ -47,7 +47,7 @@ Cada estación configurada aparece como un dispositivo con:
 | Resumen de hoy | Precipitación acumulada, temperatura mínima y máxima y racha máxima desde la medianoche (hora local), con la hora de cada extremo. |
 | Calculados | Punto de rocío y sensación térmica, a partir de temperatura, humedad y viento. |
 | Última lectura | Hora de la lectura más reciente (diagnóstico). |
-| `weather` | Estado actual según la previsión, valores medidos por la estación y previsión diaria y por horas. |
+| `weather` | Estado actual según la previsión, corregido con la lluvia y la luz solar que mide la estación; valores medidos por la estación y previsión diaria y por horas. |
 | Aviso meteorológico | Sensor binario encendido mientras hay aviso amarillo, naranja o rojo hoy en la zona elegida. |
 | Nivel de aviso | Nivel de hoy y de mañana: `none`, `yellow`, `orange` o `red`. |
 | Costa | Altura de las olas y temperatura del mar (con el texto de la previsión marítima y la visibilidad), y próxima pleamar y bajamar del puerto más cercano con tabla de mareas, con su altura. Activadas por defecto solo si la localidad de previsión es costera; si no, puedes activarlas tú. Desactivadas no hacen ninguna petición. |
