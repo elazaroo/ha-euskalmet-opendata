@@ -62,6 +62,19 @@ def test_render_draws_on_the_base_map() -> None:
     assert output.getpixel((400, 100)) != output.getpixel((30, 30))
 
 
+def test_render_keeps_labels_over_rain() -> None:
+    """Lines and city names stay visible over rain that covers the whole map."""
+    rain = (0, 200, 0)
+    image = Image.new("RGBA", (RADAR_SIZE, RADAR_SIZE), (*rain, 255))
+    frame = io.BytesIO()
+    image.save(frame, format="PNG")
+    output = Image.open(io.BytesIO(render(frame.getvalue(), "10/12 07:00")))
+    # Away from the label of the time, rain is the only colour without overlay.
+    pixels = output.crop((0, 0, RADAR_SIZE, 700)).convert("RGB").get_flattened_data()
+    covered = sum(pixel != rain for pixel in pixels)
+    assert covered > 5000
+
+
 async def test_radar_not_downloaded_until_viewed(camera: MagicMock) -> None:
     """Setting up the camera downloads nothing."""
     camera.assert_not_called()

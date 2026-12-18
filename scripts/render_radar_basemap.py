@@ -1,4 +1,4 @@
-"""Render the base map drawn under the precipitation radar images.
+"""Render the map layers drawn under and over the precipitation radar images.
 
 The map covers the bounds Euskalmet uses for the Kapildui radar images, in
 Web Mercator, at the size of the images (800 x 800 pixels). It is drawn from
@@ -13,8 +13,10 @@ Download these files into a folder and pass it as the only argument:
     ne_10m_admin_0_boundary_lines_land.geojson
     ne_10m_admin_1_states_provinces_lines.geojson
 
-The result is written to the integration folder. It only needs to be rendered
-again to change the style.
+Two images are written to the integration folder: the base map, with the sea
+and the land, goes under the radar image, and the lines and labels go over it
+so that rain does not hide them. They only need to be rendered again to change
+the style.
 """
 
 from __future__ import annotations
@@ -30,17 +32,13 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from custom_components.euskalmet_opendata.radar import (
+    BASEMAP,
+    OVERLAY,
     RADAR_BOUNDS,
     RADAR_LOCATION,
     RADAR_SIZE,
 )
 
-OUTPUT = (
-    Path(__file__).parents[1]
-    / "custom_components"
-    / "euskalmet_opendata"
-    / "radar_basemap.png"
-)
 SCALE = 2  # Drawn at twice the size and scaled down for smooth edges.
 
 SEA = (16, 29, 43)
@@ -142,17 +140,19 @@ def _label(
         )
 
 
-def render(folder: Path) -> Image.Image:
-    """Draw the base map from the Natural Earth layers in a folder."""
+def render(folder: Path) -> tuple[Image.Image, Image.Image]:
+    """Draw the base map and the lines and labels over it."""
     size = RADAR_SIZE * SCALE
-    image = Image.new("RGB", (size, size), SEA)
-    draw = ImageDraw.Draw(image)
-
+    base = Image.new("RGB", (size, size), SEA)
+    draw = ImageDraw.Draw(base)
     land = _layer(folder, "ne_10m_land")
     for ring in land:
         draw.polygon(ring, fill=LAND)
     for ring in _layer(folder, "ne_10m_lakes"):
         draw.polygon(ring, fill=SEA)
+
+    overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
     for ring in land:
         draw.line(ring, fill=COAST, width=3)
     for ring in _layer(folder, "ne_10m_admin_1_states_provinces_lines"):
@@ -171,19 +171,31 @@ def render(folder: Path) -> Image.Image:
     for name, lat, lon in CITIES:
         x, y = _project(lon, lat)
         radius = 3 * SCALE
-        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=TEXT)
+        draw.ellipse(
+            (x - radius, y - radius, x + radius, y + radius),
+            fill=TEXT,
+            outline=HALO,
+            width=SCALE,
+        )
         _label(draw, (x + 2 * radius, y), name, font)
 
-    return image.resize((RADAR_SIZE, RADAR_SIZE), Image.Resampling.LANCZOS)
+    return (
+        base.resize((RADAR_SIZE, RADAR_SIZE), Image.Resampling.LANCZOS),
+        overlay.resize((RADAR_SIZE, RADAR_SIZE), Image.Resampling.LANCZOS),
+    )
 
 
 def main() -> None:
-    """Render the base map and write it next to the integration code."""
+    """Render the map layers and write them next to the integration code."""
     if len(sys.argv) != 2:  # noqa: PLR2004
         sys.exit(__doc__)
-    image = render(Path(sys.argv[1]))
-    image.quantize(colors=64).save(OUTPUT, optimize=True)
-    print(f"Written {OUTPUT} ({OUTPUT.stat().st_size} bytes)")
+    base, overlay = render(Path(sys.argv[1]))
+    base.quantize(colors=64).save(BASEMAP, optimize=True)
+    overlay.quantize(colors=64, method=Image.Quantize.FASTOCTREE).save(
+        OVERLAY, optimize=True
+    )
+    for path in (BASEMAP, OVERLAY):
+        print(f"Written {path} ({path.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":
