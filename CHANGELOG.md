@@ -6,6 +6,23 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
+### Fixed
+
+- The weather entity's current condition now follows what the station
+  measures: rain in the last 30 minutes shows as rainy, and in daylight the
+  solar irradiance decides between sunny, partly cloudy and cloudy.
+- The radar's coastline, borders and city names are drawn over the rain, so
+  they stay visible during heavy rain.
+- Forecast locations show their official names, with accents, as on the
+  Euskalmet website, and a name shared by two zones is listed once.
+- The weather warning binary sensor reads "No warning" and "Warning active"
+  instead of "Safe" and "Unsafe", in every language.
+- The device no longer shows the station type, in English only, as its model.
+- The station list no longer repeats a municipality that is already in the
+  station's name, and shows distances in whole kilometres.
+
 ## [0.1.0] - 2026-12-11
 
 First release.
@@ -43,5 +60,6 @@ First release.
 - No packages to install, and about 12 requests per hour per station, well
   below the API rate limit.
 
-[Unreleased]: https://github.com/elazaroo/ha-euskalmet-opendata/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/elazaroo/ha-euskalmet-opendata/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/elazaroo/ha-euskalmet-opendata/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/elazaroo/ha-euskalmet-opendata/releases/tag/v0.1.0

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import unicodedata
 
 from homeassistant.components.weather import (
@@ -82,3 +83,62 @@ def condition_for(
     if condition == ATTR_CONDITION_SUNNY and not is_daytime:
         return ATTR_CONDITION_CLEAR_NIGHT
     return condition
+
+
+# Conditions that already describe falling rain, snow or hail.
+_PRECIPITATION = frozenset(
+    {
+        ATTR_CONDITION_HAIL,
+        ATTR_CONDITION_LIGHTNING_RAINY,
+        ATTR_CONDITION_POURING,
+        ATTR_CONDITION_RAINY,
+        ATTR_CONDITION_SNOWY,
+        ATTR_CONDITION_SNOWY_RAINY,
+    }
+)
+# Conditions that only describe how cloudy the sky is.
+_SKY = frozenset(
+    {ATTR_CONDITION_SUNNY, ATTR_CONDITION_PARTLYCLOUDY, ATTR_CONDITION_CLOUDY}
+)
+# Below this sun elevation the clear-sky estimate is too rough to use.
+MIN_SUN_ELEVATION = 10.0
+_CLOUDY_BELOW = 0.3
+_PARTLY_CLOUDY_BELOW = 0.65
+
+
+def clear_sky_irradiance(sun_elevation: float) -> float:
+    """Return the irradiance of a clear sky in W/m² (Haurwitz model)."""
+    sine = math.sin(math.radians(sun_elevation))
+    if sine <= 0:
+        return 0.0
+    return 1098 * sine * math.exp(-0.057 / sine)
+
+
+def observed_condition(
+    forecast: str | None,
+    *,
+    precipitation: float | None,
+    irradiance: float | None,
+    sun_elevation: float | None,
+) -> str | None:
+    """Correct the forecast condition with what the station measures.
+
+    Rain measured by the station wins over a forecast without rain. In daylight,
+    the measured irradiance against that of a clear sky tells how cloudy it is,
+    which replaces a forecast that only describes the sky.
+    """
+    if precipitation:
+        return forecast if forecast in _PRECIPITATION else ATTR_CONDITION_RAINY
+    if (
+        (forecast is None or forecast in _SKY)
+        and irradiance is not None
+        and sun_elevation is not None
+        and sun_elevation >= MIN_SUN_ELEVATION
+    ):
+        clearness = irradiance / clear_sky_irradiance(sun_elevation)
+        if clearness < _CLOUDY_BELOW:
+            return ATTR_CONDITION_CLOUDY
+        if clearness < _PARTLY_CLOUDY_BELOW:
+            return ATTR_CONDITION_PARTLYCLOUDY
+        return ATTR_CONDITION_SUNNY
+    return forecast

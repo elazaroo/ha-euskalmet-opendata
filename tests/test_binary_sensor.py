@@ -14,6 +14,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.translation import async_get_translations
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.euskalmet_opendata.api import (
@@ -70,6 +71,8 @@ async def test_no_warnings(
     await _setup(hass, mock_client, freezer, [])
     state = hass.states.get(ENTITY_ID)
     assert state.state == STATE_OFF
+    # Without a device class the states read as the warning, not as safety.
+    assert "device_class" not in state.attributes
     assert state.attributes["zone"] == "bizkaia_coast"
     assert state.attributes["level"] is None
     assert state.attributes["causes"] == []
@@ -118,6 +121,26 @@ async def test_basque_description(
     assert state.attributes["description"] == (
         "Abisu horia enbatagatik.\nRachas de viento fuertes."
     )
+
+
+@pytest.mark.parametrize(
+    ("language", "off", "on"),
+    [
+        ("en", "No warning", "Warning active"),
+        ("es", "Sin aviso", "Aviso activo"),
+        ("eu", "Abisurik ez", "Abisua indarrean"),
+    ],
+)
+async def test_state_names(
+    hass: HomeAssistant, language: str, off: str, on: str
+) -> None:
+    """The states are named after the warning in every language."""
+    translations = await async_get_translations(
+        hass, language, "entity", ["euskalmet_opendata"]
+    )
+    key = "component.euskalmet_opendata.entity.binary_sensor.warning.state"
+    assert translations[f"{key}.off"] == off
+    assert translations[f"{key}.on"] == on
 
 
 async def test_green_level(

@@ -15,9 +15,13 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
+    Location,
+    Station,
     StationReadings,
 )
 from custom_components.euskalmet_opendata.config_flow import (
+    _location_selector,
+    station_label,
     suggest_alert_zone,
     suggest_location,
 )
@@ -69,9 +73,9 @@ async def test_full_flow(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert result["step_id"] == "station"
     mock_client.create.assert_called_once_with(hass, KEY)
     assert _station_options(result) == [
-        {"value": "C0X2", "label": "Bilbao · 0.0 km"},
-        {"value": "C039", "label": "Deusto (Bilbao) · 3.5 km"},
-        {"value": "C03A", "label": "Zorrotza (Bilbao) · 3.6 km"},
+        {"value": "C0X2", "label": "Bilbao · 0 km"},
+        {"value": "C039", "label": "Deusto (Bilbao) · 3 km"},
+        {"value": "C03A", "label": "Zorrotza (Bilbao) · 4 km"},
     ]
 
     result = await hass.config_entries.flow.async_configure(
@@ -458,6 +462,31 @@ async def test_options_flow_cannot_connect(
 
 
 @pytest.mark.parametrize(
+    ("name", "municipality", "distance", "expected"),
+    [
+        ("Deusto", "Bilbao", 3.6, "Deusto (Bilbao) · 4 km"),
+        ("Bilbao", "Bilbao", 0.04, "Bilbao · 0 km"),
+        ("Almike (Bermeo)", "Bermeo", 7.9, "Almike (Bermeo) · 8 km"),
+        (
+            "Arrasate",
+            "Arrasate/Mondragón",
+            12.4,
+            "Arrasate (Arrasate/Mondragón) · 12 km",
+        ),
+        ("Unknown", None, 1.2, "Unknown · 1 km"),
+    ],
+)
+def test_station_label(
+    name: str, municipality: str | None, distance: float, expected: str
+) -> None:
+    """The municipality is added once, and the distance in whole km."""
+    station = Station(
+        "C000", name, "METEOROLOGICAL", municipality, None, None, None, None
+    )
+    assert station_label(station, distance) == expected
+
+
+@pytest.mark.parametrize(
     ("municipality", "expected"),
     [
         ("Bilbao", "great_bilbao/bilbao"),
@@ -540,3 +569,26 @@ async def test_reconfigure(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert moved.identifiers == {(DOMAIN, "C039")}
     assert moved.name == "Deusto"
     assert entry.runtime_data.station.station_id == "C039"
+
+
+@pytest.mark.parametrize(
+    ("keep", "expected"),
+    [
+        (None, "cantabrian_mountains/asparrena"),
+        ("cantabrian_valleys/asparrena", "cantabrian_valleys/asparrena"),
+    ],
+)
+def test_location_selector_without_repeated_names(
+    keep: str | None, expected: str
+) -> None:
+    """A town listed in two zones is offered once, keeping the chosen one."""
+    locations = [
+        Location("cantabrian_mountains", "asparrena"),
+        Location("cantabrian_valleys", "abadino"),
+        Location("cantabrian_valleys", "asparrena"),
+    ]
+    options = _location_selector(locations, keep).config["options"]
+    assert [(option["label"], option["value"]) for option in options] == [
+        ("Abadiño", "cantabrian_valleys/abadino"),
+        ("Asparrena", expected),
+    ]

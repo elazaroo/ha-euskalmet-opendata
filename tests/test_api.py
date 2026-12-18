@@ -465,6 +465,23 @@ async def test_locations(
     assert Location("x", "vitoria_gasteiz").display_name == "Vitoria Gasteiz"
 
 
+@pytest.mark.parametrize(
+    ("location_id", "name"),
+    [
+        ("abadino", "Abadiño"),
+        ("onati", "Oñati"),
+        ("guenes", "Güeñes"),
+        ("gasteiz", "Vitoria-Gasteiz"),
+        ("cintruenigo", "Cintruénigo"),
+        ("bilbao", "Bilbao"),
+        ("donibane_garazi", "Donibane Garazi"),
+    ],
+)
+def test_location_official_name(location_id: str, name: str) -> None:
+    """Locations show their official name, with accents and both languages."""
+    assert Location("x", location_id).display_name == name
+
+
 async def test_daily_forecast(
     client: EuskalmetClient, mock_api: AiohttpClientMocker
 ) -> None:

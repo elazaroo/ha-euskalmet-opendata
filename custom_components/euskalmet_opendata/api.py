@@ -375,6 +375,79 @@ class StationReadings:
         return cls(station_id, measurements, kept)
 
 
+# The API names forecast locations only by an ASCII identifier. These are the
+# official names of those that the identifier does not spell out, as written on
+# the Euskalmet website.
+LOCATION_NAMES: Final[dict[str, str]] = {
+    "abadino": "Abadiño",
+    "abanto": "Abanto y Ciérvana-Abanto Zierbena",
+    "agurain": "Salvatierra/Agurain",
+    "aiara": "Ayala/Aiara",
+    "alegria": "Alegría-Dulantzi",
+    "amorebieta": "Amorebieta-Etxano",
+    "anana": "Añana",
+    "arminon": "Armiñón",
+    "arraia": "Arraia-Maeztu",
+    "arrasate": "Arrasate/Mondragón",
+    "arratzua": "Arratzua-Ubarrundia",
+    "bastida": "Labastida/Bastida",
+    "bidegoian": "Bidania-Goiatz",
+    "bilar": "Elvillar/Bilar",
+    "boveda": "Bóveda",
+    "burgelu": "Elburgo/Burgelu",
+    "cintruenigo": "Cintruénigo",
+    "donemiliaga": "San Millán/Donemiliaga",
+    "donostia": "Donostia / San Sebastián",
+    "ereno": "Ereño",
+    "erriberabeitia": "Ribera Baja/Erribera Beitia",
+    "erriberagoitia": "Erriberagoitia/Ribera Alta",
+    "eskuernaga": "Villabuena de Álava/Eskuernaga",
+    "etxarri-aranatz": "Etxarri-Aranatz",
+    "ezkio": "Ezkio-Itsaso",
+    "gamiz": "Gamiz-Fika",
+    "gasteiz": "Vitoria-Gasteiz",
+    "gaubea": "Valdegovía/Gaubea",
+    "gautegiz": "Gautegiz Arteaga",
+    "gernika": "Gernika-Lumo",
+    "guenes": "Güeñes",
+    "harana": "Harana/Valle de Arana",
+    "irunia": "Iruñea",
+    "iruraiz": "Iruraiz-Gauna",
+    "kanpezu": "Campezo/Kanpezu",
+    "karrantza": "Karrantza Harana/Valle de Carranza",
+    "lagran": "Lagrán",
+    "lantaron": "Lantarón",
+    "lantziego": "Lanciego/Lantziego",
+    "lapuebla": "Lapuebla de Labarca",
+    "lasarte": "Lasarte-Oria",
+    "laudio": "Laudio/Llodio",
+    "leintz": "Leintz Gatzaga",
+    "lerin": "Lerín",
+    "lezaun": "Lezáun",
+    "manaria": "Mañaria",
+    "manueta": "Baños de Ebro/Mañueta",
+    "markina": "Markina-Xemein",
+    "maruri": "Maruri-Jatabe",
+    "menaka": "Meñaka",
+    "moreda": "Moreda de Álava/Moreda Araba",
+    "munitibar": "Munitibar-Arbatzegi Gerrikaitz",
+    "oion": "Oyón-Oion",
+    "oka": "Iruña Oka/Iruña de Oca",
+    "onati": "Oñati",
+    "sopelana": "Sopela",
+    "soraluze": "Soraluze-Placencia de las Armas",
+    "tekora": "Yécora/Iekora",
+    "trapagaran": "Valle de Trápaga-Trapagaran",
+    "turtzioz": "Trucios-Turtzioz",
+    "ugao": "Ugao-Miraballes",
+    "uharte_arakil": "Uharte-Arakil",
+    "urduna": "Urduña/Orduña",
+    "urizaharra": "Peñacerrada-Urizaharra",
+    "urkabuskaiz": "Urkabustaiz",
+    "ziortza": "Ziortza-Bolibar",
+}
+
+
 @dataclass(frozen=True, slots=True)
 class Location:
     """A forecast location."""
@@ -384,7 +457,9 @@ class Location:
 
     @property
     def display_name(self) -> str:
-        """Return a name derived from the identifier."""
+        """Return the official name, or one derived from the identifier."""
+        if name := LOCATION_NAMES.get(self.location_id):
+            return name
         return " ".join(
             part.capitalize() for part in re.split(r"[_ ]", self.location_id)
         )

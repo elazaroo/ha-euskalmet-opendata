@@ -27,7 +27,9 @@ def station_device_info(station: Station) -> DeviceInfo:
         identifiers={(DOMAIN, station.station_id)},
         name=station.name,
         manufacturer=MANUFACTURER,
-        model=station.station_type.capitalize() or None,
+        # The API gives the station type only in English, and every station
+        # offered is meteorological. None also clears it from older devices.
+        model=None,
         serial_number=station.station_id,
         entry_type=DeviceEntryType.SERVICE,
     )
