@@ -130,13 +130,24 @@ def _location_value(location: Location) -> str:
     return f"{location.zone_id}/{location.location_id}"
 
 
-def _location_selector(locations: list[Location]) -> SelectSelector:
-    options = [
-        SelectOptionDict(value=_location_value(location), label=location.display_name)
-        for location in sorted(locations, key=lambda loc: _normalize(loc.display_name))
-    ]
+def _location_selector(
+    locations: list[Location], keep: str | None = None
+) -> SelectSelector:
+    """Return a selector of the locations, each name only once.
+
+    A few towns are listed in two forecast zones. Only the first is offered,
+    unless the other is the one to keep, because it is already chosen.
+    """
+    options: dict[str, SelectOptionDict] = {}
+    for location in sorted(locations, key=lambda loc: _normalize(loc.display_name)):
+        value = _location_value(location)
+        name = location.display_name
+        if name not in options or value == keep:
+            options[name] = SelectOptionDict(value=value, label=name)
     return SelectSelector(
-        SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        SelectSelectorConfig(
+            options=list(options.values()), mode=SelectSelectorMode.DROPDOWN
+        )
     )
 
 
@@ -406,7 +417,9 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         schema = vol.Schema(
             {
-                vol.Required(CONF_LOCATION): _location_selector(self._locations),
+                vol.Required(CONF_LOCATION): _location_selector(
+                    self._locations, suggested
+                ),
                 vol.Required(CONF_ALERT_ZONE): ALERT_ZONE_SELECTOR,
             }
         )
@@ -515,7 +528,9 @@ class EuskalmetOptionsFlow(OptionsFlowWithReload):
         schema = vol.Schema(
             {
                 vol.Required(CONF_SCAN_INTERVAL): SCAN_INTERVAL_SELECTOR,
-                vol.Required(CONF_LOCATION): _location_selector(self._locations),
+                vol.Required(CONF_LOCATION): _location_selector(
+                    self._locations, current
+                ),
                 vol.Required(CONF_ALERT_ZONE): ALERT_ZONE_SELECTOR,
             }
         )

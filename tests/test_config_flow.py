@@ -15,9 +15,11 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetAuthenticationError,
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
+    Location,
     StationReadings,
 )
 from custom_components.euskalmet_opendata.config_flow import (
+    _location_selector,
     suggest_alert_zone,
     suggest_location,
 )
@@ -540,3 +542,26 @@ async def test_reconfigure(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert moved.identifiers == {(DOMAIN, "C039")}
     assert moved.name == "Deusto"
     assert entry.runtime_data.station.station_id == "C039"
+
+
+@pytest.mark.parametrize(
+    ("keep", "expected"),
+    [
+        (None, "cantabrian_mountains/asparrena"),
+        ("cantabrian_valleys/asparrena", "cantabrian_valleys/asparrena"),
+    ],
+)
+def test_location_selector_without_repeated_names(
+    keep: str | None, expected: str
+) -> None:
+    """A town listed in two zones is offered once, keeping the chosen one."""
+    locations = [
+        Location("cantabrian_mountains", "asparrena"),
+        Location("cantabrian_valleys", "abadino"),
+        Location("cantabrian_valleys", "asparrena"),
+    ]
+    options = _location_selector(locations, keep).config["options"]
+    assert [(option["label"], option["value"]) for option in options] == [
+        ("Abadiño", "cantabrian_valleys/abadino"),
+        ("Asparrena", expected),
+    ]
