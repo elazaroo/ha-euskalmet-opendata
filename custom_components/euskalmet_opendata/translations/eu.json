@@ -116,6 +116,10 @@
     "binary_sensor": {
       "warning": {
         "name": "Abisu meteorologikoa",
+        "state": {
+          "off": "Abisurik ez",
+          "on": "Abisua indarrean"
+        },
         "state_attributes": {
           "zone": {
             "name": "Eremua",

@@ -1,5 +1,14 @@
 {
   "entity": {
+    "binary_sensor": {
+      "warning": {
+        "default": "mdi:alert",
+        "state": {
+          "off": "mdi:shield-check-outline",
+          "on": "mdi:alert"
+        }
+      }
+    },
     "sensor": {
       "warning_level": {
         "default": "mdi:alert-outline",

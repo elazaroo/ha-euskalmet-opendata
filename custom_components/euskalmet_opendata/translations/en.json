@@ -116,6 +116,10 @@
     "binary_sensor": {
       "warning": {
         "name": "Weather warning",
+        "state": {
+          "off": "No warning",
+          "on": "Warning active"
+        },
         "state_attributes": {
           "zone": {
             "name": "Zone",

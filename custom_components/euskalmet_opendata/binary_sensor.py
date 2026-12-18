@@ -6,7 +6,6 @@ from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
@@ -27,11 +26,9 @@ if TYPE_CHECKING:
 
 PARALLEL_UPDATES = 0
 
-WARNING = BinarySensorEntityDescription(
-    key="warning",
-    translation_key="warning",
-    device_class=BinarySensorDeviceClass.SAFETY,
-)
+# No device class: the safety class would show "Safe" and "Unsafe", while
+# the translations name the states after the warning itself.
+WARNING = BinarySensorEntityDescription(key="warning", translation_key="warning")
 
 
 async def async_setup_entry(
