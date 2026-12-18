@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -48,6 +49,26 @@ async def test_setup_and_unload(hass: HomeAssistant, mock_client: MagicMock) -> 
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+@pytest.mark.usefixtures("mock_client")
+async def test_device_without_model(hass: HomeAssistant) -> None:
+    """The station type is not shown, and is cleared from older devices."""
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    registry = dr.async_get(hass)
+    registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, "C03A")},
+        model="Meteorological",
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    device = registry.async_get_device_by_identifier((DOMAIN, "C03A"), entry.entry_id)
+    assert device is not None
+    assert device.model is None
+    assert device.name == "Zorrotza"
 
 
 @pytest.mark.parametrize(
