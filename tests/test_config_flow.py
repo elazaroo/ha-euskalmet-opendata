@@ -16,10 +16,12 @@ from custom_components.euskalmet_opendata.api import (
     EuskalmetConnectionError,
     EuskalmetInvalidKeyError,
     Location,
+    Station,
     StationReadings,
 )
 from custom_components.euskalmet_opendata.config_flow import (
     _location_selector,
+    station_label,
     suggest_alert_zone,
     suggest_location,
 )
@@ -71,9 +73,9 @@ async def test_full_flow(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert result["step_id"] == "station"
     mock_client.create.assert_called_once_with(hass, KEY)
     assert _station_options(result) == [
-        {"value": "C0X2", "label": "Bilbao · 0.0 km"},
-        {"value": "C039", "label": "Deusto (Bilbao) · 3.5 km"},
-        {"value": "C03A", "label": "Zorrotza (Bilbao) · 3.6 km"},
+        {"value": "C0X2", "label": "Bilbao · 0 km"},
+        {"value": "C039", "label": "Deusto (Bilbao) · 3 km"},
+        {"value": "C03A", "label": "Zorrotza (Bilbao) · 4 km"},
     ]
 
     result = await hass.config_entries.flow.async_configure(
@@ -457,6 +459,31 @@ async def test_options_flow_cannot_connect(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "cannot_connect"
+
+
+@pytest.mark.parametrize(
+    ("name", "municipality", "distance", "expected"),
+    [
+        ("Deusto", "Bilbao", 3.6, "Deusto (Bilbao) · 4 km"),
+        ("Bilbao", "Bilbao", 0.04, "Bilbao · 0 km"),
+        ("Almike (Bermeo)", "Bermeo", 7.9, "Almike (Bermeo) · 8 km"),
+        (
+            "Arrasate",
+            "Arrasate/Mondragón",
+            12.4,
+            "Arrasate (Arrasate/Mondragón) · 12 km",
+        ),
+        ("Unknown", None, 1.2, "Unknown · 1 km"),
+    ],
+)
+def test_station_label(
+    name: str, municipality: str | None, distance: float, expected: str
+) -> None:
+    """The municipality is added once, and the distance in whole km."""
+    station = Station(
+        "C000", name, "METEOROLOGICAL", municipality, None, None, None, None
+    )
+    assert station_label(station, distance) == expected
 
 
 @pytest.mark.parametrize(

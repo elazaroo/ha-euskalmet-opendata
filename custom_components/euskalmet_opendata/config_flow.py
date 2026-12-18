@@ -100,6 +100,18 @@ def _normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", ascii_text.lower()).strip()
 
 
+def station_label(station: Station, distance: float) -> str:
+    """Return a station's name, its municipality and its distance in km."""
+    label = station.name
+    municipality = station.municipality
+    # Names such as "Almike (Bermeo)" already include the municipality.
+    if municipality and f" {_normalize(municipality)} " not in (
+        f" {_normalize(station.name)} "
+    ):
+        label = f"{label} ({municipality})"
+    return f"{label} · {round(distance)} km"
+
+
 def suggest_location(municipality: str | None, locations: list[Location]) -> str | None:
     """Return the forecast location that matches a municipality, if any."""
     if not municipality:
@@ -307,17 +319,13 @@ class EuskalmetConfigFlow(ConfigFlow, domain=DOMAIN):
         nearest = sorted(self._stations.values(), key=self._station_distance)
         if self._default_station is None:
             self._default_station = await self._async_first_reporting(nearest)
-        options = []
-        for station in nearest:
-            label = station.name
-            if station.municipality and station.municipality != station.name:
-                label = f"{label} ({station.municipality})"
-            options.append(
-                SelectOptionDict(
-                    value=station.station_id,
-                    label=f"{label} · {self._distances[station.station_id]:.1f} km",
-                )
+        options = [
+            SelectOptionDict(
+                value=station.station_id,
+                label=station_label(station, self._distances[station.station_id]),
             )
+            for station in nearest
+        ]
         schema = vol.Schema(
             {
                 vol.Required(
